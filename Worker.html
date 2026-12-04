@@ -58,7 +58,8 @@ svg.ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
 .hero .btn-s{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22);color:#fff}
 .inp{width:100%;min-height:37px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:12.5px;color:var(--ink)}
 .inp:focus{outline:none;border-color:rgba(255,107,26,.6);box-shadow:0 0 0 3px rgba(255,107,26,.13)}
-.inp.bad{border-color:var(--red)}textarea.inp{min-height:78px;resize:vertical;line-height:1.95}
+.inp.bad{border-color:var(--red)}.inp[readonly]{background:rgba(255,107,26,.08);border-color:rgba(255,107,26,.28);color:var(--brandDeep);font-weight:700}
+textarea.inp{min-height:78px;resize:vertical;line-height:1.95}
 select.inp{appearance:none;cursor:pointer;padding-left:30px}select.inp option{background:#0D1730;color:#fff}
 .selw{position:relative}.selw>.ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
 .sw{position:relative;flex:1;min-width:170px}.sw>.ic{position:absolute;right:11px;top:10px;width:16px;height:16px;color:var(--muted)}.sw .inp{padding-right:35px}
@@ -71,6 +72,7 @@ select.inp{appearance:none;cursor:pointer;padding-left:30px}select.inp option{ba
 .mchip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--muted);background:var(--surface2);border:1px solid var(--line);padding:3px 9px;border-radius:8px}
 .mchip .ic{width:13px;height:13px}.mchip.ok{color:var(--teal);border-color:rgba(15,163,163,.35)}
 .mchip.hot{color:var(--red);border-color:rgba(224,45,60,.4)}.mchip.money{color:var(--brandDeep);border-color:rgba(255,107,26,.32)}
+.stamp{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--teal);background:rgba(15,163,163,.09);border:1px solid rgba(15,163,163,.3);padding:4px 11px;border-radius:99px}
 .banner{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:12px;font-size:12px;border:1px solid;line-height:1.9;margin-bottom:13px}
 .banner .ic{flex:none;margin-top:3px}.banner .sp{flex:1}
 .banner.info{background:rgba(46,99,231,.09);border-color:rgba(46,99,231,.3);color:var(--blue)}
@@ -131,7 +133,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
 .uchip small{color:#8E9BC4;font-size:10px}
 .av{width:35px;height:35px;flex:0 0 35px;border-radius:50%;background:var(--grad);color:#221503;display:grid;place-items:center;font-weight:900;overflow:hidden;cursor:pointer}
 .av img{width:100%;height:100%;object-fit:cover}
-.av.lg{width:104px;height:104px;flex-basis:104px;font-size:34px;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line);cursor:default}
+.av.lg{width:132px;height:132px;flex-basis:132px;font-size:44px;border:4px solid var(--surface);box-shadow:0 0 0 2px var(--line);cursor:default}
 .main{min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:9px;padding:10px 20px;background:color-mix(in srgb,var(--surface) 87%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);min-height:62px}
 .topbar h2{font-size:16px;font-weight:900}.crumb{font-size:10.5px;color:var(--muted)}.sp{flex:1}
@@ -145,6 +147,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
 .avail.unk{border-color:rgba(217,119,6,.45);background:rgba(217,119,6,.08)}
 .avail .track{width:41px;height:22px;border-radius:99px;background:var(--line2);position:relative;transition:.22s;flex:none}
 .avail.on .track{background:linear-gradient(135deg,#46D07C,#0E9F6E)}
+.avail.unk .track{background:repeating-linear-gradient(45deg,#D97706,#D97706 4px,#F5A623 4px,#F5A623 8px)}
 .avail .thumb{position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.22s}
 .avail.on .thumb{right:22px}
 .avail .lbl{font-size:11.5px;font-weight:800;white-space:nowrap}
@@ -180,15 +183,12 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
 .pick .pn{font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;background:var(--surface3);color:var(--muted);flex:none}
 .side-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);margin-bottom:6px}
 .side-row.added{border-color:rgba(14,159,110,.42);background:rgba(14,159,110,.06)}
-.side-row.blocked{opacity:.5}
 .side-row .si{flex:1;min-width:0}.side-row .si b{display:block;font-size:12px;font-weight:800}
 .side-row .si small{display:block;font-size:9.5px;color:var(--muted)}
 .side-row .sr{text-align:left;flex:none}.side-row .sr b{display:block;font-size:12px;font-weight:900;color:var(--brandDeep)}
 .side-row .sr small{display:block;font-size:9px;color:var(--muted)}
 .ckb{width:24px;height:24px;flex:0 0 24px;border-radius:8px;border:1.5px solid var(--line2);background:var(--surface);display:grid;place-items:center;color:transparent}
 .ckb.on{background:linear-gradient(135deg,#46D07C,#0E9F6E);border-color:transparent;color:#06220F}
-.path{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.pcrumb{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface)}
 .mine-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 11px}
 .mine-head h3{font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px}
 .grp-h{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
@@ -251,7 +251,14 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
 .msgb.me{background:rgba(255,107,26,.08);border-color:rgba(255,107,26,.3);margin-left:22px}.msgb.them{margin-right:22px}
 .msgb.sys{background:transparent;border:0;text-align:center;color:var(--muted);font-size:10.5px}
 .msgb .body{white-space:pre-wrap;margin:5px 0;word-break:break-word}
-.profile-layout{display:grid;grid-template-columns:minmax(210px,262px) 1fr;gap:18px;align-items:start}
+.profile-layout{display:grid;grid-template-columns:minmax(230px,290px) 1fr;gap:18px;align-items:start}
+.pf-photo{position:relative;width:132px;margin:0 auto 12px}
+.pf-cam{position:absolute;bottom:-4px;left:-4px;width:36px;height:36px;border-radius:12px;background:var(--grad);color:#221503;display:grid;place-items:center;border:3px solid var(--surface);cursor:pointer}
+.pf-cam:hover{transform:scale(1.08)}
+.pe-frame{position:relative;width:min(300px,100%);aspect-ratio:1;margin:0 auto;border-radius:16px;overflow:hidden;background:#0B1736;touch-action:none;cursor:grab}
+.pe-frame img{position:absolute;max-width:none;user-select:none;pointer-events:none}
+.pe-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px}
+.pe-row input[type=range]{flex:1;accent-color:var(--brand)}
 .scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(3px);z-index:90;opacity:0;pointer-events:none;transition:opacity .22s}.scrim.show{opacity:1;pointer-events:auto}
 .mback{position:fixed;inset:0;z-index:100;background:var(--scrim);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow-y:auto}.mback.show{display:flex}
 .modal{background:var(--surface);border:1px solid var(--line2);border-radius:19px;width:min(660px,100%);box-shadow:var(--sh2);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
@@ -364,6 +371,7 @@ html.rail .uchip{flex-direction:row;padding:9px 10px}html.rail .uchip>div:not(.a
 <div class="scrim" id="scrim" data-act="scrim"></div>
 <div class="mback" id="mback"><div class="modal" id="modal"></div></div>
 <div id="toasts"></div>
+<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
 
 <script>
 'use strict';
@@ -397,22 +405,25 @@ function jDisp(k){var k2=keyOf(k);if(!k2)return k?esc(k):'—';var p=k2.split('-
 function jInput(k){var k2=keyOf(k);if(!k2)return '';var p=k2.split('-');var g=j2g(+p[0],+p[1],+p[2]);return g[0]+'/'+String(g[1]).padStart(2,'0')+'/'+String(g[2]).padStart(2,'0');}
 function timeOf(v){if(!v)return '';var m=en(v).match(/(\d{1,2}):(\d{2})/);return m?String(+m[1]).padStart(2,'0')+':'+m[2]:'';}
 function jDT(v){var k=keyOf(v),t=timeOf(v);if(!k)return v?esc(v):'—';return jDisp(k)+(t?' · '+fa(t):'');}
-function ago(v){var t=new Date(v).getTime();if(isNaN(t))return jDisp(keyOf(v));var d=Date.now()-t;
+function ago(v){if(!v)return '—';var t=new Date(v).getTime();if(isNaN(t))return jDT(v);var d=Date.now()-t;
 if(d<6e4)return 'لحظاتی پیش';if(d<36e5)return fa(Math.floor(d/6e4))+' دقیقه پیش';if(d<864e5)return fa(Math.floor(d/36e5))+' ساعت پیش';if(d<1728e5)return 'دیروز';return fa(Math.floor(d/864e5))+' روز پیش';}
+function stamp(label,v){return '<span class="stamp">'+icon('clock',13)+' '+esc(label)+': '+(v?jDT(v)+' ('+ago(v)+')':'ثبت نشده')+'</span>';}
 function faDate(){try{return new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());}catch(e){return '';}}
 function stepFor(v){return v<300000?10000:v<2000000?50000:v<10000000?100000:500000;}
 
+/* ═══ TRANSPORT ═══ */
 var EP=(function(){var m=document.querySelector('meta[name="zv-api-url"]');return m?String(m.content||'').trim():'';})();
 var LAST={mode:'—',fn:'—',ms:0,note:''};
 function gsRun(){try{return (window.google&&window.google.script&&window.google.script.run)||null;}catch(e){return null;}}
 function hasGS(fn){var r=gsRun();if(!r)return false;try{return typeof r[fn]==='function';}catch(e){return false;}}
 function mkErr(m,fn){var e=new Error(m);e.fn=fn;return e;}
+function isAuthErr(e){return /نشست|وارد شوید|منقضی|غیرمجاز|نامعتبر/i.test(String(e&&e.message||e||''));}
 function call(fn){
 var args=Array.prototype.slice.call(arguments,1),t0=Date.now();LAST.fn=fn;
 return new Promise(function(res,rej){
 var run=gsRun();
 if(run&&hasGS(fn)){LAST.mode='google.script.run';var done=false;
-var to=setTimeout(function(){if(done)return;done=true;LAST.note='timeout→fetch';http();},12000);
+var to=setTimeout(function(){if(done)return;done=true;LAST.note='timeout→fetch';http();},14000);
 try{var r=run.withSuccessHandler(function(v){if(done)return;done=true;clearTimeout(to);LAST.ms=Date.now()-t0;LAST.note='ok';res(v);})
 .withFailureHandler(function(e){if(done)return;done=true;clearTimeout(to);LAST.note='gs error';rej(mkErr(e&&e.message?e.message:String(e),fn));});
 r[fn].apply(r,args);return;}catch(e){if(done)return;done=true;clearTimeout(to);}
@@ -431,6 +442,7 @@ res(Object.prototype.hasOwnProperty.call(d,'result')?d.result:(Object.prototype.
 .catch(function(e){LAST.ms=Date.now()-t0;LAST.note='network';rej(mkErr('اتصال به سرور برقرار نشد: '+(e&&e.message||e),fn));});}
 });}
 
+/* ═══ ICONS ═══ */
 var IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
 tag:'<path d="M12 2H2v10l9.3 9.3a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8z"/><circle cx="7" cy="7" r="1.5"/>',
 zap:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -459,6 +471,7 @@ box:'<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2
 play:'<path fill="currentColor" stroke="none" d="M8 5v14l11-7z"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
 headset:'<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
 cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
 build:'<path d="M3 21h18M6 21V8l6-4 6 4v13"/>',car:'<path d="M5 16h14M4 16l1.6-5.2A2 2 0 0 1 7.5 9.4h9a2 2 0 0 1 1.9 1.4L20 16v3h-2v-2H6v2H4z"/>',
 wrench:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
 leaf:'<path d="M11 20A7 7 0 0 1 4 13c0-6 7-10 16-10 0 9-4 16-9 17z"/>',truck:'<path d="M1 8h13v9H1zM14 11h4l3 3v3h-7z"/><circle cx="5.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/>',
@@ -476,14 +489,13 @@ var ICS=['build','car','wrench','spark','leaf','truck','paw','heart','book','gla
 function catMeta(id){if(HUE[id])return HUE[id];var i=Math.abs(String(id||'').split('').reduce(function(a,c){return a+c.charCodeAt(0);},0))%PAL.length;return [PAL[i],ICS[i]];}
 function catTile(id,size){size=size||36;var m=catMeta(id);return '<span class="tile" style="width:'+size+'px;height:'+size+'px;color:'+m[0]+';background:'+m[0]+'1f;border-color:'+m[0]+'55">'+icon(m[1],Math.round(size*.5))+'</span>';}
 
-/* STATE — همه از سرور */
-var TOKEN='',USER=null,CAT={},SVC={},SIDE={},MY=null,AVAIL=null,BLOCKERS=[],NOTIFS=[],NUN=0,MUN=0,POOL=[],SCHED=[],APR=[],CARDS=[],INBOX=[],PLANS=null,PENDING=0;
+/* ═══ STATE ═══ */
+var TOKEN='',USER=null,CAT={},SVC={},SIDE={},MY=null,AVAIL=null,AVAIL_AT='',BLOCKERS=[],NOTIFS=[],NUN=0,MUN=0,POOL=[],SCHED=[],APR=[],CARDS=[],INBOX=[],PLANS=null,PENDING=0,OFFLINE=false;
 try{TOKEN=localStorage.getItem('zv_worker_token')||'';}catch(e){}
 var PS={page:'services',cat:'',svc:'',q:'',mineQ:'',mob:1,poolQ:'',poolSort:'new',poolUrg:false,cst:'همه',mq:'',mst:'',from:'',to:'',rep:null};
 var POLL=null;
-var STC={'جدید':'blue','درحال اجرا':'amber','انجام شده':'green','تکمیل شده':'green','در انتظار تأیید شروع':'amber','در انتظار تأیید پایان':'amber','تعلیق':'gray','ارجاع به سرپرست':'violet','لغو شده':'red','در انتظار':'amber','تأیید شده':'green','رد شده':'red','لغو شده ':'gray','پذیرفته شده':'teal','برنامه‌ریزی شده':'blue','OPEN':'blue','ANSWERED':'green','CLOSED':'gray'};
+var STC={'جدید':'blue','درحال اجرا':'amber','انجام شده':'green','در انتظار تأیید شروع':'amber','در انتظار تأیید پایان':'amber','تعلیق':'gray','ارجاع به سرپرست':'violet','لغو شده':'red','در انتظار':'amber','تأیید شده':'green','رد شده':'red','لغو شده ':'gray','پذیرفته شده':'teal','برنامه‌ریزی شده':'blue','OPEN':'blue','ANSWERED':'green','CLOSED':'gray'};
 function pill(s){return '<span class="pill p-'+(STC[s]||'gray')+'">'+esc(s||'—')+'</span>';}
-
 function toast(type,msg){var box=$('#toasts');if(!box)return;while(box.children.length>=4)box.firstChild.remove();
 var ic={ok:'checkC',info:'info',warn:'alert',err:'x'}[type]||'info';
 var el=document.createElement('div');el.className='toast '+type;
@@ -507,6 +519,7 @@ function loading(){return '<div class="loading"><div class="spinner"></div><p st
 function errCard(e,retry){var msg=String(e&&e.message||e||'خطا'),fn=e&&e.fn;
 return '<div class="card"><div class="empty"><div class="ei">'+icon('alert')+'</div><h4>دریافت داده ناموفق بود</h4><p>'+esc(msg)+(fn?'<br>تابع: <code>'+esc(fn)+'</code>':'')+'</p>'+
 (retry?'<div style="margin-top:6px">'+btn(retry,'تلاش مجدد','undo','btn-p btn-sm')+'</div>':'')+'</div></div>';}
+function offBanner(){return OFFLINE?'<div class="banner warn">'+icon('alert',16)+'<div class="sp"><b>اتصال به سرور برقرار نیست.</b> داده‌های نمایش‌داده‌شده آخرین وضعیت دریافتی است. نشست شما حفظ شده و پس از بازگشت اتصال، خودکار همگام می‌شود.</div>'+btn('refresh','تلاش مجدد','undo','btn-s btn-sm')+'</div>':'';}
 
 function loadCatalog(){
 return call('getServicesCatalog').catch(function(){return call('getServices');}).then(function(d){
@@ -520,7 +533,7 @@ function svcsOfCat(cid){return Object.keys(SVC).map(function(k){return SVC[k];})
 function sidesOfSvc(sid){return Object.keys(SIDE).map(function(k){return SIDE[k];}).filter(function(d){return d.svc===sid;});}
 function mineOf(id){return ((MY&&MY.sides)||[]).filter(function(s){return s.id===id;})[0];}
 function selectedSides(){return ((MY&&MY.sides)||[]).filter(function(s){return s.selected;});}
-function myCatId(){return (MY&&MY.categoryId)||'';}
+function myCatId(){return (MY&&MY.categoryId)||(USER&&USER.categoryId)||'';}
 
 var MENU=[{sec:'نمای کلی'},{id:'dashboard',l:'داشبورد',ic:'dash'},
 {sec:'کسب‌وکار من'},{id:'services',l:'خدمات و نرخ‌ها',ic:'layers'},
@@ -536,7 +549,7 @@ pool:['استخر سفارشات','درخواست‌های منطبق با دس�
 approvals:['تأیید کارفرما','درخواست‌های شروع و پایان کار'],schedule:['برنامه کاری','همه فعالیت‌ها'],
 quality:['کیفیت و اعتبار','سطح کیفیت و سقف افزایش نرخ'],plans:['پلن و اشتراک','خرید سقف افزایش نرخ'],
 settle:['تسویه حساب','سهم شما از کار تیمی'],messages:['گفتگوها','سرپرست و پشتیبانی'],
-reports:['گزارش عملکرد','تحلیل کارکرد شما'],profile:['پروفایل من','حساب کاربری متخصص']};
+reports:['گزارش عملکرد','تحلیل کارکرد شما'],profile:['پروفایل من','حساب کاربری، عکس و مهر زمان']};
 function renderNav(){var el=$('#nav');if(!el)return;
 el.innerHTML=MENU.map(function(m){if(m.sec)return '<div class="nav-sec">'+esc(m.sec)+'</div>';
 var b=m.badge?m.badge():0;
@@ -552,6 +565,7 @@ var box=$('#availBox');if(!box)return;
 var known=AVAIL!==null,on=AVAIL===true;
 box.classList.toggle('on',known&&on);box.classList.toggle('off',known&&!on);box.classList.toggle('unk',!known);
 $('#availLbl').textContent=!known?'وضعیت نامشخص':(on?'آماده به کار':'در دسترس نیستم');
+box.title=!known?'وضعیت از سرور دریافت نشده — کلیک برای بررسی':(AVAIL_AT?'آخرین تغییر: '+jDT(AVAIL_AT):'');
 $('#sideDot').className='pdot'+(!known?' unk':(on?'':' off'));
 $('#sideAvailT').textContent=!known?'نامشخص':(on?'آماده به کار':'در دسترس نیستم');
 $('#sideAvailS').textContent=!known?'برای بررسی کلیک کنید':(on?'دریافت سفارش فعال':'اعلان و سفارش متوقف');
@@ -565,15 +579,20 @@ el.innerHTML='<div class="nhead">'+icon('bell',16)+'<b>اعلان‌ها</b>'+(N
 return '<div class="nitem'+(n.read?'':' unread')+'" data-act="notifItem" data-id="'+esc(n.id)+'"><span class="ni" style="color:'+x[1]+'">'+icon(x[0],15)+'</span>'+
 '<p><b style="display:block;font-size:12px">'+esc(n.title)+'</b>'+esc(n.body||'')+'</p><time>'+ago(n.createdAt)+'</time></div>';}).join('')
 :'<div class="empty" style="padding:26px">'+icon('bell',26)+'<p>اعلانی ندارید.</p></div>');}
+/* ═══ بارگذاری‌های پس‌زمینه: هرگز وضعیت را روی خطا عوض نمی‌کنند ═══ */
 function loadAvail(){return call('workerGetAvailability',TOKEN).then(function(r){
-AVAIL=r?!!r.available:null;BLOCKERS=(r&&r.blockers)||[];PENDING=num(r&&r.pendingApprovals);paintAvail();renderNav();return r;
-}).catch(function(e){AVAIL=null;paintAvail();
-if(/نشست|وارد شوید|منقضی/i.test(String(e.message)))forceRelogin(e.message);return null;});}
+if(r&&typeof r.available==='boolean'){AVAIL=r.available;AVAIL_AT=r.updatedAt||'';}
+BLOCKERS=(r&&r.blockers)||[];PENDING=num(r&&r.pendingApprovals);OFFLINE=false;paintAvail();renderNav();return r;
+}).catch(function(e){if(isAuthErr(e))forceRelogin(e.message);else{OFFLINE=true;paintAvail();}return null;});}
 function loadNotifs(){return call('workerGetNotifications',TOKEN).then(function(r){NOTIFS=(r&&r.items)||[];NUN=num(r&&r.unread);paintBell();renderNPanel();}).catch(function(){});}
 function loadUnread(){return call('workerGetUnreadTotal',TOKEN).then(function(n){MUN=num(n);renderNav();paintBell();}).catch(function(){});}
-function loadApprovals(){return call('workerGetWorkApprovals',TOKEN).then(function(r){APR=(r&&r.items)||[];PENDING=num(r&&r.pending);renderNav();return APR;}).catch(function(){return [];});}
-function forceRelogin(msg){try{localStorage.removeItem('zv_worker_token');localStorage.removeItem('zv_worker_user');}catch(e){}
-TOKEN='';USER=null;if(POLL)clearInterval(POLL);$('#app').style.display='none';$('#loginView').style.display='grid';setErr(msg||'نشست منقضی شده است.');}
+function loadApprovals(){return call('workerGetWorkApprovals',TOKEN).then(function(r){APR=(r&&r.items)||[];PENDING=num(r&&r.pending);renderNav();return APR;}).catch(function(){return APR;});}
+function ping(){return call('workerPing',TOKEN).then(function(r){
+if(r&&typeof r.available==='boolean'){AVAIL=r.available;AVAIL_AT=r.availableAt||AVAIL_AT;}
+PENDING=num(r&&r.pendingApprovals);OFFLINE=false;paintAvail();renderNav();
+}).catch(function(e){if(isAuthErr(e))forceRelogin(e.message);else{OFFLINE=true;paintAvail();}});}
+function forceRelogin(msg){try{localStorage.removeItem('zv_worker_token');}catch(e){}
+TOKEN='';if(POLL)clearInterval(POLL);$('#app').style.display='none';$('#loginView').style.display='grid';setErr(msg||'نشست منقضی شده است.');}
 function go(p){PS.page=p;PS.poolQ='';PS.poolUrg=false;PS.mq='';PS.mst='';PS.q='';PS.mineQ='';PS.cst='همه';
 document.body.classList.remove('nav');$('#scrim').classList.remove('show');$('#npanel').classList.remove('open');lock();render();window.scrollTo({top:0,behavior:'smooth'});}
 function render(){var p=PS.page,t=TITLES[p]||TITLES.dashboard;
@@ -582,11 +601,11 @@ $('#themeBtn').innerHTML=icon(document.documentElement.dataset.theme==='dark'?'s
 $('#page').innerHTML=loading();
 var fn={dashboard:pgDash,services:pgServices,pool:pgPool,cards:pgCards,approvals:pgApprovals,schedule:pgSchedule,
 quality:pgQuality,plans:pgPlans,settle:pgSettle,messages:pgMessages,reports:pgReports,profile:pgProfile}[p]||pgServices;
-Promise.resolve().then(fn).then(function(h){$('#page').innerHTML=h;renderNav();paintUser();renderNPanel();
+Promise.resolve().then(fn).then(function(h){$('#page').innerHTML=offBanner()+h;renderNav();paintUser();renderNPanel();
 $$('[data-w]').forEach(function(el){var w=el.getAttribute('data-w');el.removeAttribute('data-w');setTimeout(function(){el.style.width=w+'%';},40);});
-}).catch(function(e){$('#page').innerHTML=errCard(e,'refresh');renderNav();});}
+}).catch(function(e){if(isAuthErr(e)){forceRelogin(e.message);return;}$('#page').innerHTML=errCard(e,'refresh');renderNav();});}
 
-/* AUTH */
+/* ═══ AUTH ═══ */
 var MARK='<svg class="ic" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" fill="currentColor" stroke="none"/></svg>';
 function applyLogo(url){var im=new Image();
 im.onload=function(){['#sideMark','#loginMark'].forEach(function(s){var m=$(s);if(m)m.innerHTML='<img src="'+esc(url)+'" alt="">';});};
@@ -596,6 +615,7 @@ function paintConn(){var c=$('#connChip');if(!c)return;
 if(gsRun()){c.className='conn ok';c.innerHTML=icon('checkC',13)+' پل Apps Script فعال';}
 else if(EP){c.className='conn warn';c.innerHTML=icon('info',13)+' اتصال مستقیم به API';}
 else{c.className='conn warn';c.innerHTML=icon('alert',13)+' بدون پل';}}
+function saveUser(){try{localStorage.setItem('zv_worker_user',JSON.stringify(USER));}catch(e){}}
 function doLogin(){
 var u=$('#loginUser').value.trim(),p=$('#loginPass').value;
 if(!u||!p){setErr('نام کاربری و رمز عبور را وارد کنید.');return;}
@@ -605,74 +625,71 @@ call('workerLogin',u,p).then(function(r){
 if(!r||r.success===false)throw mkErr((r&&(r.message||r.error))||'ورود ناموفق بود.','workerLogin');
 if(!r.token)throw mkErr('پاسخ سرور فاقد توکن نشست است.','workerLogin');
 TOKEN=r.token;USER=r.user||{};
-try{localStorage.setItem('zv_worker_token',TOKEN);localStorage.setItem('zv_worker_user',JSON.stringify(USER));}catch(e){}
-enterApp();return bootBackground();
+try{localStorage.setItem('zv_worker_token',TOKEN);}catch(e){}
+saveUser();enterApp();return bootBackground();
 }).catch(function(e){setErr(e.message);}).then(function(){b.disabled=false;b.textContent='ورود به پنل';});}
 function enterApp(){$('#loginView').style.display='none';$('#app').style.display='grid';paintUser();go('services');
-if(POLL)clearInterval(POLL);POLL=setInterval(function(){loadAvail();loadNotifs();loadUnread();loadApprovals();},60000);}
+if(POLL)clearInterval(POLL);POLL=setInterval(function(){ping();loadNotifs();loadUnread();loadApprovals();},90000);}
 function bootBackground(){
 return Promise.all([
-call('getWorkerProfile',TOKEN).then(function(p){if(p&&p.workerId){USER=p;try{localStorage.setItem('zv_worker_user',JSON.stringify(p));}catch(e){}paintUser();}}).catch(function(){}),
+call('getWorkerProfile',TOKEN).then(function(p){if(p&&p.workerId){USER=p;saveUser();paintUser();}}).catch(function(){}),
 call('getWorkerBrandSettings',TOKEN).then(function(b){if(b&&b.logoUrl)applyLogo(b.logoUrl);}).catch(function(){}),
 loadCatalog().catch(function(){}),loadAvail(),loadNotifs(),loadUnread(),loadApprovals()
 ]).then(function(){render();});}
-function doLogout(){confirmBox('خروج از پنل','آیا برای خروج مطمئن هستید؟',function(){
-call('workerLogout',TOKEN).catch(function(){}).then(function(){forceRelogin('خارج شدید.');location.reload();});},'بله، خروج');}
+function doLogout(){confirmBox('خروج از پنل','با خروج، نشست شما روی سرور باطل می‌شود و برای ورود دوباره باید رمز بزنید.','بله، خروج',function(){
+call('workerLogout',TOKEN).catch(function(){}).then(function(){
+try{localStorage.removeItem('zv_worker_token');localStorage.removeItem('zv_worker_user');}catch(e){}
+TOKEN='';USER=null;if(POLL)clearInterval(POLL);location.reload();});});}
 function runDiag(){var box=$('#diagBox'),u=$('#loginUser').value.trim(),p=$('#loginPass').value;
 box.style.display='block';box.textContent='در حال بررسی…';
-var lines=['endpoint: '+(EP||'(none)'),'google.script.run: '+(gsRun()?'yes':'no'),'workerLogin: '+(hasGS('workerLogin')?'yes':'no')];
+var lines=['endpoint: '+(EP||'(none)'),'google.script.run: '+(gsRun()?'yes':'no'),
+'workerLogin: '+(hasGS('workerLogin')?'yes':'no'),'stored token: '+(TOKEN?TOKEN.slice(0,10)+'…':'none')];
 if(!u||!p){box.textContent=lines.join('\n')+'\n\n→ نام کاربری و رمز را وارد کنید.';return;}
 call('workerLogin',u,p).then(function(r){box.textContent=lines.concat(['mode: '+LAST.mode,'ms: '+LAST.ms,'note: '+LAST.note,'','RESPONSE:',JSON.stringify(r,null,1).slice(0,1200)]).join('\n');})
 .catch(function(e){box.textContent=lines.concat(['mode: '+LAST.mode,'ms: '+LAST.ms,'note: '+LAST.note,'','ERROR:',e.message]).join('\n');});}
 
-/* SERVICES — سه‌مرحله‌ای + قفل دسته‌بندی */
+/* ═══ SERVICES ═══ */
 function pgServices(){
 return call('workerGetMyServices',TOKEN).then(function(r){MY=r;
-var cats=catList(),mine=selectedSides(),total=Object.keys(SIDE).length;
+var cats=catList(),mine=selectedSides();
 var lockedCat=r.categoryId||'',lockedName=r.categoryName||(CAT[lockedCat]?CAT[lockedCat].fa:'');
 var headroom=mine.reduce(function(a,s){return a+Math.max(0,num(s.ceiling)-num(s.rate));},0);
 var h='<div class="hero"><h2>خدمات خود را از کاتالوگ پلتفرم انتخاب کنید</h2>'+
-'<p>مسیر: <b>دسته‌بندی</b> ← <b>نوع خدمت</b> ← <b>خدمات قابل ارائه</b>. کف قیمت از <b>SideServices.Base-Rate</b> خوانده می‌شود. هر متخصص فقط <b>یک دسته‌بندی</b> می‌تواند داشته باشد.</p>'+
+'<p>مسیر: <b>دسته‌بندی</b> ← <b>نوع خدمت</b> ← <b>خدمات قابل ارائه</b>. کف قیمت از <b>SideServices.Base-Rate</b> خوانده می‌شود. هر متخصص یک دسته‌بندی دارد.</p>'+
 '<div class="acts">'+(mine.length?btn('scrollMine','خدمات من ('+fa(mine.length)+')','tag','btn-p'):btn('jumpStart','شروع انتخاب','plus','btn-p'))+
 '<button class="btn btn-s" data-act="go" data-page="pool">'+icon('zap','width:15px;height:15px')+' استخر سفارشات</button>'+
-'<button class="btn btn-s" data-act="go" data-page="plans">'+icon('crown','width:15px;height:15px')+' پلن '+esc(r.planName||'پایه')+' · '+fa(r.planPct||0)+'٪</button></div></div>';
-h+='<div class="svcsum"><span class="sumchip">'+icon('lock',15)+' دسته‌بندی: <b>'+(lockedCat?esc(lockedName):'انتخاب نشده')+'</b></span>'+
+'<button class="btn btn-s" data-act="rateHist">'+icon('clock','width:15px;height:15px')+' تاریخچه نرخ‌ها</button></div></div>';
+h+='<div class="svcsum">'+stamp('آخرین بروزرسانی خدمات و نرخ‌ها',r.updatedAt)+
+'<span class="sumchip">'+icon('lock',15)+' دسته: <b>'+(lockedCat?esc(lockedName):'انتخاب نشده')+'</b></span>'+
 '<span class="sumchip">'+icon('tag',15)+' <b>'+fa(mine.length)+'</b> خدمت فعال</span>'+
 '<span class="sumchip">'+icon('crown',15)+' سقف پلن: <b>'+fa(r.planPct||0)+'٪</b></span>'+
 '<span class="sumchip">'+icon('trend',15)+' ظرفیت آزاد: <b>'+moneyC(headroom)+'</b></span></div>';
-if(lockedCat)h+='<div class="banner ok">'+icon('lock',17)+'<div class="sp">دسته‌بندی شما <b>'+esc(lockedName)+'</b> قفل شده است. فقط خدمات همین دسته در استخر به شما نمایش داده می‌شود.</div>'+
-btn('changeCat','تغییر دسته‌بندی','undo','btn-s btn-sm')+'</div>';
-else h+='<div class="banner vio">'+icon('layers',17)+'<div class="sp"><b>ابتدا یک دسته‌بندی انتخاب کنید.</b> با افزودن اولین خدمت، دسته‌بندی به‌صورت خودکار قفل می‌شود.</div></div>';
+if(lockedCat)h+='<div class="banner ok">'+icon('lock',17)+'<div class="sp">دسته‌بندی شما <b>'+esc(lockedName)+'</b> قفل است.</div>'+btn('changeCat','تغییر دسته‌بندی','undo','btn-s btn-sm')+'</div>';
+else h+='<div class="banner vio">'+icon('layers',17)+'<div class="sp"><b>ابتدا یک دسته‌بندی انتخاب کنید.</b> با افزودن اولین خدمت، خودکار قفل می‌شود.</div></div>';
 if(!num(r.planPct))h+='<div class="banner warn">'+icon('crown',17)+'<div class="sp"><b>پلن افزایش نرخ فعال نیست.</b> نرخ شما برابر مصوبه پلتفرم است.</div>'+btn('go','خرید پلن','crown','btn-s btn-sm',' data-page="plans"')+'</div>';
-var c1=PS.cat?CAT[PS.cat]:null,s1=PS.svc?SVC[PS.svc]:null;
 var n2=PS.cat?svcsOfCat(PS.cat).length:0,n3=PS.svc?sidesOfSvc(PS.svc).length:0;
 h+='<div class="steps">'+
 '<button class="stepc'+(PS.mob===1?' on':'')+(lockedCat?' done':'')+'" data-act="step" data-n="1"><span class="sn">'+(lockedCat?icon('check',14):'۱')+'</span><span class="st"><b>دسته‌بندی</b><small>'+(lockedCat?esc(lockedName):'یک دسته انتخاب کنید')+'</small></span><span class="sc">'+fa(cats.length)+'</span></button>'+
-'<button class="stepc'+(PS.mob===2?' on':'')+(PS.svc?' done':'')+'" data-act="step" data-n="2"'+(PS.cat?'':' disabled')+'><span class="sn">'+(PS.svc?icon('check',14):'۲')+'</span><span class="st"><b>نوع خدمت</b><small>'+(s1?esc(s1.fa):(PS.cat?'یک نوع انتخاب کنید':'ابتدا دسته‌بندی'))+'</small></span><span class="sc">'+fa(n2)+'</span></button>'+
+'<button class="stepc'+(PS.mob===2?' on':'')+(PS.svc?' done':'')+'" data-act="step" data-n="2"'+(PS.cat?'':' disabled')+'><span class="sn">'+(PS.svc?icon('check',14):'۲')+'</span><span class="st"><b>نوع خدمت</b><small>'+(PS.svc?esc(SVC[PS.svc].fa):(PS.cat?'یک نوع انتخاب کنید':'ابتدا دسته‌بندی'))+'</small></span><span class="sc">'+fa(n2)+'</span></button>'+
 '<button class="stepc'+(PS.mob===3?' on':'')+'" data-act="step" data-n="3"'+(PS.svc?'':' disabled')+'><span class="sn">۳</span><span class="st"><b>خدمات قابل ارائه</b><small>'+(PS.svc?'انتخاب و قیمت‌گذاری':'ابتدا نوع خدمت')+'</small></span><span class="sc">'+fa(n3)+'</span></button></div>';
 h+='<div class="toolbar"><div class="sw">'+icon('search')+'<input class="inp" data-cq placeholder="جستجو در هر سه سطح…" value="'+esc(PS.q)+'"></div>'+
 (PS.q?'<button class="btn btn-s btn-sm" data-act="clearQ">'+icon('x',13)+' پاک کردن</button>':'')+'</div>';
 if(PS.q)return h+searchResults()+mineSection();
-if(PS.cat||PS.svc){h+='<div class="path">';
-if(PS.cat){var mm=catMeta(PS.cat);h+='<span class="pcrumb" style="border-color:'+mm[0]+'55;color:'+mm[0]+'">'+icon(mm[1],13)+' '+esc(CAT[PS.cat]?CAT[PS.cat].fa:PS.cat)+'</span>';}
-if(PS.svc)h+='<span style="color:var(--muted2)">'+icon('chevL',13)+'</span><span class="pcrumb">'+icon('box',13)+' '+esc(SVC[PS.svc]?SVC[PS.svc].fa:PS.svc)+'</span>';
-h+='<span class="sp" style="flex:1"></span><button class="btn btn-s btn-sm" data-act="clearAll">'+icon('undo',13)+' شروع مجدد</button></div>';}
 h+='<div class="casc">';
 h+='<div class="col'+(PS.mob===1?' mob act':'')+'"><div class="colh"><span class="ci" style="color:var(--brandDeep)">'+icon('layers',16)+'</span><span class="ct"><b>۱. دسته‌بندی</b><small>Services-Category</small></span><span class="cn">'+fa(cats.length)+'</span></div><div class="colb">';
 if(!cats.length)h+=emptyBox('layers','دسته‌بندی یافت نشد','شیت Services-Category خالی است.');
-cats.forEach(function(c){var n=svcsOfCat(c.id).length,sel=PS.cat===c.id;
-var isLocked=lockedCat&&c.id!==lockedCat;
+cats.forEach(function(c){var n=svcsOfCat(c.id).length,sel=PS.cat===c.id,lockd=lockedCat&&c.id!==lockedCat;
 var picked=mine.filter(function(m){return m.cat===c.id;}).length;
-h+='<button class="pick'+(sel?' on':'')+(isLocked?' locked':'')+'" data-act="'+(isLocked?'catBlocked':'pickCat')+'" data-id="'+esc(c.id)+'">'+catTile(c.id,34)+
+h+='<button class="pick'+(sel?' on':'')+(lockd?' locked':'')+'" data-act="'+(lockd?'catBlocked':'pickCat')+'" data-id="'+esc(c.id)+'">'+catTile(c.id,34)+
 '<span class="pi"><b>'+esc(c.fa)+'</b><small class="ltr">'+esc(c.id)+'</small></span>'+
 (c.id===lockedCat?'<span class="pn" style="background:rgba(14,159,110,.16);color:var(--green)">'+icon('lock',11)+' دسته شما</span>':(picked?'<span class="pn">'+fa(picked)+'</span>':''))+
 '<span class="pn">'+fa(n)+' نوع</span></button>';});
-h+='</div><div class="colf"><span class="hint">'+(lockedCat?'سایر دسته‌ها برای شما قفل است':'یک دسته انتخاب کنید')+'</span></div></div>';
-h+='<div class="col'+(PS.mob===2?' mob':'')+(PS.cat?' act':' dim')+'"><div class="colh"><span class="ci" style="color:var(--blue)">'+icon('box',16)+'</span><span class="ct"><b>۲. نوع خدمت</b><small>Services · Category-ID</small></span><span class="cn">'+fa(n2)+'</span></div><div class="colb">';
+h+='</div><div class="colf"><span class="hint">'+(lockedCat?'سایر دسته‌ها قفل است':'یک دسته انتخاب کنید')+'</span></div></div>';
+h+='<div class="col'+(PS.mob===2?' mob':'')+(PS.cat?' act':' dim')+'"><div class="colh"><span class="ci" style="color:var(--blue)">'+icon('box',16)+'</span><span class="ct"><b>۲. نوع خدمت</b><small>Services</small></span><span class="cn">'+fa(n2)+'</span></div><div class="colb">';
 if(!PS.cat)h+=emptyBox('layers','ابتدا دسته‌بندی را انتخاب کنید','');
-else{var list=svcsOfCat(PS.cat);
-if(!list.length)h+=emptyBox('box','نوع خدمتی ثبت نشده','در شیت Services رکوردی برای این دسته نیست.');
-list.forEach(function(s){var n=sidesOfSvc(s.id).length,sel=PS.svc===s.id;
+else{var l2=svcsOfCat(PS.cat);
+if(!l2.length)h+=emptyBox('box','نوع خدمتی ثبت نشده','در شیت Services رکوردی برای این دسته نیست.');
+l2.forEach(function(s){var n=sidesOfSvc(s.id).length,sel=PS.svc===s.id;
 var picked=mine.filter(function(m){return m.svc===s.id;}).length;
 h+='<button class="pick'+(sel?' on':'')+'" data-act="pickSvc" data-id="'+esc(s.id)+'">'+catTile(s.cat,34)+
 '<span class="pi"><b>'+esc(s.fa)+'</b><small class="ltr">'+esc(s.id)+'</small><small>واحد: '+esc(s.unit||'—')+(s.min?' · حداقل '+fa(s.min):'')+'</small></span>'+
@@ -681,12 +698,10 @@ h+='<button class="pick'+(sel?' on':'')+'" data-act="pickSvc" data-id="'+esc(s.i
 h+='</div><div class="colf"><span class="hint">'+(PS.cat?fa(n2)+' نوع خدمت':'در انتظار انتخاب دسته')+'</span></div></div>';
 h+='<div class="col'+(PS.mob===3?' mob':'')+(PS.svc?' act':' dim')+'"><div class="colh"><span class="ci" style="color:var(--teal)">'+icon('tag',16)+'</span><span class="ct"><b>۳. خدمات قابل ارائه</b><small>SideServices · Base-Rate</small></span><span class="cn">'+fa(n3)+'</span></div><div class="colb">';
 if(!PS.svc)h+=emptyBox('box','ابتدا نوع خدمت را انتخاب کنید','');
-else{var sl=sidesOfSvc(PS.svc),sv=SVC[PS.svc];
+else{var sl=sidesOfSvc(PS.svc);
 if(!sl.length)h+=emptyBox('tag','خدمتی ثبت نشده','در شیت SideServices رکوردی برای این نوع نیست.');
 sl.forEach(function(sd){var m=mineOf(sd.id),added=!!(m&&m.selected);
-var blocked=lockedCat&&sv&&sv.cat!==lockedCat;
-h+='<div class="side-row'+(added?' added':'')+(blocked?' blocked':'')+'">'+
-'<button class="ckb'+(added?' on':'')+'" data-act="toggleSide" data-id="'+esc(sd.id)+'">'+icon('check',14)+'</button>'+
+h+='<div class="side-row'+(added?' added':'')+'"><button class="ckb'+(added?' on':'')+'" data-act="toggleSide" data-id="'+esc(sd.id)+'">'+icon('check',14)+'</button>'+
 '<span class="si"><b>'+esc(sd.fa)+'</b><small class="ltr">'+esc(sd.id)+'</small>'+
 (!(num(sd.rate)>0)?'<small style="color:var(--amber)">Base-Rate ثبت نشده</small>':'')+'</span>'+
 '<span class="sr"><b>'+(num(sd.rate)>0?fa(grp(sd.rate)):'—')+'</b><small>ریال / '+esc(sd.unit||'—')+'</small></span>'+
@@ -735,6 +750,7 @@ var span=Math.max(ce-fl,1),pos=clamp(Math.round((cur-fl)/span*100),0,100);
 return '<div class="card svc" data-row="'+esc(m.id)+'">'+catTile(m.cat,40)+
 '<div class="svci"><b>'+esc(m.name)+'</b><span class="ltr">'+esc(m.id)+' · '+esc(m.unit||'—')+'</span>'+
 '<span class="gate">'+esc(m.tier||'—')+' · '+fa(m.markup||0)+'٪ · '+fa(m.jobs||0)+' کار</span>'+
+(m.updatedAt?'<span style="font-size:9.5px;color:var(--teal)">'+icon('clock',11)+' '+ago(m.updatedAt)+'</span>':'')+
 (m.noBaseRate?'<span style="font-size:10px;color:var(--amber)">Base-Rate در شیت ثبت نشده</span>':'')+'</div>'+
 '<div class="corrcell"><div class="corrlbl"><span>کف <b>'+fa(grp(fl))+'</b></span><span class="ce">سقف '+fa(grp(ce))+'</span></div>'+
 '<div class="corr"><div class="track"></div><div class="fill" data-fill="'+esc(m.id)+'" style="width:'+pos+'%"></div>'+
@@ -756,31 +772,26 @@ var f=row.querySelector('[data-fill]');if(f)f.style.width=clamp(Math.round((cl-f
 var fm=row.querySelector('[data-fmt]');if(fm)fm.textContent=money(cl);
 return cl;}
 function refreshMy(){return call('workerGetMyServices',TOKEN).then(function(r){MY=r;if(PS.page==='services')render();});}
-function pickCat(id){
-var locked=myCatId();
-if(locked&&id!==locked){toast('warn','دسته‌بندی شما قفل است. ابتدا «تغییر دسته‌بندی» را بزنید.');return;}
-PS.cat=id;PS.svc='';PS.q='';PS.mob=2;render();}
+function pickCat(id){var l=myCatId();if(l&&id!==l){toast('warn','دسته‌بندی شما قفل است.');return;}PS.cat=id;PS.svc='';PS.q='';PS.mob=2;render();}
 function pickSvc(id){var s=SVC[id];if(!s)return;PS.cat=s.cat;PS.svc=id;PS.q='';PS.mob=3;render();}
-function changeCat(){
-var cats=catList(),cur=myCatId();
+function changeCat(){var cats=catList(),cur=myCatId();
 openModal('<div class="mh">'+icon('undo',20)+'<h3>تغییر دسته‌بندی</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
 '<form data-form="setCat"><div class="mb">'+
-'<div class="banner warn" style="margin:0 0 12px">'+icon('alert',17)+'<div class="sp">با تغییر دسته‌بندی، <b>همه خدمات دسته فعلی حذف می‌شوند</b>. اگر کار نیمه‌تمام داشته باشید، تغییر ممکن نیست.</div></div>'+
+'<div class="banner warn" style="margin:0 0 12px">'+icon('alert',17)+'<div class="sp">با تغییر دسته‌بندی، <b>همه خدمات دسته فعلی حذف می‌شوند</b>.</div></div>'+
 '<div class="field"><label>دسته‌بندی جدید <span class="req">*</span></label><div class="selw">'+icon('chevD',15)+'<select class="inp" name="cat" required><option value="">انتخاب کنید</option>'+
 cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===cur?' selected':'')+'>'+esc(c.fa)+'</option>';}).join('')+'</select></div></div>'+
-'</div><div class="mf"><button class="btn btn-p" type="submit">'+icon('check',15)+' ثبت دسته‌بندی</button><button type="button" class="btn btn-s" data-act="mclose">انصراف</button></div></form>');}
+'</div><div class="mf"><button class="btn btn-p" type="submit">'+icon('check',15)+' ثبت</button><button type="button" class="btn btn-s" data-act="mclose">انصراف</button></div></form>');}
 function toggleSide(id){
 var sd=SIDE[id];if(!sd)return;var m=mineOf(id);
 if(m&&m.selected){delSide(id);return;}
 return call('workerSelectService',{sideId:id,rate:num(sd.rate)},TOKEN).then(function(r){
-toast('ok',esc((r&&r.message)||'خدمت اضافه شد.'));
-return Promise.all([refreshMy(),loadAvail()]);
+toast('ok',esc((r&&r.message)||'خدمت اضافه شد.'));return Promise.all([refreshMy(),loadAvail()]);
 }).catch(function(e){toast('err',esc(e.message));});}
 function addAllSvc(sid){
 var list=sidesOfSvc(sid).filter(function(sd){var m=mineOf(sd.id);return !(m&&m.selected);});
 if(!list.length){toast('info','همه خدمات این نوع قبلاً اضافه شده‌اند.');return;}
 var i=0,fail=0;
-function next(){if(i>=list.length){toast(fail?'warn':'ok',fa(list.length-fail)+' خدمت اضافه شد.'+(fail?' '+fa(fail)+' مورد ناموفق.':''));return Promise.all([refreshMy(),loadAvail()]);}
+function next(){if(i>=list.length){toast(fail?'warn':'ok',fa(list.length-fail)+' خدمت اضافه شد.'+(fail?' '+fa(fail)+' ناموفق.':''));return Promise.all([refreshMy(),loadAvail()]);}
 var sd=list[i++];
 return call('workerSelectService',{sideId:sd.id,rate:num(sd.rate)},TOKEN).then(next).catch(function(e){fail++;toast('err',esc(sd.fa)+': '+esc(e.message));return next();});}
 return next();}
@@ -799,7 +810,7 @@ function scrollMine(){var el=$('#mineAnchor');if(el)el.scrollIntoView({behavior:
 function jumpStart(){PS.mob=1;PS.q='';render();var c=$('.casc');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});}
 function bulkPct(p){var mine=selectedSides();
 if(!mine.length){toast('warn','خدمتی ندارید.');return;}
-if(!num(MY.planPct)){toast('warn','سقف افزایش نرخ شما ۰٪ است؛ ابتدا پلن بخرید.');return;}
+if(!num(MY.planPct)){toast('warn','ابتدا پلن بخرید.');return;}
 var i=0;function next(){if(i>=mine.length){toast('ok','نرخ‌ها به‌روزرسانی شد.');return refreshMy();}
 var m=mine[i++],want=Math.min(num(m.ceiling),Math.round(num(m.rate)*(1+p/100)/1000)*1000);
 return call('workerSelectService',{sideId:m.id,rate:want},TOKEN).then(next).catch(function(e){toast('err',esc(e.message));return next();});}
@@ -810,27 +821,40 @@ if(!num(MY.planPct)){toast('warn','ابتدا پلن بخرید.');return;}
 var i=0;function next(){if(i>=mine.length){toast('ok','همه نرخ‌ها به سقف رسید.');return refreshMy();}
 var m=mine[i++];return call('workerSelectService',{sideId:m.id,rate:num(m.ceiling)},TOKEN).then(next).catch(function(){return next();});}
 return next();}
+function rateHistory(){
+return call('workerGetRateHistory',TOKEN).then(function(r){
+var items=r.items||[];
+openModal('<div class="mh">'+icon('clock',20)+'<h3>تاریخچه نرخ‌ها</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
+'<div class="mb">'+stamp('آخرین بروزرسانی',r.updatedAt)+
+(items.length?'<div class="tw" style="margin-top:12px"><table class="tb"><thead><tr><th>خدمت</th><th>کف</th><th>سقف</th><th>نرخ</th><th>زمان</th><th>توسط</th></tr></thead><tbody>'+
+items.map(function(x){return '<tr><td><b>'+esc(x.name||x.sideId)+'</b><br><small class="ltr sub">'+esc(x.sideId)+'</small></td>'+
+'<td class="num">'+money(x.floor)+'</td><td class="num">'+money(x.ceiling)+'</td>'+
+'<td class="num" style="color:var(--brandDeep);font-weight:900">'+money(x.rate)+'</td>'+
+'<td>'+jDT(x.at)+'<br><small class="sub">'+ago(x.at)+'</small></td><td>'+esc(x.by||'—')+'</td></tr>';}).join('')+
+'</tbody></table></div>':'<p class="sub" style="margin-top:12px">تغییری ثبت نشده است.</p>')+
+'</div><div class="mf"><button class="btn btn-s" data-act="mclose">بستن</button></div>',true);
+}).catch(function(e){toast('err',esc(e.message));});}
 
-/* AVAILABILITY */
+/* ═══ AVAILABILITY ═══ */
 function toggleAvail(){
-if(AVAIL===null){toast('info','در حال دریافت وضعیت از سرور…');return loadAvail().then(function(r){if(r)toast('ok','وضعیت دریافت شد.');});}
+if(AVAIL===null){toast('info','در حال دریافت وضعیت از سرور…');return loadAvail().then(function(r){if(r)toast('ok','وضعیت دریافت شد.');else toast('warn','اتصال برقرار نشد.');});}
 if(AVAIL===true&&BLOCKERS.length){showBlockers(BLOCKERS);return;}
 return call('workerSetAvailability',!AVAIL,TOKEN).then(function(r){
 if(r&&r.success===false&&r.blockers&&r.blockers.length){BLOCKERS=r.blockers;showBlockers(r.blockers);return;}
-return loadAvail().then(function(){toast(AVAIL?'ok':'warn',esc((r&&r.message)||'وضعیت به‌روزرسانی شد.'));
-if(PS.page==='pool'||PS.page==='dashboard')render();});
-}).catch(function(e){toast('err',esc(e.message));return loadAvail();});}
+if(r&&typeof r.available==='boolean'){AVAIL=r.available;AVAIL_AT=r.updatedAt||'';}
+paintAvail();toast(AVAIL?'ok':'warn',esc((r&&r.message)||'وضعیت به‌روزرسانی شد.'));
+if(PS.page==='pool'||PS.page==='dashboard')render();
+}).catch(function(e){toast('err',esc(e.message));});}
 function showBlockers(list){
 openModal('<div class="mh">'+icon('lock',20)+'<h3>امکان غیرفعال‌سازی وجود ندارد</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
-'<div class="mb"><div class="banner warn" style="margin:0">'+icon('alert',17)+'<div class="sp"><b>'+fa(list.length)+' فعالیت نیمه‌تمام دارید.</b> کارت‌های جاری و درخواست‌های در انتظار تأیید کارفرما باید تعیین تکلیف شوند.</div></div>'+
+'<div class="mb"><div class="banner warn" style="margin:0">'+icon('alert',17)+'<div class="sp"><b>'+fa(list.length)+' فعالیت نیمه‌تمام دارید.</b></div></div>'+
 '<div class="blocklist">'+list.map(function(b){
-return '<div class="blockitem">'+icon(b.kind==='approval'?'clock':'cards',16)+'<div class="bi"><b>'+esc(b.title||b.id)+'</b><small>'+esc(b.sub||'')+'</small></div>'+pill(b.status)+
-btn('go','کارت‌ها','cards','btn-s btn-sm',' data-page="cards"')+'</div>';}).join('')+'</div></div>'+
+return '<div class="blockitem">'+icon(b.kind==='approval'?'clock':'cards',16)+'<div class="bi"><b>'+esc(b.title||b.id)+'</b><small>'+esc(b.sub||'')+'</small></div>'+pill(b.status)+'</div>';}).join('')+'</div></div>'+
 '<div class="mf">'+btn('go','کارت‌های اجرایی','cards','btn-p',' data-page="cards"')+
 btn('go','تأیید کارفرما','checkC','btn-s',' data-page="approvals"')+
 '<button class="btn btn-s" data-act="mclose">باشه، فعال می‌مانم</button></div>');}
 
-/* POOL */
+/* ═══ POOL ═══ */
 function pgPool(){
 return call('workerGetOrderPool',TOKEN).then(function(r){
 POOL=r.orders||[];BLOCKERS=r.blockers||[];
@@ -843,7 +867,7 @@ PS.poolSort==='urgent'?((b.urgent?1:0)-(a.urgent?1:0)||String(b.createdAt).local
 var noBid=POOL.filter(function(o){return !o.myBid;}).length;
 var h=head('استخر سفارشات',fa(POOL.length)+' درخواست منطبق · '+fa(noBid)+' بدون پیشنهاد',btn('refresh','بروزرسانی','undo','btn-s'));
 if(AVAIL===false)h+='<div class="banner bad">'+icon('lock',17)+'<div class="sp"><b>دریافت سفارش غیرفعال است.</b></div><button class="btn btn-g btn-sm" data-act="avail">آماده به کار شو</button></div>';
-h+='<div class="banner info">'+icon('filter',16)+'<div class="sp">فیلتر بر پایه دسته‌بندی <b>'+esc((MY&&MY.categoryName)||'—')+'</b> و '+fa(mine.length)+' خدمت انتخاب‌شده · '+fa(r.excluded||0)+' درخواست نامنطبق پنهان شد.</div>'+
+h+='<div class="banner info">'+icon('filter',16)+'<div class="sp">فیلتر بر پایه دسته‌بندی <b>'+esc((MY&&MY.categoryName)||'—')+'</b> و '+fa(mine.length)+' خدمت · '+fa(r.excluded||0)+' نامنطبق پنهان شد.</div>'+
 btn('go','مدیریت خدمات','layers','btn-s btn-sm',' data-page="services"')+'</div>';
 h+='<div class="toolbar"><div class="sw">'+icon('search')+'<input class="inp" data-pq placeholder="جستجو…" value="'+esc(PS.poolQ)+'"></div>'+
 '<div class="selw" style="min-width:150px">'+icon('chevD',15)+'<select class="inp" data-psort>'+
@@ -932,19 +956,19 @@ war:num(f.elements.war.value),materials:f.elements.materials.value,note:note}},T
 .then(function(){closeModal();toast('ok','پیشنهاد <b>'+money(price)+'</b> ثبت شد.');return Promise.all([loadNotifs(),render()]);})
 .catch(function(e){if(sub)sub.disabled=false;toast('err',esc(e.message));});}
 
-/* CARDS + APPROVAL */
+/* ═══ CARDS + APPROVAL ═══ */
 function pgCards(){
 return Promise.all([call('getWorkerCards',{search:'',status:PS.cst},TOKEN),loadApprovals()]).then(function(r){
 CARDS=r[0]||[];var sts={};CARDS.forEach(function(c){if(c.status)sts[c.status]=1;});
 var h=head('کارت‌های اجرایی',fa(CARDS.length)+' کارت · شروع و پایان با تأیید کارفرما',btn('refresh','بروزرسانی','undo','btn-s'));
-h+='<div class="banner info">'+icon('info',16)+'<div class="sp">شروع و پایان کار مستقیماً ثبت نمی‌شود؛ درخواست شما برای <b>کارفرما</b> ارسال و پس از تأیید ایشان وضعیت نهایی می‌شود.</div>'+
+h+='<div class="banner info">'+icon('info',16)+'<div class="sp">شروع و پایان کار مستقیماً ثبت نمی‌شود؛ درخواست شما برای <b>کارفرما</b> ارسال و پس از تأیید ایشان نهایی می‌شود.</div>'+
 btn('go','تأیید کارفرما','checkC','btn-s btn-sm',' data-page="approvals"')+'</div>';
 h+='<div class="toolbar"><div class="selw" style="min-width:190px">'+icon('chevD',15)+'<select class="inp" data-cst><option value="همه">وضعیت: همه</option>'+
 Object.keys(sts).map(function(s){return '<option'+(PS.cst===s?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</select></div></div>';
-if(!CARDS.length)return h+emptyCard('cards','کارتی یافت نشد','کارت‌های تخصیص‌یافته اینجا نمایش داده می‌شوند.');
+if(!CARDS.length)return h+emptyCard('cards','کارتی یافت نشد','');
 h+='<div class="pool-grid">'+CARDS.map(function(c){
 var acts='';
-if(c.waiting)acts='<div class="waitb">'+icon('clock',14)+' در انتظار تأیید کارفرما</div>'+ibtn('withdrawReq','undo','پس‌گرفتن درخواست',' data-id="'+esc(c.cardId)+'"');
+if(c.waiting)acts='<div class="waitb">'+icon('clock',14)+' در انتظار تأیید کارفرما</div>'+ibtn('withdrawReq','undo','پس‌گرفتن',' data-id="'+esc(c.cardId)+'"');
 else if(c.canStart)acts=btn('reqStart','درخواست شروع کار','play','btn-t btn-sm',' data-id="'+esc(c.cardId)+'"');
 else if(c.canFinish)acts=btn('reqFinish','درخواست پایان کار','flag','btn-g btn-sm',' data-id="'+esc(c.cardId)+'"');
 return '<article class="pcard"><div class="phead">'+catTile(c.categoryId,38)+
@@ -967,11 +991,10 @@ openModal('<div class="mh">'+catTile(d.categoryId,34)+'<h3>'+esc(d.service||d.ca
 ['مبلغ',money(d.finalPrice||d.amount)],['وضعیت',esc(d.status)],
 ['آدرس',esc(d.address||'—'),1],['شرح',esc(d.details||'—'),1],['توضیحات',esc(d.notes||'—'),1]])+
 (apr.length?'<div class="sec-t">درخواست‌های تأیید</div>'+apr.map(function(a){
-return '<div class="rank"><div class="info"><b>'+(a.kind==='start'?'شروع کار':'پایان کار')+'</b><small>'+jDT(a.createdAt)+(a.reason?' · '+esc(a.reason):'')+'</small></div>'+pill(a.status)+'</div>';}).join(''):'')+
-'</div><div class="mf">'+
-(d.canStart?btn('reqStart','درخواست شروع','play','btn-t',' data-id="'+esc(id)+'"'):'')+
+return '<div class="rank"><div class="info"><b>'+(a.kind==='start'?'شروع کار':'پایان کار')+'</b><small>'+jDT(a.createdAt)+(a.reason?' · '+esc(a.reason):'')+'</small></div>'+pill(a.status)+'</div>';}).join(''):'')+'</div>'+
+'<div class="mf">'+(d.canStart?btn('reqStart','درخواست شروع','play','btn-t',' data-id="'+esc(id)+'"'):'')+
 (d.canFinish?btn('reqFinish','درخواست پایان','flag','btn-g',' data-id="'+esc(id)+'"'):'')+
-(d.waiting?btn('withdrawReq','پس‌گرفتن درخواست','undo','btn-s',' data-id="'+esc(id)+'"'):'')+
+(d.waiting?btn('withdrawReq','پس‌گرفتن','undo','btn-s',' data-id="'+esc(id)+'"'):'')+
 (!d.waiting&&!/انجام شده|لغو/.test(d.status)?btn('cardSuspend','تعلیق / ارجاع','edit','btn-s',' data-id="'+esc(id)+'"'):'')+
 '<button class="btn btn-s" data-act="mclose">بستن</button></div>');
 }).catch(function(e){toast('err',esc(e.message));});}
@@ -979,48 +1002,46 @@ function reqModal(id,kind){
 var c=CARDS.filter(function(x){return x.cardId===id;})[0]||{};
 openModal('<div class="mh">'+icon(kind==='start'?'play':'flag',20)+'<h3>'+(kind==='start'?'درخواست شروع کار':'درخواست پایان کار')+'</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
 '<form data-form="workReq" data-id="'+esc(id)+'" data-kind="'+kind+'"><div class="mb">'+
-'<div class="banner info" style="margin:0 0 12px">'+icon('info',17)+'<div class="sp">این درخواست برای <b>'+esc(c.customer||'کارفرما')+'</b> ارسال می‌شود. تا تأیید ایشان، کارت در وضعیت «در انتظار تأیید» می‌ماند.</div></div>'+
+'<div class="banner info" style="margin:0 0 12px">'+icon('info',17)+'<div class="sp">این درخواست برای <b>'+esc(c.customer||'کارفرما')+'</b> ارسال می‌شود.</div></div>'+
 kv([['کارت','<span class="ltr">'+esc(id)+'</span>'],['وضعیت فعلی',pill(c.status||'—')]])+
 '<div class="fgrid" style="margin-top:12px">'+
 (kind==='finish'?'<div class="field"><label>ساعت اجرا شده</label><input class="inp num" name="hours" type="number" step="0.5" min="0" max="24" value="'+(c.duration||2)+'"></div>':'')+
-'<div class="field full"><label>توضیح برای کارفرما</label><textarea class="inp" name="note" placeholder="'+(kind==='start'?'مثلاً: در محل حاضر شدم و آماده شروع هستم.':'مثلاً: کار کامل انجام و محل تحویل شد.')+'"></textarea></div></div>'+
+'<div class="field full"><label>توضیح برای کارفرما</label><textarea class="inp" name="note"></textarea></div></div>'+
 '</div><div class="mf"><button class="btn btn-p" type="submit">'+icon('send',15)+' ارسال درخواست</button><button type="button" class="btn btn-s" data-act="mclose">انصراف</button></div></form>');}
 function pgApprovals(){
 return loadApprovals().then(function(items){
-var pend=items.filter(function(a){return a.status==='در انتظار';});
-var hist=items.filter(function(a){return a.status!=='در انتظار';});
+var pend=items.filter(function(a){return a.status==='در انتظار';}),hist=items.filter(function(a){return a.status!=='در انتظار';});
 var h=head('تأیید کارفرما',fa(items.length)+' درخواست · '+fa(pend.length)+' در انتظار',btn('refresh','بروزرسانی','undo','btn-s'));
 h+='<div class="grid kpis" style="margin-bottom:14px">'+
-kpi('در انتظار پاسخ',fa(pend.length),'clock','var(--amber)','کارفرما باید تأیید کند')+
+kpi('در انتظار پاسخ',fa(pend.length),'clock','var(--amber)','')+
 kpi('تأیید شده',fa(items.filter(function(a){return a.status==='تأیید شده';}).length),'checkC','var(--green)','')+
 kpi('رد شده',fa(items.filter(function(a){return a.status==='رد شده';}).length),'x','var(--red)','')+
 kpi('لغو شده',fa(items.filter(function(a){return a.status==='لغو شده';}).length),'undo','var(--steel)','')+'</div>';
-if(!items.length)return h+emptyCard('checkC','درخواستی ثبت نشده است','از صفحه کارت‌ها «درخواست شروع/پایان کار» را ارسال کنید.',btn('go','کارت‌های اجرایی','cards','btn-p btn-sm',' data-page="cards"'));
+if(!items.length)return h+emptyCard('checkC','درخواستی ثبت نشده است','از صفحه کارت‌ها درخواست شروع/پایان ارسال کنید.',btn('go','کارت‌های اجرایی','cards','btn-p btn-sm',' data-page="cards"'));
 function row(a){return '<div class="act-row">'+catTile('',32)+'<div class="ai"><b>'+(a.kind==='start'?'شروع کار':'پایان کار')+' · '+esc(a.cardId)+'</b>'+
 '<small>'+esc(a.customerName||'—')+' · '+jDT(a.createdAt)+(a.reason?' · دلیل رد: '+esc(a.reason):'')+'</small></div>'+
 (a.amount?'<span class="mchip money">'+moneyC(a.amount)+'</span>':'')+pill(a.status)+
 (a.status==='در انتظار'?btn('withdrawReq','پس‌گرفتن','undo','btn-s btn-sm',' data-id="'+esc(a.cardId)+'"'):btn('cardView','کارت','eye','btn-s btn-sm',' data-id="'+esc(a.cardId)+'"'))+'</div>';}
 h+='<div class="card pad">';
-if(pend.length){h+='<div class="act-group">'+icon('clock',14)+' در انتظار تأیید ('+fa(pend.length)+')</div>'+pend.map(row).join('');}
-if(hist.length){h+='<div class="act-group">'+icon('list',14)+' تاریخچه ('+fa(hist.length)+')</div>'+hist.slice(0,40).map(row).join('');}
+if(pend.length)h+='<div class="act-group">'+icon('clock',14)+' در انتظار ('+fa(pend.length)+')</div>'+pend.map(row).join('');
+if(hist.length)h+='<div class="act-group">'+icon('list',14)+' تاریخچه ('+fa(hist.length)+')</div>'+hist.slice(0,40).map(row).join('');
 return h+'</div>';});}
 function suspendModal(id){
 openModal('<div class="mh">'+icon('edit',20)+'<h3>تعلیق یا ارجاع '+esc(id)+'</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
 '<form data-form="cardStatus" data-id="'+esc(id)+'"><div class="mb"><div class="fgrid">'+
 '<div class="field full"><label>وضعیت</label><div class="selw">'+icon('chevD',15)+'<select class="inp" name="status"><option>تعلیق</option><option>ارجاع به سرپرست</option></select></div></div>'+
-'<div class="field full"><label>دلیل</label><textarea class="inp" name="note" placeholder="برای ارجاع الزامی است…"></textarea></div>'+
+'<div class="field full"><label>دلیل</label><textarea class="inp" name="note"></textarea></div>'+
 '</div></div><div class="mf"><button class="btn btn-p" type="submit">ثبت</button><button type="button" class="btn btn-s" data-act="mclose">انصراف</button></div></form>');}
 
-/* SCHEDULE */
+/* ═══ SCHEDULE / QUALITY / PLANS / SETTLE / MESSAGES / REPORTS ═══ */
 function pgSchedule(){
 return call('workerGetSchedule',TOKEN).then(function(r){SCHED=r.items||[];
-var acts=SCHED;
-var h=head('برنامه کاری',fa(acts.length)+' فعالیت ثبت‌شده',btn('refresh','بروزرسانی','undo','btn-s'));
-if(!acts.length)return h+emptyCard('cal','فعالیتی ثبت نشده است','',btn('go','استخر سفارشات','zap','btn-p btn-sm',' data-page="pool"'));
-var groups=[['جاری و برنامه‌ریزی‌شده',acts.filter(function(a){return a.kind==='run'||a.kind==='card'||a.kind==='accept';})],
-['در انتظار تأیید کارفرما',acts.filter(function(a){return a.kind==='wait';})],
-['در انتظار پاسخ مشتری',acts.filter(function(a){return a.kind==='bid';})],
-['تکمیل / بایگانی',acts.filter(function(a){return a.kind==='done'||a.kind==='cancel';})]];
+var h=head('برنامه کاری',fa(SCHED.length)+' فعالیت ثبت‌شده',btn('refresh','بروزرسانی','undo','btn-s'));
+if(!SCHED.length)return h+emptyCard('cal','فعالیتی ثبت نشده است','',btn('go','استخر سفارشات','zap','btn-p btn-sm',' data-page="pool"'));
+var groups=[['جاری و برنامه‌ریزی‌شده',SCHED.filter(function(a){return a.kind==='run'||a.kind==='card'||a.kind==='accept';})],
+['در انتظار تأیید کارفرما',SCHED.filter(function(a){return a.kind==='wait';})],
+['در انتظار پاسخ مشتری',SCHED.filter(function(a){return a.kind==='bid';})],
+['تکمیل / بایگانی',SCHED.filter(function(a){return a.kind==='done'||a.kind==='cancel';})]];
 h+='<div class="card pad">';
 groups.forEach(function(g){if(!g[1].length)return;
 h+='<div class="act-group">'+icon('list',14)+' '+esc(g[0])+' ('+fa(g[1].length)+')</div>';
@@ -1029,29 +1050,26 @@ g[1].forEach(function(a){h+='<div class="act-row">'+catTile(a.cat,32)+'<div clas
 '<span class="mchip money">'+moneyC(a.amount)+'</span>'+pill(a.status)+
 (a.kind==='bid'?'':btn('cardView','کارت','eye','btn-s btn-sm',' data-id="'+esc(a.ref)+'"'))+'</div>';});});
 return h+'</div>';});}
-
-/* QUALITY / PLANS / SETTLE / MESSAGES / REPORTS / PROFILE / DASH */
 function pgQuality(){
 return call('workerGetQuality',TOKEN).then(function(q){
 var o=q.overall||{},gates=q.gates||[],per=(q.sides||[]);
 var ids={};selectedSides().forEach(function(m){ids[m.id]=1;});
-var minePer=per.filter(function(x){return ids[x.sideId];});
+var mp=per.filter(function(x){return ids[x.sideId];});
 var h=head('کیفیت و اعتبار','محاسبه از کارت‌ها و نظرات واقعی',btn('refresh','بروزرسانی','undo','btn-s'));
 h+='<div class="card pad" style="margin-bottom:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+
 '<div class="qring" style="background:conic-gradient(var(--brand) '+(num(o.score)*3.6)+'deg,var(--surface4) 0)"><span style="position:absolute;inset:12px;border-radius:50%;background:var(--surface);display:grid;place-items:center"><b>'+fa(o.score||0)+'</b><small>از ۱۰۰</small></span></div>'+
 '<div style="flex:1;min-width:200px"><b style="font-size:15px">سطح: '+esc(o.tier||'—')+' · سقف کیفیت '+fa(o.earned||0)+'٪</b>'+
-'<p class="sub" style="margin-top:4px">سقف مؤثر = کمینهٔ پلن ('+fa(q.planPct||0)+'٪) و کیفیت = <b style="color:var(--brandDeep)">'+fa(o.effective||0)+'٪</b></p></div></div>';
+'<p class="sub" style="margin-top:4px">سقف مؤثر = <b style="color:var(--brandDeep)">'+fa(o.effective||0)+'٪</b></p></div></div>';
 h+='<div class="grid kpis" style="margin-bottom:14px">'+kpi('تکمیل‌شده',fa(o.completed||0),'checkC','var(--green)','')+
 kpi('کل کارت‌ها',fa(o.total||0),'cards','var(--blue)','')+
 kpi('میانگین امتیاز',o.rating==null?'—':fa(num(o.rating).toFixed(1)),'star','var(--amber)','از ۵')+
-kpi('به‌موقع',pct(o.onTimePct||0),'clock','var(--teal)','')+
-kpi('نرخ لغو',pct(o.cancelPct||0),'x','var(--red)','')+'</div>';
+kpi('به‌موقع',pct(o.onTimePct||0),'clock','var(--teal)','')+kpi('نرخ لغو',pct(o.cancelPct||0),'x','var(--red)','')+'</div>';
 h+='<div class="grid" style="grid-template-columns:1fr 1.3fr"><div class="card pad"><div class="sec-t" style="margin-top:0">'+icon('award',14)+' نردبان کیفیت</div>'+
 gates.map(function(x,i){var on=x.tier===o.tier;
 return '<div class="ladder"><span class="ld" style="background:'+(on?'var(--grad)':'var(--surface4)')+';color:'+(on?'#221503':'var(--muted)')+'">'+fa(i+1)+'</span>'+
 '<div style="flex:1"><b style="font-size:12.5px">'+esc(x.tier)+'</b> · '+fa(x.markup)+'٪<br><small class="sub">'+fa(x.jobs)+' کار</small></div>'+(on?pill('فعال'):'')+'</div>';}).join('')+'</div>'+
 '<div class="card pad"><div class="sec-t" style="margin-top:0">'+icon('tag',14)+' کیفیت خدمات من</div>'+
-(minePer.length?minePer.map(function(s){return '<div class="rank"><div class="info"><b>'+esc(s.name)+'</b><small>'+fa(s.completed)+' کار · '+esc(s.tier)+'</small></div>'+bar(num(s.effective)/50*100)+'<span class="v">'+fa(s.effective)+'٪</span></div>';}).join(''):'<p class="sub">خدمتی انتخاب نشده است.</p>')+'</div></div>';
+(mp.length?mp.map(function(s){return '<div class="rank"><div class="info"><b>'+esc(s.name)+'</b><small>'+fa(s.completed)+' کار · '+esc(s.tier)+'</small></div>'+bar(num(s.effective)/50*100)+'<span class="v">'+fa(s.effective)+'٪</span></div>';}).join(''):'<p class="sub">خدمتی انتخاب نشده است.</p>')+'</div></div>';
 return h;});}
 function pgPlans(){
 return call('workerGetPlans',TOKEN).then(function(r){PLANS=r;
@@ -1151,25 +1169,94 @@ PS.from=f?f.value:'';PS.to=t?t.value:'';
 var box=$('#repOut');if(box)box.innerHTML=loading();
 return call('getWorkerReports',TOKEN,PS.from,PS.to).then(function(r){PS.rep=r;render();toast('ok','گزارش دریافت شد.');})
 .catch(function(e){toast('err',esc(e.message));if(box)box.innerHTML=errCard(e,'repRun');});}
+
+/* ═══ PROFILE + PHOTO ═══ */
 function pgProfile(){
-return Promise.all([call('getWorkerProfile',TOKEN),call('workerGetMyServices',TOKEN).catch(function(){return null;})]).then(function(r){
-var p=r[0]||{},my=r[1];if(my)MY=my;
+return call('getWorkerProfile',TOKEN).then(function(p){
+USER=p;saveUser();paintUser();
 var photo=p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc(String(p.name||'؟').trim().charAt(0));
-return head('پروفایل من','حساب کاربری و دسته‌بندی شما')+
-'<div class="profile-layout"><div class="card pad" style="text-align:center"><div class="av lg" style="margin:0 auto 12px">'+photo+'</div>'+
-'<h3 style="font-size:15px">'+esc(p.name||'—')+'</h3><div class="sub">'+esc(p.role||'متخصص')+' · '+esc(p.workerId||'')+'</div>'+
-'<div style="margin-top:9px">'+pill(p.categoryName||'بدون دسته‌بندی')+'</div></div>'+
-'<div class="card pad"><div class="sec-t" style="margin-top:0">'+icon('user',14)+' اطلاعات سامانه‌ای</div>'+
-kv([['شناسه','<span class="ltr">'+esc(p.workerId||'—')+'</span>'],['شعبه',esc(p.branchName||'—')],
-['گروه',esc(p.groupName||'—')],['شهر',esc(p.city||'—')],['استان',esc(p.province||'—')],['دسته‌بندی',esc(p.categoryName||'—')]])+
+var cats=catList();
+return head('پروفایل من','ویرایش اطلاعات، تصویر و مشاهده مهر زمان تغییرات',btn('refresh','بروزرسانی','undo','btn-s'))+
+'<div class="profile-layout"><div class="card pad" style="text-align:center">'+
+'<div class="pf-photo"><div class="av lg">'+photo+'</div>'+
+'<button class="pf-cam" data-act="photoPick" title="تغییر تصویر">'+icon('cam',17)+'</button></div>'+
+'<h3 style="font-size:16px">'+esc(p.name||'—')+'</h3><div class="sub">'+esc(p.title||p.role||'متخصص')+'</div>'+
+'<div style="margin-top:9px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">'+pill(p.categoryName||'بدون دسته‌بندی')+pill(p.status||'فعال')+'</div>'+
+'<div style="margin-top:12px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap">'+
+btn('photoPick','تغییر عکس','up','btn-p btn-sm')+
+(p.avatar?btn('photoDel','حذف عکس','trash','btn-d btn-sm'):'')+'</div>'+
+'<div style="margin-top:14px;text-align:right;display:flex;flex-direction:column;gap:7px">'+
+stamp('آخرین بروزرسانی پروفایل',p.profileUpdatedAt)+
+stamp('آخرین تغییر عکس',p.photoUpdatedAt)+
+stamp('آخرین تغییر نرخ‌ها',p.ratesUpdatedAt)+
+stamp('آخرین تغییر وضعیت دسترسی',p.availableAt)+'</div></div>'+
+'<div class="card pad"><div class="sec-t" style="margin-top:0">'+icon('layers',14)+' دسته‌بندی من</div>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap">'+cats.map(function(c){var on=c.id===p.categoryId,m=catMeta(c.id);
+return '<button class="btn btn-sm '+(on?'btn-t':'btn-s')+'" data-act="'+(on?'noop':'catSet')+'" data-id="'+esc(c.id)+'" style="'+(on?'':'border-color:'+m[0]+'44;color:'+m[0])+'">'+icon(on?'check':m[1],13)+' '+esc(c.fa)+'</button>';}).join('')+'</div>'+
+'<div class="sec-t">'+icon('lock',14)+' اطلاعات سامانه‌ای (فقط خواندنی)</div>'+
+kv([['شناسه متخصص','<span class="ltr">'+esc(p.workerId||'—')+'</span>'],['نام کاربری','<span class="ltr">'+esc(p.username||'—')+'</span>'],
+['شعبه',esc(p.branchName||p.branchId||'—')],['گروه',esc(p.groupName||p.groupId||'—')],
+['سرپرست',esc(p.supervisorName||'—')],['وضعیت دسترسی',AVAIL===null?'نامشخص':(AVAIL?'آماده به کار':'در دسترس نیستم')]])+
 '<div class="sec-t">'+icon('edit',14)+' اطلاعات قابل ویرایش</div>'+
 '<form data-form="profile"><div class="fgrid">'+
-'<div class="field"><label>نام کاربری <span class="req">*</span></label><input class="inp" name="username" value="'+esc(p.username||'')+'" required></div>'+
-'<div class="field"><label>رمز عبور جدید</label><input class="inp" name="password" type="password" placeholder="خالی = بدون تغییر"></div>'+
-'<div class="field"><label>موبایل</label><input class="inp ltr" name="phone" value="'+esc(p.phone||'')+'" inputmode="tel"></div>'+
-'<div class="field"><label>ایمیل</label><input class="inp ltr" name="email" value="'+esc(p.email||'')+'"></div>'+
-'<div class="field full"><label>درباره من</label><textarea class="inp" name="description">'+esc(p.description||'')+'</textarea></div>'+
+'<div class="field"><label>نام <span class="req">*</span></label><input class="inp" name="firstName" value="'+esc(p.firstName||'')+'" required></div>'+
+'<div class="field"><label>نام خانوادگی <span class="req">*</span></label><input class="inp" name="lastName" value="'+esc(p.lastName||'')+'" required></div>'+
+'<div class="field full"><label>عنوان تخصص <span class="req">*</span></label><input class="inp" name="title" value="'+esc(p.title||'')+'" required placeholder="مثلاً متخصص نظافت و خدمات ساختمان"></div>'+
+'<div class="field"><label>موبایل <span class="req">*</span></label><input class="inp ltr" name="phone" value="'+esc(p.phone||'')+'" inputmode="tel" required><span class="hint">۱۱ رقم و با ۰۹ شروع شود</span></div>'+
+'<div class="field"><label>ایمیل</label><input class="inp ltr" name="email" value="'+esc(p.email||'')+'" type="email"></div>'+
+'<div class="field"><label>استان</label><input class="inp" name="province" value="'+esc(p.province||'')+'"></div>'+
+'<div class="field"><label>شهر</label><input class="inp" name="city" value="'+esc(p.city||'')+'"></div>'+
+'<div class="field"><label>رمز عبور جدید</label><input class="inp" name="password" type="password" placeholder="خالی = بدون تغییر"><span class="hint">حداقل ۴ کاراکتر</span></div>'+
+'<div class="field"><label>تخصص (برچسب)</label><input class="inp" name="specialization" value="'+esc(p.specialization||'')+'"></div>'+
+'<div class="field full"><label>آدرس</label><textarea class="inp" name="address">'+esc(p.address||'')+'</textarea></div>'+
+'<div class="field full"><label>درباره من</label><textarea class="inp" name="description" style="min-height:110px">'+esc(p.description||'')+'</textarea></div>'+
 '</div><br><button class="btn btn-p" type="submit">'+icon('save',15)+' ذخیره تغییرات</button></form></div></div>';});}
+var PE={x:0,y:0,z:1,w:0,h:0,ready:false,drag:false,sx:0,sy:0};
+function photoEditor(dataUrl){
+PE={x:0,y:0,z:1,w:0,h:0,ready:false,drag:false,sx:0,sy:0};
+openModal('<div class="mh">'+icon('cam',20)+'<h3>تنظیم تصویر پروفایل</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
+'<div class="mb"><div class="pe-frame" id="peFrame"><img id="peImg" alt=""></div>'+
+'<div class="pe-row"><span>زوم</span><input type="range" id="peZoom" min="1" max="5" step="0.01" value="1"><span id="peZV">۱۰۰٪</span></div>'+
+'<p class="hint" style="margin-top:8px">تصویر را بکشید و زوم کنید؛ خروجی مربعی ۲۵۶×۲۵۶ ذخیره می‌شود.</p></div>'+
+'<div class="mf"><button class="btn btn-p" id="peSave" data-act="photoSave">'+icon('check',15)+' ذخیره تصویر</button>'+
+'<button class="btn btn-s" data-act="photoPick">انتخاب تصویر دیگر</button>'+
+'<button class="btn btn-s" data-act="mclose">انصراف</button></div>');
+var fr=$('#peFrame');
+fr.addEventListener('pointerdown',function(ev){if(!PE.ready)return;PE.drag=true;PE.sx=ev.clientX-PE.x;PE.sy=ev.clientY-PE.y;fr.setPointerCapture(ev.pointerId);});
+fr.addEventListener('pointermove',function(ev){if(!PE.drag)return;PE.x=ev.clientX-PE.sx;PE.y=ev.clientY-PE.sy;peLayout();});
+['pointerup','pointercancel'].forEach(function(n){fr.addEventListener(n,function(){PE.drag=false;});});
+fr.addEventListener('wheel',function(ev){if(!PE.ready)return;ev.preventDefault();PE.z=clamp(PE.z*(ev.deltaY<0?1.08:0.92),1,5);$('#peZoom').value=PE.z;peLayout();},{passive:false});
+$('#peZoom').addEventListener('input',function(ev){PE.z=num(ev.target.value);peLayout();});
+var im=new Image();
+im.onload=function(){var a=im.naturalWidth/im.naturalHeight;PE.w=a>=1?300*a:300;PE.h=PE.w/a;PE.ready=true;
+$('#peImg').src=im.src;peLayout();};
+im.src=dataUrl;}
+function peLayout(){var img=$('#peImg');if(!img||!PE.ready)return;
+var F=$('#peFrame').clientWidth||300,sc=F/300,w=PE.w*PE.z*sc,h=PE.h*PE.z*sc;
+img.style.width=w+'px';img.style.height=h+'px';
+img.style.left=((F-w)/2+PE.x*sc)+'px';img.style.top=((F-h)/2+PE.y*sc)+'px';
+$('#peZV').textContent=fa(Math.round(PE.z*100))+'٪';}
+function photoSave(){
+if(!PE.ready){toast('warn','ابتدا تصویر را انتخاب کنید.');return;}
+var F=300,OUT=256,s=OUT/F,w=PE.w*PE.z,h=PE.h*PE.z;
+var c=document.createElement('canvas');c.width=c.height=OUT;
+var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,OUT,OUT);
+ctx.drawImage($('#peImg'),((F-w)/2+PE.x)*s,((F-h)/2+PE.y)*s,w*s,h*s);
+var data=c.toDataURL('image/jpeg',0.72);
+if(data.length>300*1024*1.37){data=c.toDataURL('image/jpeg',0.55);}
+var b=$('#peSave');if(b)b.disabled=true;
+return call('uploadWorkerProfilePhotoV2',data,TOKEN).then(function(r){
+closeModal();toast('ok',esc((r&&r.message)||'عکس ذخیره شد.'));
+if(USER){USER.avatar=r.url;USER.photoUpdatedAt=r.updatedAt;saveUser();paintUser();}
+return render();}).catch(function(e){if(b)b.disabled=false;toast('err',esc(e.message));});}
+$('#photoFile').addEventListener('change',function(e){
+var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+if(!/^image\/(jpeg|png|webp)$/i.test(f.type)){toast('err','فقط JPG / PNG / WebP مجاز است.');return;}
+if(f.size>8*1024*1024){toast('err','حجم تصویر باید کمتر از ۸ مگابایت باشد.');return;}
+var rd=new FileReader();rd.onload=function(){photoEditor(rd.result);};
+rd.onerror=function(){toast('err','خواندن فایل ممکن نشد.');};rd.readAsDataURL(f);});
+
+/* ═══ DASHBOARD ═══ */
 function pgDash(){
 return Promise.all([call('getWorkerDashboard',TOKEN),call('workerGetOrderPool',TOKEN).catch(function(){return null;}),loadApprovals()]).then(function(r){
 var d=r[0]||{};if(r[1]){POOL=r[1].orders||[];if(typeof r[1].available==='boolean'){AVAIL=r[1].available;paintAvail();}}
@@ -1179,8 +1266,9 @@ var h='<div class="hero"><h2>'+greet+'، '+esc(String(USER.name||'').split(' ')[
 '<p>'+fa(d.selectedServices||0)+' خدمت فعال · '+fa(fresh)+' سفارش تازه · '+fa(d.pendingApprovals||0)+' درخواست در انتظار تأیید کارفرما</p>'+
 '<div class="acts">'+btn('go','خدمات و نرخ‌ها','layers','btn-p',' data-page="services"')+
 '<button class="btn btn-s" data-act="go" data-page="cards">'+icon('cards','width:15px;height:15px')+' کارت‌ها</button>'+
-'<button class="btn btn-s" data-act="go" data-page="approvals">'+icon('checkC','width:15px;height:15px')+' تأیید کارفرما'+(d.pendingApprovals?' ('+fa(d.pendingApprovals)+')':'')+'</button></div></div>';
-if(AVAIL===false)h+='<div class="banner warn">'+icon('lock',17)+'<div class="sp"><b>دریافت سفارش غیرفعال است.</b></div><button class="btn btn-g btn-sm" data-act="avail">آماده به کار شو</button></div>';
+'<button class="btn btn-s" data-act="go" data-page="approvals">'+icon('checkC','width:15px;height:15px')+' تأیید کارفرما'+(d.pendingApprovals?' ('+fa(d.pendingApprovals)+')':'')+'</button>'+
+'<button class="btn btn-s" data-act="go" data-page="profile">'+icon('user','width:15px;height:15px')+' پروفایل</button></div></div>';
+if(AVAIL===false)h+='<div class="banner warn">'+icon('lock',17)+'<div class="sp"><b>دریافت سفارش غیرفعال است.</b>'+(AVAIL_AT?' از '+jDT(AVAIL_AT):'')+'</div><button class="btn btn-g btn-sm" data-act="avail">آماده به کار شو</button></div>';
 h+='<div class="grid kpis" style="margin-bottom:14px">'+
 kpi('خدمات فعال',fa(d.selectedServices||0),'tag','var(--teal)','از کاتالوگ','go',' data-page="services"')+
 kpi('سفارش منطبق',fa(fresh),'zap','var(--brand)','آماده پیشنهاد','go',' data-page="pool"')+
@@ -1193,9 +1281,9 @@ h+='<div class="card pad"><div class="sec-t" style="margin-top:0">'+icon('cal',1
 return '<div class="rank" data-act="cardView" data-id="'+esc(c.cardId)+'" style="cursor:pointer"><div class="info"><b>'+esc(c.details||c.cardId)+'</b><small>'+esc(c.customer||'—')+(c.time?' · '+fa(c.time):'')+'</small></div>'+pill(c.status)+'</div>';}).join(''):'<p class="sub">کارتی برای امروز نیست.</p>')+'</div>';
 return h;});}
 
-/* ACTIONS */
+/* ═══ ACTIONS ═══ */
 var ACT={
-login:doLogin,logout:doLogout,diag:runDiag,
+login:doLogin,logout:doLogout,diag:runDiag,noop:function(){},
 theme:function(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;
 try{localStorage.setItem('zv_w_theme',t);}catch(e){}$('#themeBtn').innerHTML=icon(t==='dark'?'sun':'moon');if($('#app').style.display==='grid')render();},
 rail:function(){if(window.matchMedia('(max-width:1120px)').matches){document.body.classList.toggle('nav');$('#scrim').classList.toggle('show',document.body.classList.contains('nav'));lock();return;}
@@ -1209,17 +1297,17 @@ avail:toggleAvail,
 bell:function(){$('#npanel').classList.toggle('open');renderNPanel();},
 notifAll:function(){return call('workerMarkNotifsRead',[],TOKEN).then(loadNotifs).then(function(){toast('ok','همه خوانده شد.');$('#npanel').classList.remove('open');});},
 notifItem:function(d){var n=NOTIFS.filter(function(x){return x.id===d.id;})[0];if(!n)return;
-return call('workerMarkNotifsRead',[n.id],TOKEN).then(loadNotifs).then(function(){$('#npanel').classList.remove('open');
-if(n.link&&TITLES[n.link])go(n.link);});},
+return call('workerMarkNotifsRead',[n.id],TOKEN).then(loadNotifs).then(function(){$('#npanel').classList.remove('open');if(n.link&&TITLES[n.link])go(n.link);});},
 step:function(d){var n=+d.n;if(n===2&&!PS.cat)return;if(n===3&&!PS.svc)return;PS.mob=n;PS.q='';render();},
-pickCat:function(d){pickCat(d.id);},
-catBlocked:function(){toast('warn','دسته‌بندی شما قفل است. برای تغییر، «تغییر دسته‌بندی» را بزنید.');},
-changeCat:changeCat,
+pickCat:function(d){pickCat(d.id);},catBlocked:function(){toast('warn','دسته‌بندی شما قفل است.');},
+changeCat:changeCat,catSet:function(d){
+confirmBox('تغییر دسته‌بندی','با تغییر دسته‌بندی، خدمات دسته فعلی حذف می‌شوند. ادامه می‌دهید؟',function(){
+call('workerSetCategory',d.id,TOKEN).then(function(r){toast('ok',esc((r&&r.message)||'ثبت شد.'));PS.cat=d.id;PS.svc='';PS.mob=2;
+return Promise.all([refreshMy(),loadAvail()]);}).catch(function(e){toast('err',esc(e.message));});},'بله، تغییر دهد');},
 pickSvc:function(d){pickSvc(d.id);},
 jumpSvc:function(d){pickSvc(d.id);var c=$('.casc');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},
-clearAll:function(){PS.cat=myCatId();PS.svc='';PS.q='';PS.mob=myCatId()?2:1;render();},
 clearQ:function(){PS.q='';render();},
-jumpStart:jumpStart,scrollMine:scrollMine,
+jumpStart:jumpStart,scrollMine:scrollMine,rateHist:rateHistory,
 toggleSide:function(d){return toggleSide(d.id);},
 addAllSvc:function(d){return addAllSvc(d.id);},
 delSide:function(d){delSide(d.id);},
@@ -1237,8 +1325,8 @@ call('workerWithdrawBid',d.id,TOKEN).then(function(){toast('warn','پس گرفت
 cardView:function(d){closeModal();return cardView(d.id);},
 reqStart:function(d){closeModal();reqModal(d.id,'start');},
 reqFinish:function(d){closeModal();reqModal(d.id,'finish');},
-withdrawReq:function(d){confirmBox('پس‌گرفتن درخواست','درخواست شما از کارفرما پس گرفته شود؟',function(){
-call('workerWithdrawWorkRequest',d.id,TOKEN).then(function(){toast('ok','درخواست پس گرفته شد.');return Promise.all([loadApprovals(),loadAvail()]).then(render);})
+withdrawReq:function(d){confirmBox('پس‌گرفتن درخواست','درخواست از کارفرما پس گرفته شود؟',function(){
+call('workerWithdrawWorkRequest',d.id,TOKEN).then(function(){toast('ok','پس گرفته شد.');return Promise.all([loadApprovals(),loadAvail()]).then(render);})
 .catch(function(e){toast('err',esc(e.message));});},'بله');},
 cardSuspend:function(d){closeModal();suspendModal(d.id);},
 planBuy:function(d){planBuy(d.id);},
@@ -1253,7 +1341,13 @@ msgSupport:function(){openModal('<div class="mh">'+icon('headset',20)+'<h3>پی�
 '<div class="field full"><label>موضوع <span class="req">*</span></label><input class="inp" name="subject" required></div>'+
 '<div class="field full"><label>شرح <span class="req">*</span></label><textarea class="inp" name="body" required style="min-height:120px"></textarea></div>'+
 '</div></div><div class="mf"><button class="btn btn-p" type="submit">'+icon('send',15)+' ارسال</button><button type="button" class="btn btn-s" data-act="mclose">انصراف</button></div></form>');},
-repRun:runReports
+repRun:runReports,
+photoPick:function(){$('#photoFile').click();},
+photoSave:photoSave,
+photoDel:function(){confirmBox('حذف عکس پروفایل','تصویر پروفایل حذف شود؟',function(){
+call('workerRemovePhoto',TOKEN).then(function(r){toast('ok',esc((r&&r.message)||'حذف شد.'));
+if(USER){USER.avatar='';USER.photoUpdatedAt=r.updatedAt;saveUser();paintUser();}return render();})
+.catch(function(e){toast('err',esc(e.message));});},'بله، حذف شود');}
 };
 document.addEventListener('click',function(e){
 if(!e.target.closest('.nwrap')){var np=$('#npanel');if(np&&np.classList.contains('open'))np.classList.remove('open');}
@@ -1316,15 +1410,24 @@ if(k==='planBuy'){if(sub)sub.disabled=true;
 return call('workerBuyPlan',{planId:f.dataset.id,cycle:num(f.elements.cycle.value),method:f.elements.method.value},TOKEN)
 .then(function(r){closeModal();toast('ok',esc((r&&r.message)||'ثبت شد.'));return render();})
 .catch(function(x){if(sub)sub.disabled=false;throw x;});}
-if(k==='profile'){var u=f.elements.username.value.trim(),pw=f.elements.password.value;
-if(!u){toast('err','نام کاربری الزامی است.');return;}
-if(pw&&pw.length<4){toast('err','رمز جدید حداقل ۴ کاراکتر باشد.');return;}
-var ph=en(f.elements.phone.value).replace(/\D/g,'');
-if(ph&&!/^09\d{9}$/.test(ph)){toast('err','موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');return;}
-var p={username:u,description:f.elements.description.value,phone:ph,email:f.elements.email.value.trim()};if(pw)p.password=pw;
+if(k==='profile'){
+var g=function(n){return f.elements[n]?String(f.elements[n].value).trim():'';};
+if(g('firstName').length<2){toast('err','نام را کامل وارد کنید.');return;}
+if(g('lastName').length<2){toast('err','نام خانوادگی را کامل وارد کنید.');return;}
+if(!g('title')){toast('err','عنوان تخصص الزامی است.');return;}
+var ph=en(g('phone')).replace(/\D/g,'');
+if(!/^09\d{9}$/.test(ph)){toast('err','شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');return;}
+var em=g('email');if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){toast('err','ایمیل معتبر نیست.');return;}
+var pw=f.elements.password.value;if(pw&&pw.length<4){toast('err','رمز جدید حداقل ۴ کاراکتر باشد.');return;}
+var p={firstName:g('firstName'),lastName:g('lastName'),title:g('title'),phone:ph,email:em,
+province:g('province'),city:g('city'),address:g('address'),specialization:g('specialization'),
+description:f.elements.description.value};
+if(pw)p.password=pw;
 if(sub)sub.disabled=true;
-return call('updateWorkerProfile',p,TOKEN).then(function(){toast('ok','پروفایل ذخیره شد.');
-return call('getWorkerProfile',TOKEN).then(function(np){USER=np;try{localStorage.setItem('zv_worker_user',JSON.stringify(np));}catch(e){}paintUser();render();});})
+return call('updateWorkerProfile',p,TOKEN).then(function(r){
+toast('ok',esc((r&&r.message)||'پروفایل ذخیره شد.'));
+if(r&&r.user){USER=r.user;saveUser();paintUser();}
+return render();})
 .catch(function(x){if(sub)sub.disabled=false;throw x;});}};
 try{var r=run();if(r&&typeof r.catch==='function')r.catch(function(x){toast('err',esc(x.message||String(x)));});}
 catch(x){toast('err',esc(x.message||String(x)));}});
@@ -1338,6 +1441,9 @@ if(e.key==='Enter'&&$('#loginView').style.display!=='none'&&(e.target.id==='logi
 if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){
 var sel={services:'[data-cq]',pool:'[data-pq]',messages:'[data-tq]'}[PS.page];
 if(sel){e.preventDefault();var i=$(sel);if(i)i.focus();}}});
+window.addEventListener('online',function(){if(TOKEN){OFFLINE=false;ping();render();}});
+window.addEventListener('offline',function(){OFFLINE=true;paintAvail();});
+/* ═══ INIT — رفرش هرگز به لاگین نمی‌رود مگر نشست واقعاً باطل شده باشد ═══ */
 (function init(){
 try{var th=localStorage.getItem('zv_w_theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}
 try{if(localStorage.getItem('zv_w_rail')==='1')document.documentElement.classList.add('rail');}catch(e){}
@@ -1345,14 +1451,17 @@ $('#themeBtn').innerHTML=icon(document.documentElement.dataset.theme==='dark'?'s
 applyLogo('LOGO.png');paintConn();paintAvail();
 if(!TOKEN){$('#loginView').style.display='grid';return;}
 try{var s=localStorage.getItem('zv_worker_user');if(s)USER=JSON.parse(s);}catch(e){}
-call('getWorkerProfile',TOKEN).then(function(p){
-if(p&&p.workerId){USER=p;try{localStorage.setItem('zv_worker_user',JSON.stringify(p));}catch(e){}}
+$('#loginView').style.display='none';$('#app').style.display='grid';
+$('#page').innerHTML=loading();paintUser();
+call('workerPing',TOKEN).then(function(r){
+if(r&&typeof r.available==='boolean'){AVAIL=r.available;AVAIL_AT=r.availableAt||'';}
+PENDING=num(r&&r.pendingApprovals);OFFLINE=false;
 enterApp();bootBackground();
 }).catch(function(e){
-var m=String(e&&e.message||'');
-if(/نشست|وارد شوید|منقضی|غیرمجاز/i.test(m)){forceRelogin('نشست منقضی شده است؛ دوباره وارد شوید.');}
-else if(USER&&USER.workerId){enterApp();bootBackground();}
-else{$('#loginView').style.display='grid';setErr(m||'اتصال به سامانه برقرار نشد.');}
+if(isAuthErr(e)){forceRelogin('نشست منقضی شده است؛ دوباره وارد شوید.');return;}
+OFFLINE=true;
+if(USER&&USER.workerId){enterApp();bootBackground();}
+else{enterApp();bootBackground();}
 });
 })();
 </script>
