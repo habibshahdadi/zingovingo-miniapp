@@ -69,7 +69,7 @@ svg.ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
 .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--navy),#3B2E7E)}
 .lbox{background:var(--surface);border-radius:22px;padding:32px;width:min(430px,100%);box-shadow:0 22px 64px #0005}
 .lbox h1{text-align:center;font-size:27px}.lbox .sub{text-align:center;color:var(--muted);font-size:12px;margin:6px 0 20px}
-.errbox{display:none;background:rgba(224,45,60,.11);color:var(--red);padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:12px;border:1px solid rgba(224,45,60,.3)}
+.errbox{display:none;background:rgba(224,45,60,.11);color:var(--red);padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:12px;border:1px solid rgba(224,45,60,.3);line-height:1.9}
 .zv-login-logo{display:flex;justify-content:center;margin:0 auto 14px;width:80px;height:80px}
 .zv-login-logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 20px rgba(11,23,54,.22))}
 #app{display:none;grid-template-columns:270px minmax(0,1fr);min-height:100vh;transition:grid-template-columns var(--zvtr)}
@@ -542,14 +542,15 @@ broom:'<path d="M19 4 9 14M13 3h6v6M9 14l-5 6h9l3-4z"/>',truck:'<path d="M1 8h13
 snow:'<path d="M12 2v20M4 6l16 12M20 6 4 18"/><circle cx="12" cy="12" r="2.5"/>',lamp:'<path d="M12 2v4M7 12a5 5 0 0 1 10 0v1H7v-1zM12 13v3M9 19h6"/>',
 video:'<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/>',wrench:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>'};
 function icon(n,s){return '<svg class="ic" viewBox="0 0 24 24"'+(s?' style="'+s+'"':'')+'>'+(IC[n]||IC.grid)+'</svg>';}
-/* ═══ 3) BRIDGE — real backend only ═══ */
-var BRIDGE=!!(window.google&&google.script&&google.script.run);
+/* ═══ 3) BRIDGE — بررسی زندهٔ پل ارتباطی ═══ */
+function bridgeReady(){return !!(window.google&&window.google.script&&window.google.script.run);}
 function api(fn){var a=Array.prototype.slice.call(arguments,1);
 return new Promise(function(res,rej){
-if(!BRIDGE){rej(new Error('پل ارتباطی zv-api.js بارگذاری نشده است. این پنل باید داخل Apps Script یا با zv-api.js فعال اجرا شود.'));return;}
-var r=google.script.run.withSuccessHandler(res).withFailureHandler(function(e){rej(new Error(e&&e.message?e.message:String(e)));});
-if(typeof r[fn]!=='function'){var er=new Error('تابع «'+fn+'» در بک‌اند نصب نیست.');er.missing=fn;rej(er);return;}
-r[fn].apply(r,a);});}
+if(!bridgeReady()){var e0=new Error('پل ارتباطی با سامانه برقرار نیست. صفحه را از آدرس Deploy شدهٔ Apps Script باز کنید (نه فایل локальی).');e0.noBridge=true;rej(e0);return;}
+var r=window.google.script.run.withSuccessHandler(res).withFailureHandler(function(e){rej(new Error(e&&e.message?e.message:String(e)));});
+if(typeof r[fn]!=='function'){var er=new Error('تابع «'+fn+'» در بک‌اند نصب نیست. WorkerCode.gs را اضافه و نسخهٔ جدید Deploy کنید.');er.missing=fn;rej(er);return;}
+try{r[fn].apply(r,a);}catch(e){rej(new Error(e&&e.message?e.message:String(e)));}
+});}
 function apiOpt(fn){var a=Array.prototype.slice.call(arguments,1);return api.apply(null,[fn].concat(a)).catch(function(){return null;});}
 /* ═══ 4) STATE ═══ */
 var STC={'جدید':'blue','درحال بررسی':'violet','در حال بررسی':'violet','درحال اجرا':'amber','در حال انجام':'amber','انجام شده':'green','تکمیل شده':'green','لغو شده':'red','تعلیق':'gray','ارجاع به سرپرست':'pink','ارجاع به شعبه':'teal','فعال':'green','غیرفعال':'gray','در انتظار':'amber','پذیرفته شده':'teal','رد شده':'red','برنامه‌ریزی شده':'blue','OPEN':'blue','ANSWERED':'green','CLOSED':'gray','عادی':'gray','مهم':'violet','فوری':'red','پرداخت شده':'green'};
@@ -603,9 +604,9 @@ function cssVar(n){return getComputedStyle(document.documentElement).getProperty
 function pal(){return ['--brand','--violet','--blue','--teal','--pink','--amber','--green','--cyan'].map(cssVar);}
 function loading(){return '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">در حال دریافت داده از سامانه…</p></div>';}
 function emptyCard(ic,t,s,a){return '<div class="card"><div class="empty"><div class="ei">'+icon(ic)+'</div><h4>'+esc(t)+'</h4><p>'+esc(s||'')+'</p>'+(a?'<div style="margin-top:6px">'+a+'</div>':'')+'</div></div>';}
-function errCard(e,retry){var miss=e&&e.missing;
-return '<div class="card"><div class="empty"><div class="ei">'+icon('alert')+'</div><h4>'+(miss?'این بخش نیازمند بک‌اند است':'دریافت داده ناموفق بود')+'</h4>'+
-'<p>'+(miss?'برای فعال‌سازی، فایل <b>WorkerPool.gs</b> را به پروژه اضافه و نسخهٔ جدید Deploy کنید. تابع غایب: <code>'+esc(miss)+'</code>':esc(e&&e.message||String(e)))+'</p>'+
+function errCard(e,retry){var miss=e&&e.missing,noBr=e&&e.noBridge;
+return '<div class="card"><div class="empty"><div class="ei">'+icon('alert')+'</div><h4>'+(noBr?'پل ارتباطی برقرار نیست':miss?'این بخش نیازمند بک‌اند است':'دریافت داده ناموفق بود')+'</h4>'+
+'<p>'+(noBr?'صفحه را از آدرس Deploy شدهٔ Apps Script باز کنید.':miss?'تابع <code>'+esc(miss)+'</code> در بک‌اند نصب نیست. WorkerCode.gs را اضافه و نسخهٔ جدید Deploy کنید.':esc(e&&e.message||String(e)))+'</p>'+
 (retry?'<div style="margin-top:6px">'+btn(retry,'تلاش مجدد','undo','btn-p btn-sm')+'</div>':'')+'</div></div>';}
 /* ═══ 6) SELECT + JALALI ═══ */
 function zClose(ex){$$('.zsel.open').forEach(function(w){if(w!==ex)w.classList.remove('open');});}
@@ -660,10 +661,10 @@ function applyLogo(url){var im=new Image();
 im.onload=function(){var m=$('#sideMark');if(m){m.classList.add('zv-logo');m.innerHTML='<img src="'+esc(url)+'" alt="">';}
 var l=$('#loginLogo');if(l){l.style.display='flex';l.innerHTML='<img src="'+esc(url)+'" alt="">';}};
 im.onerror=function(){var m=$('#sideMark');if(m){m.classList.remove('zv-logo');m.innerHTML=MARK;}};im.src=url||'LOGO.png';}
-function setErr(m){var e=$('#loginError');e.textContent=m;e.style.display='block';}
+function setErr(m){var e=$('#loginError');if(e){e.textContent=m;e.style.display='block';}}
 function doLogin(){var u=$('#loginUser').value.trim(),p=$('#loginPass').value;
 if(!u||!p){setErr('نام کاربری و رمز عبور را وارد کنید.');return;}
-if(!BRIDGE){setErr('پل ارتباطی با سامانه برقرار نیست. صفحه را از آدرس Deploy شدهٔ Apps Script باز کنید.');return;}
+if(!bridgeReady()){setErr('پل ارتباطی با سامانه برقرار نیست. صفحه را از آدرس Deploy شدهٔ Apps Script باز کنید.');return;}
 $('#loginError').style.display='none';var b=$('#loginBtn');b.disabled=true;b.textContent='در حال ورود…';
 api('workerLogin',u,p).then(function(r){
 if(!r||!r.success)throw new Error((r&&r.message)||'ورود ناموفق بود.');
@@ -1463,7 +1464,7 @@ try{var th=localStorage.getItem('zv_worker_theme');if(th)document.documentElemen
 try{if(localStorage.getItem(RKEY)==='1')document.documentElement.classList.add('zv-rail');}catch(e){}
 $('#themeBtn').innerHTML=icon(document.documentElement.dataset.theme==='dark'?'sun':'moon');
 applyLogo('LOGO.png');
-if(!BRIDGE){$('#loginView').style.display='grid';setErr('پل ارتباطی با سامانه برقرار نیست. این پنل باید از آدرس Deploy شدهٔ Apps Script باز شود تا دادهٔ واقعی دریافت کند.');return;}
+if(!bridgeReady()){$('#loginView').style.display='grid';setErr('پل ارتباطی با سامانه برقرار نیست. این پنل باید از آدرس Deploy شدهٔ Apps Script باز شود تا دادهٔ واقعی دریافت کند.');return;}
 if(!TOKEN){$('#loginView').style.display='grid';return;}
 $('#loginView').style.display='none';$('#app').style.display='grid';
 $('#page').innerHTML=loading();
