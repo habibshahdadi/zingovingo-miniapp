@@ -555,7 +555,7 @@ function apiOpt(fn){var a=Array.prototype.slice.call(arguments,1);return api.app
 var STC={'جدید':'blue','درحال بررسی':'violet','در حال بررسی':'violet','درحال اجرا':'amber','در حال انجام':'amber','انجام شده':'green','تکمیل شده':'green','لغو شده':'red','تعلیق':'gray','ارجاع به سرپرست':'pink','ارجاع به شعبه':'teal','فعال':'green','غیرفعال':'gray','در انتظار':'amber','پذیرفته شده':'teal','رد شده':'red','برنامه‌ریزی شده':'blue','OPEN':'blue','ANSWERED':'green','CLOSED':'gray','عادی':'gray','مهم':'violet','فوری':'red','پرداخت شده':'green'};
 function pill(s){return '<span class="pill p-'+(STC[s]||'gray')+'">'+esc(s||'—')+'</span>';}
 var TOKEN=localStorage.getItem('zv_worker_token')||'';
-var USER=null,AVAIL=null,BLOCKerS=[],NOTIFS=[],NOTIF_UNREAD=0,MSG_UNREAD=0,POOL=[],MY=null,SCHED=[],INBOX=[];
+var USER=null,AVAIL=null,BLOCKERS=[],NOTIFS=[],NOTIF_UNREAD=0,MSG_UNREAD=0,POOL=[],MY=null,SCHED=[],INBOX=[];
 var PS={page:'dashboard',q:'',st:'همه',view:'cards',week:new Date(),plMode:'week',catQ:'',catSkill:'',rateQ:'',poolQ:'',poolSort:'new',poolUrgent:false,mq:'',mst:'',mch:'',from:'',to:'',rep:null};
 var CH=[],RKEY='zv_worker_rail',TIP=null,TIPT=null,POLL=null;
 var SKILLS=[{id:'electrical',l:'برق‌کاری',ic:'bolt',c:'#D97706'},{id:'wiring',l:'سیم‌کشی',ic:'plug',c:'#0E9F6E'},
