@@ -705,36 +705,54 @@ var ICS=['build','car','wrench','spark','leaf','truck','paw','heart','book','gla
 function catMeta(id){if(HUE[id])return HUE[id];var i=Math.abs(String(id||'x').split('').reduce(function(a,c){return a+c.charCodeAt(0);},0))%PAL.length;return [PAL[i],ICS[i]];}
 function catTile(id,size){size=size||40;var m=catMeta(id);return '<span class="tile" style="width:'+size+'px;height:'+size+'px;color:'+m[0]+';background:'+m[0]+'1f;border-color:'+m[0]+'55">'+icon(m[1],Math.round(size*.5))+'</span>';}
 
-/* ═════════ 3) TRANSPORT (real backend only) ═════════ */
-var EP=(function(){var m=document.querySelector('meta[name="zv-api-url"]');return m?String(m.content||'').trim():'';})();
+/* ═════════ 3) TRANSPORT — قرارداد استاندارد ZingoVingo API ═════════ */
+var EP=(function(){
+var m=document.querySelector('meta[name="zv-api-url"]');
+var u=m?String(m.content||'').trim():'';
+return u||String(window.ZV_API_URL||'').trim();})();
 var LAST={mode:'—',fn:'—',ms:0,note:''};
 function gsRun(){try{return (window.google&&window.google.script&&window.google.script.run)||null;}catch(e){return null;}}
-function hasGS(fn){var r=gsRun();if(!r)return false;try{return typeof r[fn]==='function';}catch(e){return false;}}
 function mkErr(m,fn){var e=new Error(m);e.fn=fn;return e;}
 function isAuthErr(e){return /نشست|وارد شوید|منقضی|غیرمجاز|نامعتبر/i.test(String(e&&e.message||e||''));}
+function unwrap(d,fn){
+if(d&&d.__ok===false)throw mkErr(d.error||'خطای سرور',fn);
+if(d&&d.ok===false)throw mkErr(d.error||d.message||'خطای سرور',fn);
+if(d&&Object.prototype.hasOwnProperty.call(d,'result'))return d.result;
+if(d&&Object.prototype.hasOwnProperty.call(d,'data'))return d.data;
+return d;}
+function httpCall(fn,args){
+var t0=Date.now();LAST.mode='fetch POST';
+if(!EP)return Promise.reject(mkErr('آدرس API تنظیم نشده است (meta[name="zv-api-url"] یا zv-api.js).',fn));
+return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+body:JSON.stringify({action:fn,fn:fn,args:args}),redirect:'follow'})
+.then(function(rp){return rp.text().then(function(tx){return {s:rp.status,t:tx};});})
+.then(function(o){LAST.ms=Date.now()-t0;LAST.note='HTTP '+o.s;
+var d=null;try{d=JSON.parse(o.t);}catch(e){}
+if(!d)throw mkErr('پاسخ سرور JSON نیست (HTTP '+o.s+'). doPost نصب نیست یا آدرس Deploy اشتباه است.',fn);
+return unwrap(d,fn);});}
 function call(fn){
 var args=Array.prototype.slice.call(arguments,1),t0=Date.now();LAST.fn=fn;
-return new Promise(function(res,rej){
 var run=gsRun();
-if(run&&hasGS(fn)){LAST.mode='google.script.run';var done=false;
-var to=setTimeout(function(){if(done)return;done=true;LAST.note='timeout→fetch';http();},22000);
-try{var r=run.withSuccessHandler(function(v){if(done)return;done=true;clearTimeout(to);LAST.ms=Date.now()-t0;LAST.note='ok';res(v);})
-.withFailureHandler(function(e){if(done)return;done=true;clearTimeout(to);LAST.note='gs error';rej(mkErr(e&&e.message?e.message:String(e),fn));});
-r[fn].apply(r,args);return;}catch(e){if(done)return;done=true;clearTimeout(to);}
-http();return;}
-http();
-function http(){
-if(!EP){LAST.mode='none';rej(mkErr('پل ارتباطی برقرار نیست: نه google.script.run در دسترس است و نه آدرس API تنظیم شده.',fn));return;}
-LAST.mode='fetch POST';
-fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args}),redirect:'follow'})
-.then(function(rp){return rp.text().then(function(tx){return {s:rp.status,t:tx};});})
-.then(function(o){LAST.ms=Date.now()-t0;LAST.note='HTTP '+o.s;var d=null;try{d=JSON.parse(o.t);}catch(e){}
-if(!d){rej(mkErr('پاسخ سرور JSON نیست (HTTP '+o.s+'). doPost نصب نیست یا آدرس Deploy اشتباه است.',fn));return;}
-if(d.ok===false){rej(mkErr(d.error||d.message||'خطای سرور',fn));return;}
-res(Object.prototype.hasOwnProperty.call(d,'result')?d.result:(Object.prototype.hasOwnProperty.call(d,'data')?d.data:d));})
-.catch(function(e){LAST.ms=Date.now()-t0;LAST.note='network';rej(mkErr('اتصال به سرور برقرار نشد: '+(e&&e.message||e),fn));});}
-});}
-function soft(fn){var a=Array.prototype.slice.call(arguments,1);return call.apply(null,[fn].concat(a)).catch(function(){return null;});}
+if(run){LAST.mode='google.script.run';
+return new Promise(function(res,rej){
+var done=false;
+var to=setTimeout(function(){if(done)return;done=true;LAST.note='timeout→HTTP';
+httpCall(fn,args).then(res,rej);},25000);
+try{
+var r=run.withSuccessHandler(function(v){if(done)return;done=true;clearTimeout(to);
+LAST.ms=Date.now()-t0;LAST.note='ok';res(v);})
+.withFailureHandler(function(e){if(done)return;done=true;clearTimeout(to);
+LAST.ms=Date.now()-t0;LAST.note='gs error';rej(mkErr(e&&e.message?e.message:String(e),fn));});
+r[fn].apply(r,args);
+}catch(e){if(done)return;done=true;clearTimeout(to);httpCall(fn,args).then(res,rej);}});}
+return httpCall(fn,args);}
+function soft(fn){var a=Array.prototype.slice.call(arguments,1);
+return call.apply(null,[fn].concat(a)).catch(function(){return null;});}
+function paintConn(){var c=$('#connChip');if(!c)return;
+if(gsRun()){c.className='conn ok';c.innerHTML=icon('checkC',13)+' پل API فعال (google.script.run)';}
+else if(EP){c.className='conn ok';c.innerHTML=icon('checkC',13)+' اتصال مستقیم به API';}
+else{c.className='conn warn';c.innerHTML=icon('alert',13)+' بدون پل ارتباطی';}}
+
 
 /* ═════════ 4) STATE ═════════ */
 var S={token:'',user:null,cat:{},svc:{},side:{},my:null,mine:[],mineBy:{},avail:null,availAt:'',blockers:[],
