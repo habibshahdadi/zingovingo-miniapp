@@ -2263,5 +2263,84 @@ S.offline=true;enterApp();bootBackground();
 });
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo — بازگردانی روش اتصال پنل قدیم (google.script.run روی zv-api.js) ═══ */
+(function(){
+'use strict';
+
+/* ۱) همان api پنل قدیم — بدون fetch، بدون timeout، بدون hasGS */
+function zvApi(fn){
+  var a=Array.prototype.slice.call(arguments,1);
+  if(window.LAST){LAST.fn=fn;LAST.mode='google.script.run';LAST.t0=Date.now();}
+  return new Promise(function(res,rej){
+    if(!window.google||!google.script||!google.script.run){
+      rej(new Error('پل ارتباطی zv-api.js بارگذاری نشده است.'));return;}
+    var r=google.script.run
+      .withSuccessHandler(function(v){if(window.LAST){LAST.ms=Date.now()-(LAST.t0||Date.now());LAST.note='ok';}res(v);})
+      .withFailureHandler(function(e){
+        var m=(e&&e.message)?e.message:String(e);
+        if(window.LAST){LAST.ms=Date.now()-(LAST.t0||Date.now());LAST.note='gs error';}
+        var er=new Error(m);er.fn=fn;rej(er);});
+    if(typeof r[fn]!=='function'){rej(new Error('تابع '+fn+' در بک‌اند نصب نیست.'));return;}
+    r[fn].apply(r,a);
+  });
+}
+
+/* ۲) جایگزینی سراسری — همه call(...)های پنل جدید از همین مسیر می‌روند */
+window.api=zvApi;
+window.call=zvApi;
+window.soft=function(fn){var a=Array.prototype.slice.call(arguments,1);
+  return zvApi.apply(null,[fn].concat(a)).catch(function(){return null;});};
+
+/* ۳) توابع کمکی که کد جدید انتظار دارد (رفع hasGS is not defined) */
+window.LAST={mode:'google.script.run',fn:'—',ms:0,note:'',t0:0};
+window.gsRun=function(){try{return (window.google&&google.script&&google.script.run)||null;}catch(e){return null;}};
+window.hasGS=function(fn){var r=gsRun();if(!r)return false;try{return typeof r[fn]==='function';}catch(e){return false;}};
+window.mkErr=function(m,fn){var e=new Error(m);e.fn=fn;return e;};
+window.isAuthErr=function(e){return /نشست|وارد شوید|منقضی|غیرمجاز|نامعتبر/i.test(String(e&&e.message||e||''));};
+window.EP=(function(){var m=document.querySelector('meta[name="zv-api-url"]');
+  return (m?String(m.content||'').trim():'')||String(window.ZV_API_URL||'').trim();})();
+
+/* ۴) چراغ وضعیت اتصال */
+window.paintConn=function(){
+  var c=document.getElementById('connChip');if(!c)return;
+  if(gsRun()){c.className='conn ok';c.innerHTML=(window.icon?icon('checkC',13):'')+ ' پل Apps Script فعال';}
+  else{c.className='conn warn';c.innerHTML=(window.icon?icon('alert',13):'')+ ' zv-api.js بارگذاری نشده';}
+};
+
+/* ۵) تشخیص اتصال — پاسخ خام سرور */
+function zvDiag(){
+  var box=document.getElementById('diagBox');if(!box)return;
+  var u=(document.getElementById('loginUser')||{}).value||'';
+  var p=(document.getElementById('loginPass')||{}).value||'';
+  box.style.display='block';box.textContent='در حال بررسی…';
+  var lines=[
+    'endpoint : '+(EP||'(none)'),
+    'gs bridge: '+(gsRun()?'yes':'no'),
+    'workerLogin: '+(hasGS('workerLogin')?'yes':'no'),
+    'token    : '+(window.S&&S.token?S.token.slice(0,10)+'…':(localStorage.getItem('zv_worker_token')||'none').slice(0,10)+'…')
+  ];
+  if(!u||!p){box.textContent=lines.join('\n')+'\n\n→ نام کاربری و رمز را وارد کنید.';return;}
+  zvApi('workerLogin',u,p).then(function(r){
+    box.textContent=lines.concat(['mode: '+LAST.mode,'ms: '+LAST.ms,'','RESPONSE:',JSON.stringify(r,null,1).slice(0,1500)]).join('\n');
+  }).catch(function(e){
+    box.textContent=lines.concat(['mode: '+LAST.mode,'ms: '+LAST.ms,'','ERROR:',e.message]).join('\n');
+  });
+}
+window.runDiag=zvDiag;
+if(window.ACT){ACT.diag=zvDiag;}
+
+/* ۶) نمایش خطای واقعی ورود به‌جای «خطای سرور» */
+var _setErr=window.setErr;
+window.setErr=function(m){
+  var msg=String(m||'خطای نامشخص');
+  if(/^خطای سرور$/.test(msg))msg='پاسخ سرور خالی بود — دکمهٔ «تشخیص اتصال» را بزنید.';
+  if(typeof _setErr==='function')_setErr(msg);
+  else{var e=document.getElementById('loginError');if(e){e.textContent=msg;e.style.display='block';}}
+};
+
+paintConn();
+})();
+</script>
 </body>
 </html>
