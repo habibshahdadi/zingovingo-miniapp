@@ -820,7 +820,7 @@ function kpi(l,v,ic,c,s,act,ex,spark){return '<div class="card kpi'+(act?' click
 function bar(p,c){return '<span class="bar"><i data-w="'+clamp(num(p),0,100)+'"'+(c?' style="background:'+c+'"':'')+'></i></span>';}
 function emptyBox(ic,t,s,a){return '<div class="empty"><div class="ei">'+icon(ic)+'</div><h4>'+esc(t)+'</h4><p>'+esc(s||'')+'</p>'+(a?'<div style="margin-top:5px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center">'+a+'</div>':'')+'</div>';}
 function emptyCard(ic,t,s,a){return '<div class="card">'+emptyBox(ic,t,s,a)+'</div>';}
-function loading(){return '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">در حال دریافت داده واقعی از شیت‌ها…</p></div>';}
+function loading(){return '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">در حال دریافت داده ها</p></div>';}
 function errCard(e,retry){var msg=String(e&&e.message||e||'خطا'),fn=e&&e.fn;
 return '<div class="card">'+emptyBox('alert','دریافت داده ناموفق بود',msg+(fn?' — تابع: '+fn:''),retry?btn(retry,'تلاش مجدد','undo','btn-p btn-sm'):'')+'</div>';}
 function offBanner(){return S.offline?'<div class="banner warn">'+icon('alert',16)+'<div class="sp"><b>اتصال به سرور برقرار نیست.</b> داده‌های نمایش‌داده‌شده آخرین وضعیت دریافتی است؛ نشست شما حفظ شده و پس از بازگشت اتصال خودکار همگام می‌شود.</div>'+btn('refresh','تلاش مجدد','undo','btn-s btn-sm')+'</div>':'';}
