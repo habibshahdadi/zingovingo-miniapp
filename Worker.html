@@ -892,7 +892,7 @@ S.pending=num(r&&r.pendingApprovals);if(r&&r.wallet)S.wal=r.wallet;S.offline=fal
 
 /* ═════════ 10) CHROME ═════════ */
 var MENU=[{sec:'نمای کلی'},{id:'dashboard',l:'داشبورد',ic:'dash'},
-{sec:'کسب‌وکار من'},{id:'services',l:'خدمات و نرخ‌ها',ic:'layers'},
+{sec:'کسب‌وکار من'},{id:'services',l:'مدیریت خدمات',ic:'layers'},
 {id:'pool',l:'استخر سفارشات',ic:'zap',bc:'t',badge:function(){return S.pool.filter(function(o){return !o.myBid;}).length;}},
 {id:'cards',l:'کارت‌های اجرایی',ic:'cards'},
 {id:'approvals',l:'تأیید کارفرما',ic:'checkC',bc:'r',badge:function(){return S.pending;}},
@@ -902,7 +902,7 @@ var MENU=[{sec:'نمای کلی'},{id:'dashboard',l:'داشبورد',ic:'dash'},
 {id:'settle',l:'تسویه حساب',ic:'trend'},
 {sec:'ارتباطات'},{id:'messages',l:'گفتگوها',ic:'msg',bc:'r',badge:function(){return S.mun;}},
 {id:'reports',l:'گزارش عملکرد',ic:'report'},{sec:'حساب'},{id:'profile',l:'پروفایل من',ic:'user'}];
-var TITLES={dashboard:['داشبورد','نمای زنده فعالیت شما'],services:['خدمات و نرخ‌ها','دسته‌بندی ← نوع خدمت ← خدمات قابل ارائه'],
+var TITLES={dashboard:['داشبورد','نمای زنده فعالیت شما'],services:['مدیریت خدمات','دسته‌بندی ← نوع خدمت ← خدمات قابل ارائه'],
 pool:['استخر سفارشات','درخواست‌های منطبق با خدمات شما'],cards:['کارت‌های اجرایی','شروع و پایان با تأیید کارفرما'],
 approvals:['تأیید کارفرما','درخواست‌های شروع و پایان کار'],schedule:['برنامه کاری','لیست و تقویم فعالیت‌ها'],
 wallet:['کیف پول','موجودی، شارژ و برداشت'],finance:['گزارش تراکنش‌ها','گردش مالی کیف پول'],
@@ -1091,7 +1091,7 @@ var today=S.cards.filter(function(c){return keyOf(c.execDateKey)===gKey(new Date
 var h='<div class="hero"><span class="dchip">'+icon('cal',14)+' '+faDate()+'</span>'+
 '<h2>'+greet+'، <span style="color:#FFB25E">'+esc(String((S.user&&S.user.name)||'').split(' ')[0])+'</span></h2>'+
 '<p>'+fa(S.mine.length)+' خدمت فعال · '+fa(fresh)+' سفارش تازه در استخر · '+fa(S.pending)+' درخواست در انتظار تأیید کارفرما · '+fa(d.total||0)+' کارت تخصیص‌یافته</p>'+
-'<div class="acts">'+btn('go','خدمات و نرخ‌ها','layers','btn-p',' data-page="services"')+
+'<div class="acts">'+btn('go','مدیریت خدمات','layers','btn-p',' data-page="services"')+
 btn('go','استخر سفارشات','zap','btn-s',' data-page="pool"')+btn('go','کیف پول','wallet','btn-s',' data-page="wallet"')+
 btn('go','برنامه کاری','cal','btn-s',' data-page="schedule"')+
 btn('go','گفتگوها','msg','btn-s',' data-page="messages"')+'</div></div>';
@@ -1143,7 +1143,7 @@ var h='<div class="hero"><span class="dchip">'+icon('layers',14)+' '+fa(cats.len
 '<p>مسیر انتخاب: <b>دسته‌بندی</b> ← <b>نوع خدمت</b> ← <b>خدمات قابل ارائه</b>. کف قیمت از ستون <b>Base-Rate</b> شیت SideServices خوانده می‌شود و سقف آن با پلن و سطح کیفیت شما باز می‌شود. هر متخصص یک دسته‌بندی دارد.</p>'+
 '<div class="acts">'+(S.mine.length?btn('scrollMine','خدمات من ('+fa(S.mine.length)+')','tag','btn-p'):btn('jumpStart','شروع انتخاب','plus','btn-p'))+
 btn('go','استخر سفارشات','zap','btn-s',' data-page="pool"')+btn('rateHist','تاریخچه نرخ‌ها','clock','btn-s')+btn('svcDiag','تشخیص خدمات','alert','btn-s')+'</div></div>';
-h+='<div class="svcsum">'+stamp('آخرین بروزرسانی خدمات و نرخ‌ها',my.updatedAt)+
+h+='<div class="svcsum">'+stamp('آخرین بروزرسانی مدیریت خدمات',my.updatedAt)+
 '<span class="sumchip">'+icon('lock',15)+' دسته: <b>'+(lockedCat?esc(lockedName):'انتخاب نشده')+'</b></span>'+
 '<span class="sumchip">'+icon('tag',15)+' <b>'+fa(S.mine.length)+'</b> خدمت فعال</span>'+
 '<span class="sumchip">'+icon('crown',15)+' سقف پلن: <b>'+fa(num(my.planPct))+'٪</b></span>'+
