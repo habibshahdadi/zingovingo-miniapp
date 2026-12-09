@@ -929,7 +929,7 @@ return '<button class="navi'+(U.page===m.id?' on':'')+'" data-act="go" data-page
 '<div class="sme"><span class="av" data-act="go" data-page="profile">'+(p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc(String(p.name||'؟').trim().charAt(0)))+'</span>'+
 '<div class="who"><b>'+esc(p.name||p.username||'—')+'</b><span>'+esc(p.workerId||'')+'</span></div>'+
 '<button class="ibtn" style="width:32px;height:32px" data-act="logout" title="خروج">'+icon('dl',15)+'</button></div>'+
-'<div class="sfoot">ZingoVingo · داده زنده شیت‌ها</div>';
+'<div class="sfoot">ZingoVingo · داده زنده </div>';
 applyLogoTo('#sideMark');}
 function renderTopbar(){
 var el=$('#topbar');if(!el)return;
@@ -942,7 +942,7 @@ reports:'بازه دلخواه',profile:'مهر زمان تغییرات'};
 el.innerHTML='<button class="ibtn" id="menuBtn" data-act="menu" aria-label="منو">'+icon('menu',19)+'</button>'+
 '<button class="ibtn" id="railBtn" data-act="rail" title="جمع کردن منو (Ctrl+B)">'+icon('rail',19)+'</button>'+
 '<div class="tbt"><h2>'+esc(t[0])+'</h2><p>'+esc(subs[U.page]||t[1])+'</p></div>'+
-'<span class="mode '+(S.offline?'off':'live')+'">'+icon(S.offline?'alert':'checkC',13)+' '+(S.offline?'آفلاین':'متصل به شیت‌ها')+'</span>'+
+'<span class="mode '+(S.offline?'off':'live')+'">'+icon(S.offline?'alert':'checkC',13)+' '+(S.offline?'آفلاین':'متصل به دیتا بیس')+'</span>'+
 '<div class="branch">'+icon('branch',14)+' '+esc((S.user&&S.user.branchName)||(S.user&&S.user.branchId)||'—')+'</div>'+
 '<div class="tbsp"></div>'+
 '<div class="avail '+(!known?'unk':(on?'on':'off'))+'" data-act="avail" role="button" tabindex="0" title="'+(!known?'وضعیت دریافت نشده':(S.availAt?'آخرین تغییر: '+jDT(S.availAt):''))+'">'+
@@ -1140,7 +1140,7 @@ var headroom=S.mine.reduce(function(a,s){return a+Math.max(0,num(s.ceiling)-num(
 var orphans=S.mine.filter(function(m){return m.orphan;});
 var h='<div class="hero"><span class="dchip">'+icon('layers',14)+' '+fa(cats.length)+' دسته · '+fa(Object.keys(S.svc).length)+' نوع · '+fa(Object.keys(S.side).length)+' خدمت</span>'+
 '<h2>خدمات خود را از کاتالوگ پلتفرم انتخاب کنید</h2>'+
-'<p>مسیر انتخاب: <b>دسته‌بندی</b> ← <b>نوع خدمت</b> ← <b>خدمات قابل ارائه</b>. کف قیمت از ستون <b>Base-Rate</b> شیت SideServices خوانده می‌شود و سقف آن با پلن و سطح کیفیت شما باز می‌شود. هر متخصص یک دسته‌بندی دارد.</p>'+
+'<p>مسیر انتخاب: <b>دسته‌بندی</b> ← <b>نوع خدمت</b> ← <b>خدمات قابل ارائه</b>. کف قیمت از ستون <b>Base-Rate</b> SideServices خوانده می‌شود و سقف آن با پلن و سطح کیفیت شما باز می‌شود. هر متخصص یک دسته‌بندی دارد.</p>'+
 '<div class="acts">'+(S.mine.length?btn('scrollMine','خدمات من ('+fa(S.mine.length)+')','tag','btn-p'):btn('jumpStart','شروع انتخاب','plus','btn-p'))+
 btn('go','استخر سفارشات','zap','btn-s',' data-page="pool"')+btn('rateHist','تاریخچه نرخ‌ها','clock','btn-s')+btn('svcDiag','تشخیص خدمات','alert','btn-s')+'</div></div>';
 h+='<div class="svcsum">'+stamp('آخرین بروزرسانی مدیریت خدمات',my.updatedAt)+
@@ -1148,7 +1148,7 @@ h+='<div class="svcsum">'+stamp('آخرین بروزرسانی مدیریت خد
 '<span class="sumchip">'+icon('tag',15)+' <b>'+fa(S.mine.length)+'</b> خدمت فعال</span>'+
 '<span class="sumchip">'+icon('crown',15)+' سقف پلن: <b>'+fa(num(my.planPct))+'٪</b></span>'+
 '<span class="sumchip">'+icon('trend',15)+' ظرفیت آزاد: <b>'+moneyC(headroom)+'</b></span></div>';
-if(orphans.length)h+='<div class="banner warn">'+icon('alert',17)+'<div class="sp"><b>'+fa(orphans.length)+' خدمت انتخاب‌شده در کاتالوگ فعلی یافت نشد</b> (Side-ID در شیت SideServices تغییر کرده یا حذف شده). این خدمات همچنان در فهرست شما نمایش داده می‌شوند.</div>'+btn('svcDiag','بررسی','alert','btn-s btn-sm')+'</div>';
+if(orphans.length)h+='<div class="banner warn">'+icon('alert',17)+'<div class="sp"><b>'+fa(orphans.length)+' خدمت انتخاب‌شده در کاتالوگ فعلی یافت نشد</b> (Side-ID در  SideServices تغییر کرده یا حذف شده). این خدمات همچنان در فهرست شما نمایش داده می‌شوند.</div>'+btn('svcDiag','بررسی','alert','btn-s btn-sm')+'</div>';
 if(lockedCat)h+='<div class="banner ok">'+icon('lock',17)+'<div class="sp">دسته‌بندی شما <b>'+esc(lockedName)+'</b> قفل است؛ فقط خدمات همین دسته قابل افزودن است.</div>'+btn('changeCat','تغییر دسته‌بندی','undo','btn-s btn-sm')+'</div>';
 else h+='<div class="banner vio">'+icon('layers',17)+'<div class="sp"><b>ابتدا یک دسته‌بندی انتخاب کنید.</b> با افزودن اولین خدمت، دسته‌بندی شما خودکار قفل می‌شود.</div></div>';
 if(!num(my.planPct))h+='<div class="banner warn">'+icon('crown',17)+'<div class="sp"><b>پلن افزایش نرخ فعال نیست.</b> نرخ شما برابر مصوبه پلتفرم است؛ نوار راه‌راه سقفی است که با کیفیت فعلی می‌توانستید داشته باشید.</div>'+btn('go','خرید پلن','crown','btn-s btn-sm',' data-page="plans"')+'</div>';
@@ -1162,7 +1162,7 @@ h+='<div class="toolbar"><div class="sw">'+icon('search')+'<input class="inp" da
 if(U.q)return h+searchResults()+mineSection();
 h+='<div class="casc">';
 h+='<div class="col'+(U.step===1?' mob act':'')+'"><div class="colh"><span class="ci" style="color:var(--brandDeep)">'+icon('layers',16)+'</span><span class="ct"><b>۱. دسته‌بندی</b><small>Services-Category</small></span><span class="cn">'+fa(cats.length)+'</span></div><div class="colb">';
-if(!cats.length)h+=emptyBox('layers','دسته‌بندی یافت نشد','شیت Services-Category خالی است یا خوانده نشد.');
+if(!cats.length)h+=emptyBox('layers','دسته‌بندی یافت نشد',' Services-Category خالی است یا خوانده نشد.');
 cats.forEach(function(c){var n=svcsOfCat(c.id).length,sel=U.cat===c.id,lockd=lockedCat&&c.id!==lockedCat;
 var picked=S.mine.filter(function(m){return m.cat===c.id;}).length;
 h+='<button class="pick'+(sel?' on':'')+(lockd?' locked':'')+'" data-act="'+(lockd?'catBlocked':'pickCat')+'" data-id="'+esc(c.id)+'">'+catTile(c.id,34)+
@@ -1173,7 +1173,7 @@ h+='</div><div class="colf"><span class="hint">'+(lockedCat?'سایر دسته�
 h+='<div class="col'+(U.step===2?' mob':'')+(U.cat?' act':' dim')+'"><div class="colh"><span class="ci" style="color:var(--blueL)">'+icon('box',16)+'</span><span class="ct"><b>۲. نوع خدمت</b><small>Services</small></span><span class="cn">'+fa(n2)+'</span></div><div class="colb">';
 if(!U.cat)h+=emptyBox('layers','ابتدا دسته‌بندی را انتخاب کنید','');
 else{var l2=svcsOfCat(U.cat);
-if(!l2.length)h+=emptyBox('box','نوع خدمتی ثبت نشده','در شیت Services رکوردی برای این دسته نیست.');
+if(!l2.length)h+=emptyBox('box','نوع خدمتی ثبت نشده','Services رکوردی برای این دسته نیست.');
 l2.forEach(function(s){var n=sidesOfSvc(s.id).length,sel=U.svc===s.id;
 var picked=S.mine.filter(function(m){return m.svc===s.id;}).length;
 h+='<button class="pick'+(sel?' on':'')+'" data-act="pickSvc" data-id="'+esc(s.id)+'">'+catTile(s.cat,34)+
@@ -1185,7 +1185,7 @@ h+='<div class="col'+(U.step===3?' mob':'')+(U.svc?' act':' dim')+'"><div class=
 var selN=0;
 if(!U.svc)h+=emptyBox('box','ابتدا نوع خدمت را انتخاب کنید','');
 else{var sl=sidesOfSvc(U.svc);
-if(!sl.length)h+=emptyBox('tag','خدمتی ثبت نشده','در شیت SideServices رکوردی برای این نوع نیست.');
+if(!sl.length)h+=emptyBox('tag','خدمتی ثبت نشده','SideServices رکوردی برای این نوع نیست.');
 sl.forEach(function(sd){var m=mineOf(sd.id),added=!!m;if(added)selN++;
 h+='<div class="srow2'+(added?' added':'')+'"><button class="ckb'+(added?' on':'')+'" data-act="toggleSide" data-id="'+esc(sd.id)+'" aria-label="انتخاب">'+icon('check',14)+'</button>'+
 '<span class="si"><b>'+esc(sd.fa)+'</b><small class="ltr">'+esc(sd.id)+'</small>'+(!(num(sd.rate)>0)?'<small style="color:var(--amberL)">Base-Rate ثبت نشده</small>':'')+'</span>'+
@@ -1615,7 +1615,7 @@ function plEvent(a){return '<button class="ple k-'+a.kind+'" data-act="'+(a.kind
 function vWallet(){
 return call('workerGetWallet',S.token).then(function(r){
 S.wal=r.wallet;paintChrome();var w=r.wallet,items=r.items||[];
-var h=head('کیف پول','موجودی، شارژ و برداشت — همه تراکنش‌ها واقعی و در شیت ثبت می‌شوند',
+var h=head('کیف پول','موجودی، شارژ و برداشت — همه تراکنش‌ها واقعی و در دیتا بیس ثبت می‌شوند',
 btn('wTopup','افزایش موجودی','plus','btn-p')+btn('wWithdraw','درخواست برداشت','dl','btn-t')+btn('refresh','بروزرسانی','undo','btn-s'));
 h+='<div class="grid" style="grid-template-columns:1.25fr 1fr;margin-bottom:15px"><div class="wcard">'+
 '<small>موجودی کل</small><div class="bal">'+fa(grp(w.balance))+' <span style="font-size:14px">ریال</span></div>'+
@@ -2038,7 +2038,7 @@ rail:toggleRail,menu:function(){document.body.classList.add('nav');lock();},
 closeNav:function(){document.body.classList.remove('nav');lock();},
 closeModal:closeModal,closeDrawer:closeDrawer,
 go:function(d){closeModal();closeDrawer();go(d.page);},
-refresh:function(){return Promise.all([loadCatalog().catch(function(){}),loadAvail(),loadNotifs(),loadUnread(),loadApr(),loadWallet()]).then(render).then(function(){beep(SND.tick);toast('ok','داده‌ها از شیت‌ها بروزرسانی شد.');});},
+refresh:function(){return Promise.all([loadCatalog().catch(function(){}),loadAvail(),loadNotifs(),loadUnread(),loadApr(),loadWallet()]).then(render).then(function(){beep(SND.tick);toast('ok','داده‌ها بروزرسانی شد.');});},
 avail:toggleAvail,
 bell:function(){var np=$('#np');if(np)np.classList.toggle('open');renderNP();},
 notifAll:function(){return call('workerMarkNotifsRead',[],S.token).then(loadNotifs).then(function(){toast('ok','همه اعلان‌ها خوانده شد.');var np=$('#np');if(np)np.classList.remove('open');});},
