@@ -12,6 +12,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&display=swap" rel="stylesheet">
 <script src="zv-compat.js" onerror="console.warn('[ZV] compat')"></script>
 <script src="zv-api.js" onerror="console.warn('[ZV] api')"></script>
+  <script>
+/* ═══ محافظ توکن مشتری — باید قبل از اسکریپت اصلی اجرا شود ═══ */
+(function(){
+'use strict';
+if(window.__zvTokGuard)return;window.__zvTokGuard=true;
+var TK='zv_cst_token',BK='zv_cst_token_bak';
+try{
+  var proto=Object.getPrototypeOf(localStorage),orig=proto.removeItem;
+  Object.defineProperty(localStorage,'removeItem',{configurable:true,writable:true,value:function(k){
+    if((k===TK||k===BK)&&!window.__zvAllowTokenClear)return; /* خطای شبکه حق logout ندارد */
+    return orig.call(this,k);
+  }});
+}catch(e){}
+try{
+  var t=localStorage.getItem(TK),b=localStorage.getItem(BK);
+  if(t)localStorage.setItem(BK,t);
+  else if(b)localStorage.setItem(TK,b);
+}catch(e){}
+window.__zvTokClear=function(){window.__zvAllowTokenClear=true;
+  try{localStorage.removeItem(TK);localStorage.removeItem(BK);}catch(e){}
+  window.__zvAllowTokenClear=false;};
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous" onerror="console.warn('[ZV] chart')"></script>
 <style>
 :root{--navy:#0B1736;--brand:#FF6B1A;--brand2:#FF8A3D;--brandDeep:#E4570B;--brandSoft:#FFB25E;
@@ -2087,6 +2110,104 @@ return r;
 };
 
 /* ── ۸) شروع ── */
+boot();
+})();
+</script>
+  <script>
+/* ═══ بوت مقاوم + تشخیص خام (نمایش علت واقعی) ═══ */
+(function(){
+'use strict';
+if(window.__zvCDiag2)return;window.__zvCDiag2=true;
+var $=function(s,r){return (r||document).querySelector(s);};
+var TK='zv_cst_token',BK='zv_cst_token_bak';
+function toast(m,t){if(window.toast)window.toast(m,t||'');}
+function authErr(m){return /نشست|وارد شوید|منقضی|غیرمجاز|نامعتبر|ابتدا وارد/i.test(String(m||''));}
+
+/* درخواست‌های بی‌توکن را متوقف کن */
+var _ln=window.loadNotifs;
+if(typeof _ln==='function')window.loadNotifs=function(){
+  if(!(window.TOKEN||localStorage.getItem(TK)))return Promise.resolve();
+  return _ln.apply(this,arguments);};
+
+/* خروج دستی تنها راه پاک‌کردن توکن */
+var _lo=window.doLogout;
+window.doLogout=function(){
+  if(window.confirmBox)return confirmBox('خروج از پنل','نشست شما باطل می‌شود و برای ورود دوباره رمز لازم است.',function(){
+    var p=(window.api?window.api('customerLogout',window.TOKEN).catch(function(){}):Promise.resolve());
+    p.then(function(){if(window.__zvTokClear)__zvTokClear();location.reload();});
+  },'بله، خروج');
+  if(window.__zvTokClear)__zvTokClear();location.reload();
+};
+if(window.ACT)ACT.logout=window.doLogout;
+
+/* ── تشخیص خام: متن واقعی سرور را نشان می‌دهد ── */
+function rawDiag(box){
+  var EP=(document.querySelector('meta[name="zv-api-url"]')||{}).content||window.ZV_API_URL||'';
+  var L=['endpoint: '+(EP||'(none)'),
+         'gs bridge: '+((window.google&&google.script&&google.script.run)?'yes':'no'),
+         'token: '+((window.TOKEN||localStorage.getItem(TK)||'none')+'').slice(0,12)+'…',
+         '—— تست fetch مستقیم ——'];
+  box.textContent=L.join('\n');
+  if(!EP){box.textContent+='\nEP خالی است';return;}
+  fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'codeVersion',args:[]}),redirect:'follow'})
+  .then(function(r){return r.text().then(function(t){return {s:r.status,t:t};});})
+  .then(function(o){
+    L.push('HTTP: '+o.s);
+    L.push('RAW: '+String(o.t).slice(0,400));
+    try{var j=JSON.parse(o.t);L.push('__ok='+j.__ok+'  error='+(j.error||'-'));}
+    catch(e){L.push('JSON نامعتبر → پاسخ HTML/خالی');}
+    L.push('—— تست از پل zv-api ——');
+    box.textContent=L.join('\n');
+    return window.api('codeVersion').then(function(v){L.push('shim OK: '+JSON.stringify(v).slice(0,120));})
+      .catch(function(e){L.push('shim ERROR (خام): '+(e&&e.message||e));});
+  })
+  .catch(function(e){L.push('FETCH ERROR (خام): '+(e&&e.message||e));})
+  .then(function(){box.textContent=L.join('\n');});
+}
+
+/* دکمه + خروجی خام روی کارت ورود */
+(function(){
+  var card=$('#loginView .lbox')||$('#loginView');if(!card)return;
+  var old=$('#zvConnDiag');if(old)old.remove();
+  var pre=$('#zvRawOut');
+  if(!pre){pre=document.createElement('pre');pre.id='zvRawOut';
+    pre.style.cssText='display:none;margin-top:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;font-size:10px;line-height:1.8;max-height:220px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap;color:#C6D2EE';
+    card.appendChild(pre);}
+  var b=document.createElement('button');b.id='zvConnDiag';b.type='button';
+  b.className='btn btn-s btn-sm';b.style.cssText='width:100%;margin-top:10px';
+  b.textContent='تشخیص اتصال (نمایش خام)';
+  b.onclick=function(){pre.style.display='block';rawDiag(pre);};
+  card.appendChild(b);
+})();
+
+/* ── بوت: فقط خطای احراز هویت → لاگین ── */
+function show(el,d){var e=$(el);if(e)e.style.display=d;}
+function boot(){
+  var tk=window.TOKEN||localStorage.getItem(TK)||localStorage.getItem(BK)||'';
+  if(!tk){show('#loginView','grid');show('#app','none');return;}
+  window.TOKEN=tk;
+  try{localStorage.setItem(TK,tk);localStorage.setItem(BK,tk);}catch(e){}
+  try{var u=localStorage.getItem('zv_cst_user');if(u)window.USER=JSON.parse(u);}catch(e){}
+  show('#loginView','none');show('#app','grid');
+  if(window.USER&&window.paintUser)paintUser();
+  window.api('custPing',tk).then(function(){
+    return (window.loadData?window.loadData():Promise.resolve());
+  }).then(function(){
+    try{if(window.DB)localStorage.setItem('zv_cst_db',JSON.stringify(DB));}catch(e){}
+    if(window.go)go((window.PS&&PS.page)||'dashboard');else if(window.render)render();
+  }).catch(function(e){
+    var m=String(e&&e.message||e);
+    if(authErr(m)){if(window.__zvTokClear)__zvTokClear();window.TOKEN='';
+      show('#app','none');show('#loginView','grid');
+      if(window.setErr)setErr('نشست منقضی شده است؛ دوباره وارد شوید.');return;}
+    /* خطای شبکه/سرور → نشست حفظ، دادهٔ کش */
+    try{var c=localStorage.getItem('zv_cst_db');if(c)window.DB=JSON.parse(c);}catch(x){}
+    window.DB=window.DB||{};
+    if(window.go)go((window.PS&&PS.page)||'dashboard');else if(window.render)render();
+    toast('اتصال برقرار نیست؛ داده‌های آخر نمایش داده می‌شود. «تشخیص اتصال» را بزنید.','warn');
+  });
+}
 boot();
 })();
 </script>
