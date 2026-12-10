@@ -1953,5 +1953,142 @@ if(typeof _open==='function'){window.openWizard=function(){return loadCat().then
 loadCat().catch(function(){});
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo Customer — بوت مقاوم · لوگو مثل پنل متخصص · بهینه‌سازی ═══ */
+(function(){
+'use strict';
+if(window.__zvCBoot)return;window.__zvCBoot=true;
+
+var $=function(s,r){return (r||document).querySelector(s);};
+function toast(m,t){if(window.toast)window.toast(m,t||'');}
+function isAuthErr(e){return /نشست|وارد شوید|منقضی|غیرمجاز|نامعتبر|ابتدا وارد/i.test(String(e&&e.message||e||''));}
+function isNetErr(e){return /زمان مقرر|اینترنت|فیلترشکن|Failed to fetch|NetworkError|ارتباط با سرور|ERR_|timeout|پاسخ نامعتبر/i.test(String(e&&e.message||e||''));}
+
+/* ── ۱) نشان پشتیبان + لوگو (مثل پنل متخصص) ── */
+var MARK='<svg viewBox="0 0 24 24" style="width:58%;height:58%"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" fill="#221503"/></svg>';
+function setMark(sel){var m=$(sel);if(!m)return;m.style.background='linear-gradient(135deg,#FF6B1A,#FF8A3D 55%,#FFB25E)';m.style.display='grid';m.style.placeItems='center';m.innerHTML=MARK;}
+function setLogoImg(sel,url){var m=$(sel);if(!m)return;m.style.background='transparent';m.innerHTML='<img src="'+url+'" alt="ZingoVingo" style="width:100%;height:100%;object-fit:contain">';}
+function applyLogo(url){
+url=url||'LOGO.png';
+var im=new Image();
+im.onload=function(){setLogoImg('#loginLogo',url);setLogoImg('#sideMark',url);};
+im.onerror=function(){setMark('#loginLogo');setMark('#sideMark');};
+im.src=url;
+}
+setMark('#loginLogo');setMark('#sideMark');
+try{var b=(window.DB&&DB.branding)||{};applyLogo(b.logoUrl||'LOGO.png');}catch(e){applyLogo('LOGO.png');}
+
+/* ── ۲) بنر آفلاین ── */
+var st=document.createElement('style');st.textContent=
+'.zv-off{display:flex;gap:9px;align-items:center;padding:10px 14px;border-radius:12px;background:rgba(217,119,6,.12);border:1px solid rgba(217,119,6,.35);color:#D97706;font-size:12px;margin:0 0 12px}'+
+'.zv-off button{margin-right:auto}'+
+'#loginLogo{border-radius:20px;overflow:hidden}#loginLogo img{width:100%;height:100%;object-fit:contain}';
+document.head.appendChild(st);
+function offBanner(){
+var p=$('#page');if(!p||!window.DB||!DB.__offline)return;
+if($('.zv-off',p))return;
+var d=document.createElement('div');d.className='zv-off';
+d.innerHTML='<span>⚠️ اتصال به سرور برقرار نیست؛ داده‌های آخر نمایش داده می‌شود. نشست شما حفظ شده است.</span><button class="btn btn-s btn-sm" data-act="refresh">تلاش مجدد</button>';
+p.insertBefore(d,p.firstChild);
+}
+
+/* ── ۳) کش آفلاین + حذف درخواست تکراری ── */
+var _load=window.loadData;
+var _loadWrap=function(){
+return _load.apply(this,arguments).then(function(r){
+try{if(window.DB)localStorage.setItem('zv_cst_db',JSON.stringify(DB));}catch(e){}
+if(window.DB)DB.__offline=false;
+return r;});
+};
+window.loadData=_loadWrap;
+if(window.reload){var _rl=window.reload;window.reload=function(){return _loadWrap().then(function(){if(window.render)render();});};}
+function restoreCache(){
+try{var c=localStorage.getItem('zv_cst_db');if(c){window.DB=JSON.parse(c);DB.__offline=true;return true;}}catch(e){}
+window.DB=window.DB||{};DB.__offline=true;return false;
+}
+
+/* ── ۴) بوت مقاوم — فقط خطای احراز هویت → لاگین ── */
+function forceLogin(msg){
+try{localStorage.removeItem('zv_cst_token');}catch(e){}
+window.TOKEN='';window.USER=null;
+var a=$('#app'),l=$('#loginView');if(a)a.style.display='none';if(l)l.style.display='grid';
+if(window.setErr&&msg)window.setErr(msg);
+}
+function enterApp(){
+var l=$('#loginView'),a=$('#app');if(l)l.style.display='none';if(a)a.style.display='grid';
+if(window.paintUser)paintUser();
+if(window.renderNav)renderNav();
+if(window.go)go((window.PS&&PS.page)||'dashboard');else if(window.render)render();
+offBanner();
+}
+function boot(){
+var tk=window.TOKEN||localStorage.getItem('zv_cst_token')||'';
+if(!tk){forceLogin();return;}
+window.TOKEN=tk;
+try{var u=localStorage.getItem('zv_cst_user');if(u)window.USER=JSON.parse(u);}catch(e){}
+var a=$('#app'),l=$('#loginView');if(l)l.style.display='none';if(a)a.style.display='grid';
+if(window.USER&&window.paintUser)paintUser();
+api('custPing',tk).then(function(){
+return _loadWrap();
+}).then(function(){
+enterApp();
+}).catch(function(e){
+if(isAuthErr(e)){forceLogin('نشست منقضی شده است؛ دوباره وارد شوید.');return;}
+/* خطای شبکه → نشست حفظ می‌شود، دادهٔ کش نمایش داده می‌شود */
+restoreCache();
+enterApp();
+toast('اتصال برقرار نیست؛ داده‌های آخر نمایش داده می‌شود.','warn');
+});
+}
+
+/* ── ۵) ورود مقاوم ── */
+window.doLogin=function(){
+var u=($('#loginUser')||{}).value||'',p=($('#loginPass')||{}).value||'';
+u=u.trim();
+if(!u||!p){if(window.setErr)setErr('نام کاربری و رمز عبور را وارد کنید.');return;}
+var e=$('#loginError');if(e)e.style.display='none';
+var b=$('#loginBtn');if(b){b.disabled=true;b.textContent='در حال ورود…';}
+api('customerLogin',u,p).then(function(r){
+if(!r||r.success===false||!r.token)throw new Error((r&&(r.message||r.error))||'ورود ناموفق بود.');
+window.TOKEN=r.token;window.USER=r.user||{};
+try{localStorage.setItem('zv_cst_token',r.token);localStorage.setItem('zv_cst_user',JSON.stringify(r.user||{}));}catch(x){}
+return _loadWrap();
+}).then(function(){
+enterApp();
+}).catch(function(err){
+if(isNetErr(err)){if(window.setErr)setErr('اتصال به سرور برقرار نشد. اینترنت/فیلترشکن را بررسی و دوباره تلاش کنید.');}
+else if(window.setErr)setErr(err.message||String(err));
+}).then(function(){if(b){b.disabled=false;b.textContent='ورود به پنل';}});
+};
+if(window.ACT)ACT.login=window.doLogin;
+
+/* ── ۶) دکمهٔ تشخیص اتصال ── */
+(function(){
+var box=$('#loginView .lbox')||$('#loginView');if(!box||$('#zvConnDiag'))return;
+var btn=document.createElement('button');btn.id='zvConnDiag';btn.type='button';
+btn.className='btn btn-s btn-sm';btn.style.cssText='width:100%;margin-top:10px';btn.textContent='تشخیص اتصال';
+btn.onclick=function(){
+btn.disabled=true;btn.textContent='در حال بررسی…';
+api('codeVersion').then(function(v){
+btn.textContent='✅ اتصال سالم · '+(typeof v==='string'?v:'OK');btn.disabled=false;
+}).catch(function(e){
+btn.textContent='❌ '+(isNetErr(e)?'شبکه/فیلترشکن':'خطا')+' — دوباره تلاش کنید';btn.disabled=false;
+});
+};
+box.appendChild(btn);
+})();
+
+/* ── ۷) رندر با بنر آفلاین ── */
+var _render=window.render;
+window.render=function(){
+var r=_render.apply(this,arguments);
+Promise.resolve(r).then(function(){setTimeout(offBanner,60);});
+return r;
+};
+
+/* ── ۸) شروع ── */
+boot();
+})();
+</script>
 </body>
 </html>
