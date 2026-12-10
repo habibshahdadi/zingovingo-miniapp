@@ -1844,5 +1844,114 @@ if(window.loadData)window.loadData=wr;if(window.reload)window.reload=wr;}
 if(window.PS&&(PS.page==='orders'||PS.page==='bids'))render();
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo Customer — رفع کرش submit + هماهنگی خدمات/جانبی ═══ */
+(function(){
+'use strict';
+if(window.__zvSubmitFix)return;window.__zvSubmitFix=true;
+
+var esc=window.esc||function(v){return String(v==null?'':v);};
+var num=window.num||function(v){return Number(v)||0;};
+var fa=window.fa||function(v){return String(v);};
+var api=window.api;
+function toast(m,t){if(window.toast)window.toast(m,t||'');}
+function val(f,n){var el=f.elements&&f.elements[n];return el?String(el.value||'').trim():'';}
+
+/* ── ۱) کاتالوگ هماهنگ: سه‌سطحی از custGetCatalog3، fallback به getServices ── */
+var CAT=[],SVC=[],SIDE=[],QS=[];
+function loadCat(){
+return api('custGetCatalog3',window.TOKEN).catch(function(){return api('getServices');})
+.then(function(d){
+CAT=(d.categories||[]).map(function(c){return{id:c.id||c.categoryId,fa:c.fa||c.nameFa||c.name||c.id};});
+SVC=(d.services||[]).map(function(s){return{id:s.id||s.serviceId,cat:s.cat||s.categoryId||'',
+fa:s.fa||s.nameFa||s.name||s.id,unit:s.unit||'واحد',min:num(s.min!=null?s.min:s.minimum)||1};});
+SIDE=(d.sideServices||d.sides||[]).map(function(x){return{id:x.id||x.sideId,
+svc:x.svc||x.serviceId||x.relatedService||'',fa:x.fa||x.nameFa||x.name||x.id,rate:num(x.rate),unit:x.unit||''};});
+QS=d.questions||[];
+if(!CAT.length){var seen={};SVC.forEach(function(s){var k=s.cat||'عمومی';if(!seen[k]){seen[k]=1;CAT.push({id:k,fa:k});}});}
+SVC.forEach(function(s){if(!s.cat)s.cat=(CAT[0]||{}).id||'عمومی';});
+return true;});}
+function sidesOf(sid){var sv=SVC.filter(function(x){return x.id===sid;})[0];
+return SIDE.filter(function(d){return d.svc===sid||(sv&&(d.svc===sv.id));});}
+
+/* ── ۲) هندلر submit مقاوم — جایگزین خط ۱۸۲۲ ── */
+document.addEventListener('submit',function(e){
+var f=e.target;
+if(!f||!f.dataset)return;                 /* محافظ: فرم نامعتبر */
+var k=f.dataset.form||'';
+if(k!=='order'&&k!=='cfOrder')return;     /* فقط فرم ثبت درخواست */
+e.preventDefault();
+if(e.stopImmediatePropagation)e.stopImmediatePropagation();  /* جلوگیری از هندلر معیوب قدیمی */
+
+var U=window.USER||{};
+var serviceId=val(f,'serviceId');
+var quantity=num(val(f,'quantity'))||1;
+var requestDate=val(f,'requestDate')||val(f,'execDate');
+var requestTime=val(f,'requestTime')||val(f,'execTime');
+var address=val(f,'address');
+var notes=val(f,'notes');
+var actionType=val(f,'actionType')||'عادی';
+var offerCode=val(f,'offerCode');
+
+/* خدمات جانبی: از چک‌باکس‌های data-side یا state ویزارد */
+var sides=[];
+if(window.WZ&&WZ.sides){Object.keys(WZ.sides).forEach(function(id){sides.push({id:id,sideId:id,quantity:WZ.sides[id]||1});});}
+else{var boxes=f.querySelectorAll?f.querySelectorAll('[data-side]:checked'):[];
+Array.prototype.forEach.call(boxes,function(b){var id=b.getAttribute('data-side');
+var q=f.querySelector('[data-sq="'+id+'"]');sides.push({id:id,sideId:id,quantity:num(q&&q.value)||1});});}
+
+/* پاسخ سوالات خدمت */
+var answers={};
+var ansEls=f.querySelectorAll?f.querySelectorAll('[data-ans]'):[];
+Array.prototype.forEach.call(ansEls,function(el){if(el.value!=='')answers[el.getAttribute('data-ans')]=el.value;});
+
+if(!serviceId){toast('یک خدمت انتخاب کنید.','err');return;}
+if(!/^\d{4}\/\d{2}\/\d{2}$/.test(requestDate)){toast('تاریخ اجرا را با قالب ۱۴۰۵/۰۸/۲۲ وارد کنید.','err');return;}
+if(!address||address.length<5){toast('آدرس کامل را وارد کنید.','err');return;}
+
+var p={serviceId:serviceId,quantity:quantity,sideServices:sides,answers:answers,
+name:U.fullName||'',firstName:U.firstName||'',lastName:U.lastName||'',
+membershipCode:U.customerId||'',offerCode:offerCode,actionType:actionType,
+phone:U.phone||'',requestDate:requestDate,requestTime:requestTime,
+address:address,province:U.province||'',city:U.city||'',notes:notes,
+requestId:'ZV-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)};
+
+var sub=f.querySelector('[type="submit"]');if(sub)sub.disabled=true;
+api('processOrder',p).then(function(r){
+if(r&&r.success===false){if(sub)sub.disabled=false;toast(r.message||'ثبت ناموفق.','err');return;}
+if(window.closeModal)closeModal();
+toast('درخواست ثبت شد · '+((r&&(r.orderId||r.requestId))||''),'ok');
+if(window.reload)return reload().then(function(){if(window.go)go('orders');});
+}).catch(function(x){if(sub)sub.disabled=false;toast(x.message||String(x),'err');});
+},true);  /* capture=true → قبل از هندلر معیوب اجرا می‌شود */
+
+/* ── ۳) هماهنگی جانبی در ویزارد موجود: وقتی خدمت عوض شد، جانبی‌ها را فیلتر کن ── */
+document.addEventListener('change',function(e){
+var t=e.target;
+if(t.name==='serviceId'&&t.closest&&t.closest('form')){
+var sid=t.value;
+var wrap=document.getElementById('wS');
+if(wrap&&SIDE.length){
+var list=sidesOf(sid);
+wrap.innerHTML=list.length?list.map(function(d){
+return '<label class="cf-side" style="display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px">'+
+'<input type="checkbox" data-side="'+esc(d.id)+'">'+
+'<span style="flex:1"><b>'+esc(d.fa)+'</b><br><small>'+fa(d.rate)+' / '+esc(d.unit||'—')+'</small></span>'+
+'<input type="number" min="1" value="1" data-sq="'+esc(d.id)+'" style="width:60px" disabled></label>';}).join('')
+:'<p class="hint">برای این خدمت، جانبی ثبت نشده است.</p>';
+}
+}
+if(t.matches&&t.matches('[data-side]')){
+var q=document.querySelector('[data-sq="'+t.getAttribute('data-side')+'"]');
+if(q)q.disabled=!t.checked;
+}
+},true);
+
+/* بارگذاری کاتالوگ هنگام باز شدن ویزارد */
+var _open=window.openWizard;
+if(typeof _open==='function'){window.openWizard=function(){return loadCat().then(function(){return _open.apply(this,arguments);});};}
+loadCat().catch(function(){});
+})();
+</script>
 </body>
 </html>
