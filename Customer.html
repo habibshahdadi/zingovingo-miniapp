@@ -1496,5 +1496,84 @@ if(isAuthErr(e)){forceLogin('نشست منقضی شده است؛ دوباره و
 S.offline=true;enterApp();bootBg();});
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo — اصلاح استخراج خطا + تشخیص خام ═══ */
+(function(){
+'use strict';
+if(window.__zvErrFix)return;window.__zvErrFix=true;
+
+var EP=(function(){var m=document.querySelector('meta[name="zv-api-url"]');
+var u=m?String(m.content||'').trim():'';return u||String(window.ZV_API_URL||'').trim();})();
+
+function pick(d){
+  if(!d)return 'پاسخ خالی از سرور';
+  return d.error||d.message||d.description||d.details||d.detail||
+         (d.result&&(d.result.message||d.result.error))||
+         (d.data&&(d.data.message||d.data.error))||null;
+}
+function mkE(m,fn,kind){var e=new Error(m);e.fn=fn;e.kind=kind||'backend';return e;}
+
+function raw(fn,args,timeout){
+  var t0=Date.now();
+  if(!EP)return Promise.reject(mkE('آدرس API تنظیم نشده است.',fn,'config'));
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},timeout||90000);
+  return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:fn,fn:fn,args:args||[]}),redirect:'follow',signal:ctl.signal})
+  .then(function(rp){return rp.text().then(function(t){return {s:rp.status,t:t};});})
+  .then(function(o){
+    clearTimeout(to);
+    var d=null;try{d=JSON.parse(o.t);}catch(e){}
+    if(!d)throw mkE('پاسخ سرور JSON نیست (HTTP '+o.s+'): '+String(o.t).slice(0,180),fn,'http');
+    window.__zvLastRaw={fn:fn,ms:Date.now()-t0,envelope:d};
+    if(d.__ok===false||d.ok===false){
+      throw mkE(pick(d)||('خطای بدون توضیح — کلیدها: '+Object.keys(d).join(',')),fn,'backend');
+    }
+    var res=Object.prototype.hasOwnProperty.call(d,'result')?d.result:
+            (Object.prototype.hasOwnProperty.call(d,'data')?d.data:d);
+    if(res&&typeof res==='object'&&res.success===false){
+      throw mkE(res.message||res.error||res.description||'عملیات ناموفق بود.',fn,'logic');
+    }
+    return res;
+  })
+  .catch(function(e){
+    clearTimeout(to);
+    if(e&&e.fn)throw e;
+    if(e&&e.name==='AbortError')throw mkE('سرور در ۹۰ ثانیه پاسخ نداد.',fn,'timeout');
+    throw mkE('اتصال شبکه برقرار نشد ('+(e&&e.message||e)+').',fn,'net');
+  });
+}
+function call2(fn){
+  var a=Array.prototype.slice.call(arguments,1);
+  return raw(fn,a,90000).catch(function(e){
+    if(e.kind==='net')return new Promise(function(r){setTimeout(r,1200);}).then(function(){return raw(fn,a,90000);});
+    throw e;});
+}
+window.api=call2;window.call=call2;
+window.soft=function(fn){var a=Array.prototype.slice.call(arguments,1);
+  return call2.apply(null,[fn].concat(a)).catch(function(){return null;});};
+
+/* تشخیص خام در کنسول: zvRaw('processOrder',[payload]) */
+window.zvRaw=function(fn){
+  var a=Array.prototype.slice.call(arguments,1);
+  return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:fn,fn:fn,args:a}),redirect:'follow'})
+  .then(function(r){return r.text();})
+  .then(function(t){console.log('RAW ['+fn+']:',t);return t;});
+};
+window.zvLast=function(){console.log(JSON.stringify(window.__zvLastRaw,null,1));return window.__zvLastRaw;};
+
+/* نمایش خطای کامل در توست */
+var _toast=window.toast;
+if(typeof _toast==='function'){
+  window.toast=function(a,b){
+    try{
+      if(typeof a==='string'&&/^(ok|info|warn|err)$/.test(a))return _toast(a,b);
+      if(typeof b==='string'&&/^(ok|info|warn|err)$/.test(b))return _toast(a,b);
+    }catch(e){}
+    return _toast.apply(this,arguments);
+  };
+}
+})();
+</script>
 </body>
 </html>
