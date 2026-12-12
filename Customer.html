@@ -384,13 +384,54 @@ body.nav #sidebar{transform:none}body.nav #nscrim{opacity:1;pointer-events:auto}
 <div class="lsub">پنل مشتری — ثبت خدمت، کیف پول و تأیید اجرا</div>
 <div class="conn busy" id="connChip"><span class="dot"></span><span id="connTxt">در حال بررسی اتصال…</span></div>
 <div id="loginError" class="errbox"></div>
-<div class="ltabs"><button id="tabCode" class="on" data-act="ltab" data-t="code">نام کاربری</button><button id="tabOtp" data-act="ltab" data-t="otp">کد یکبار مصرف</button></div>
+<div class="ltabs">
+  <button class="ltab on" data-act="ltab" data-t="code">🔑 نام کاربری</button>
+  <button class="ltab" data-act="ltab" data-t="otp">📱 ورود با OTP</button>
+  <button class="ltab" data-act="ltab" data-t="register">📝 ثبت‌نام</button>
+</div>
 <div id="paneCode">
 <div class="field" style="margin-bottom:11px"><label>نام کاربری / موبایل</label><input class="inp" id="loginUser" autocomplete="username"></div>
 <div class="field" style="margin-bottom:15px"><label>رمز عبور</label><input class="inp" id="loginPass" type="password" autocomplete="current-password"></div>
 <button class="btn btn-p" style="width:100%" id="loginBtn" data-act="login">ورود به پنل</button>
 </div>
 <div id="paneOtp" style="display:none">
+  <div id="paneRegister" style="display:none">
+  <div class="field" style="margin-bottom:11px">
+    <label>نام <span class="req">*</span></label>
+    <input class="inp" id="regFirstName" placeholder="نام خود را وارد کنید">
+  </div>
+  <div class="field" style="margin-bottom:11px">
+    <label>نام خانوادگی <span class="req">*</span></label>
+    <input class="inp" id="regLastName" placeholder="نام خانوادگی">
+  </div>
+  <div class="field" style="margin-bottom:11px">
+    <label>شماره موبایل <span class="req">*</span></label>
+    <div style="display:flex;gap:8px">
+      <input class="inp ltr" id="regPhone" type="tel" dir="ltr" placeholder="09123456789">
+      <button class="btn btn-s" id="regSendOtp" data-act="reg-send-otp" style="min-width:104px">ارسال کد</button>
+    </div>
+  </div>
+  <div class="field" style="margin-bottom:11px">
+    <label>کد تأیید <span class="req">*</span></label>
+    <div style="display:flex;gap:8px">
+      <input class="inp ltr" id="regOtp" type="text" inputmode="numeric" maxlength="6" dir="ltr" style="text-align:center;letter-spacing:5px;font-weight:900" placeholder="______">
+      <button class="btn btn-p" id="regVerify" data-act="reg-verify" style="min-width:104px" disabled>تأیید و ورود</button>
+    </div>
+    <div class="hint" id="regTimer"></div>
+  </div>
+  <div class="field" style="margin-bottom:11px">
+    <label>استان</label>
+    <input class="inp" id="regProvince" placeholder="استان">
+  </div>
+  <div class="field" style="margin-bottom:11px">
+    <label>شهر</label>
+    <input class="inp" id="regCity" placeholder="شهر">
+  </div>
+  <div class="field" style="margin-bottom:11px">
+    <label>آدرس</label>
+    <textarea class="inp" id="regAddress" placeholder="آدرس کامل"></textarea>
+  </div>
+</div>
 <div class="field" style="margin-bottom:11px"><label>شماره موبایل</label><input class="inp ltr" id="otpPhone" type="tel" placeholder="09123456789"></div>
 <div class="field" style="margin-bottom:15px"><label>کد تأیید ۶ رقمی</label><input class="inp ltr" id="otpCode" inputmode="numeric" maxlength="6"></div>
 <div style="display:flex;gap:8px"><button class="btn btn-s" id="otpSendBtn" data-act="otpSend">ارسال کد</button><button class="btn btn-p" style="flex:1" id="otpVerifyBtn" data-act="otpVerify">ورود با کد</button></div>
@@ -1227,8 +1268,16 @@ var rd=new FileReader();rd.onload=function(){photoEditor(rd.result);};rd.readAsD
 /* ═══════ ACTIONS ═══════ */
 var ACT={
 login:doLogin,logout:doLogout,diag:runDiag,otpSend:otpSend,otpVerify:otpVerify,
-ltab:function(d){$$('.ltabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===d.t);});
-$('#paneCode').style.display=d.t==='code'?'':'none';$('#paneOtp').style.display=d.t==='otp'?'':'none';$('#loginError').style.display='none';},
+ltab: function(d) {
+  $$('.ltab').forEach(function(b) {
+    b.classList.toggle('on', b.dataset.t === d.t);
+  });
+  $('#paneCode').style.display = d.t === 'code' ? '' : 'none';
+  $('#paneOtp').style.display = d.t === 'otp' ? '' : 'none';
+  $('#paneRegister').style.display = d.t === 'register' ? '' : 'none';
+  $('#loginError').style.display = 'none';
+  $('#loginOk').style.display = 'none';
+},
 theme:function(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;
 try{localStorage.setItem('zv_cst_theme',t);}catch(e){}paintChrome();beep(SND.tick);},
 sound:function(){U.sound=!U.sound;try{localStorage.setItem('zv_cst_sound',U.sound?'1':'0');}catch(e){}paintChrome();if(U.sound)beep(SND.pop);toast('info',U.sound?'صدا روشن شد.':'صدا خاموش شد.');},
@@ -1372,6 +1421,91 @@ if(e.target.id==='loginPass'||e.target.id==='loginUser'){e.preventDefault();doLo
 else if(e.target.id==='otpCode'){e.preventDefault();otpVerify();}}});
 window.addEventListener('online',function(){if(S.token){S.offline=false;ping();render();}probe();});
 window.addEventListener('offline',function(){S.offline=true;paintChrome();});
+
+'reg-send-otp': function() {
+  var firstName = $('#regFirstName').value.trim();
+  var lastName = $('#regLastName').value.trim();
+  var phone = en($('#regPhone').value).replace(/\D/g, '');
+  
+  if (!firstName || !lastName) {
+    toast('err', 'نام و نام خانوادگی را وارد کنید.');
+    return;
+  }
+  if (!/^09\d{9}$/.test(phone)) {
+    toast('err', 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');
+    return;
+  }
+  
+  var b = $('#regSendOtp');
+  b.disabled = true;
+  b.textContent = 'در حال ارسال…';
+  
+  call('customerRegister', {
+    firstName: firstName,
+    lastName: lastName,
+    phone: phone,
+    province: $('#regProvince').value.trim(),
+    city: $('#regCity').value.trim(),
+    address: $('#regAddress').value.trim()
+  }).then(function(r) {
+    toast('ok', r.message || 'کد تأیید ارسال شد.');
+    $('#regVerify').disabled = false;
+    var s = 120;
+    $('#regTimer').textContent = 'ارسال مجدد تا ' + fa(s) + ' ثانیه دیگر';
+    var t = setInterval(function() {
+      s--;
+      if (s <= 0) {
+        clearInterval(t);
+        $('#regTimer').textContent = 'می‌توانید کد جدید بگیرید.';
+        b.disabled = false;
+        b.textContent = 'ارسال کد';
+      } else {
+        $('#regTimer').textContent = 'ارسال مجدد تا ' + fa(s) + ' ثانیه دیگر';
+      }
+    }, 1000);
+    b.disabled = false;
+    b.textContent = 'ارسال کد';
+  }).catch(function(e) {
+    toast('err', e.message);
+    b.disabled = false;
+    b.textContent = 'ارسال کد';
+  });
+},
+
+'reg-verify': function() {
+  var phone = en($('#regPhone').value).replace(/\D/g, '');
+  var otp = en($('#regOtp').value).trim();
+  
+  if (!/^09\d{9}$/.test(phone)) {
+    toast('err', 'شماره موبایل معتبر نیست.');
+    return;
+  }
+  if (!/^\d{6}$/.test(otp)) {
+    toast('err', 'کد تأیید باید ۶ رقم باشد.');
+    return;
+  }
+  
+  var b = $('#regVerify');
+  b.disabled = true;
+  b.textContent = 'بررسی…';
+  
+  call('customerVerifyRegister', phone, otp).then(function(r) {
+    if (!r || !r.success) throw new Error(r.message || 'ثبت‌نام ناموفق');
+    TOKEN = r.token;
+    USER = r.user || {};
+    try {
+      localStorage.setItem('zv_cst_token', TOKEN);
+      localStorage.setItem('zv_cst_user', JSON.stringify(USER));
+    } catch (e) {}
+    saveUser();
+    toast('ok', 'ثبت‌نام با موفقیت انجام شد!');
+    enterApp();
+  }).catch(function(e) {
+    toast('err', e.message);
+    b.disabled = false;
+    b.textContent = 'تأیید و ورود';
+  });
+}
 
 /* ═══════ INIT ═══════ */
 (function(){
