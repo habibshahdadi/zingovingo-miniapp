@@ -1749,19 +1749,102 @@ OFFLINE=true;enterApp();bootBackground();
 })();
 </script>
   <script>
-/* ═══ ZingoVingo — اصلاح استخراج خطا + تشخیص خام ═══ */
+<script>
+/* ═══ ZingoVingo — استخراج کامل خطا + بازگردانی توابع کمکی UI ═══ */
 (function(){
 'use strict';
-if(window.__zvErrFix)return;window.__zvErrFix=true;
+if(window.__zvFix3)return;window.__zvFix3=true;
 
+/* ───────── ۱) توابع کمکی جاافتاده ───────── */
+var HUE={'CATE-001':'#D97706','CATE-002':'#2E63E7','CATE-003':'#06AED4','CATE-004':'#E0447C',
+'CATE-005':'#84CC16','CATE-006':'#7C4DFF','CATE-007':'#FF6B1A','CATE-008':'#0FA3A3',
+'CATE-009':'#4F46E5','CATE-010':'#C026D3','CATE-011':'#5A7196','CATE-012':'#E02D3C',
+'CATE-013':'#0E9F6E','CATE-014':'#14C4B0'};
+var PAL=['#D97706','#2E63E7','#06AED4','#E0447C','#84CC16','#7C4DFF','#FF6B1A','#0FA3A3','#4F46E5','#C026D3','#5A7196','#E02D3C','#0E9F6E','#14C4B0'];
+function zvHue(id){
+  if(HUE[id])return HUE[id];
+  var s=String(id||'x'),a=0;for(var i=0;i<s.length;i++)a+=s.charCodeAt(i);
+  return PAL[Math.abs(a)%PAL.length];
+}
+if(typeof window.hue!=='function')window.hue=zvHue;
+if(typeof window.catMeta!=='function')window.catMeta=function(id){return [zvHue(id),'box'];};
+
+if(typeof window.icon!=='function'){
+  window.icon=function(n,s){
+    return '<svg class="ic" viewBox="0 0 24 24"'+(s?' style="width:'+s+'px;height:'+s+'px"':'')+
+    '><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>'+
+    '<rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+  };
+}
+if(typeof window.catTile!=='function'){
+  window.catTile=function(id,size){
+    size=size||38;var c=zvHue(id);
+    return '<span class="tile" style="width:'+size+'px;height:'+size+'px;color:'+c+
+    ';background:'+c+'1f;border-color:'+c+'55">'+window.icon('box',Math.round(size*.5))+'</span>';
+  };
+}
+if(typeof window.tile!=='function')window.tile=window.catTile;
+
+if(typeof window.bar!=='function'){
+  window.bar=function(p,c){
+    var v=Math.max(0,Math.min(100,Number(p)||0));
+    return '<span class="bar"><i data-w="'+v+'"'+(c?' style="background:'+c+'"':'')+'></i></span>';
+  };
+}
+if(typeof window.stamp!=='function'){
+  window.stamp=function(l,v){
+    var txt=v?(window.jDT?window.jDT(v):String(v)):'ثبت نشده';
+    return '<span class="stamp">'+window.icon('clock',13)+' '+String(l)+': '+txt+'</span>';
+  };
+}
+if(typeof window.emptyBox!=='function'){
+  window.emptyBox=function(ic,t,s,a){
+    return '<div class="empty"><div class="ei">'+window.icon(ic)+'</div><h4>'+String(t||'')+'</h4><p>'+String(s||'')+'</p>'+(a?'<div style="margin-top:5px">'+a+'</div>':'')+'</div>';
+  };
+}
+if(typeof window.emptyCard!=='function'){
+  window.emptyCard=function(ic,t,s,a){return '<div class="card">'+window.emptyBox(ic,t,s,a)+'</div>';}
+}
+/* CSS لازم برای اجزای بالا */
+if(!document.getElementById('zvFix3Css')){
+  var st=document.createElement('style');st.id='zvFix3Css';
+  st.textContent='.tile{border-radius:12px;display:grid;place-items:center;flex:none;border:1px solid}'+
+  '.bar{height:7px;border-radius:99px;background:var(--surf4,#17284E);overflow:hidden;min-width:58px;display:inline-block;flex:1}'+
+  '.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2BD9C8,#2E63E7);transition:width .8s}'+
+  '.stamp{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:#2BD9C8;background:rgba(15,163,163,.1);border:1px solid rgba(15,163,163,.32);padding:4px 11px;border-radius:99px}';
+  document.head.appendChild(st);
+}
+
+/* ───────── ۲) استخراج کامل خطا (شامل __error) ───────── */
 var EP=(function(){var m=document.querySelector('meta[name="zv-api-url"]');
 var u=m?String(m.content||'').trim():'';return u||String(window.ZV_API_URL||'').trim();})();
 
-function pick(d){
+function firstText(list){
+  for(var i=0;i<list.length;i++){
+    var v=list[i];
+    if(v!=null&&typeof v!=='object'&&String(v).trim()!=='')return String(v);
+  }
+  return null;
+}
+function pickErr(d){
   if(!d)return 'پاسخ خالی از سرور';
-  return d.error||d.message||d.description||d.details||d.detail||
-         (d.result&&(d.result.message||d.result.error))||
-         (d.data&&(d.data.message||d.data.error))||null;
+  var t=firstText([d.__error,d.error,d.message,d.description,d.details,d.detail,d.err,d.reason,d.statusText]);
+  if(t)return t;
+  var objs=[d.result,d.data,d.payload];
+  for(var i=0;i<objs.length;i++){
+    var o=objs[i];
+    if(o&&typeof o==='object'){
+      var t2=firstText([o.__error,o.error,o.message,o.description,o.detail]);
+      if(t2)return t2;
+    }
+  }
+  return null;
+}
+function isFail(d){
+  if(!d)return true;
+  if(d.__ok===false||d.ok===false||d.success===false)return true;
+  if(d.__ok===true||d.ok===true||d.success===true)return false;
+  return !Object.prototype.hasOwnProperty.call(d,'result')&&!Object.prototype.hasOwnProperty.call(d,'data');
 }
 function mkE(m,fn,kind){var e=new Error(m);e.fn=fn;e.kind=kind||'backend';return e;}
 
@@ -1771,19 +1854,21 @@ function raw(fn,args,timeout){
   var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},timeout||90000);
   return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
     body:JSON.stringify({action:fn,fn:fn,args:args||[]}),redirect:'follow',signal:ctl.signal})
-  .then(function(rp){return rp.text().then(function(t){return {s:rp.status,t:t};});})
+  .then(function(rp){return rp.text().then(function(tx){return {s:rp.status,t:tx};});})
   .then(function(o){
     clearTimeout(to);
     var d=null;try{d=JSON.parse(o.t);}catch(e){}
-    if(!d)throw mkE('پاسخ سرور JSON نیست (HTTP '+o.s+'): '+String(o.t).slice(0,180),fn,'http');
-    window.__zvLastRaw={fn:fn,ms:Date.now()-t0,envelope:d};
-    if(d.__ok===false||d.ok===false){
-      throw mkE(pick(d)||('خطای بدون توضیح — کلیدها: '+Object.keys(d).join(',')),fn,'backend');
+    window.__zvLast={fn:fn,ms:Date.now()-t0,http:o.s,envelope:d,raw:String(o.t).slice(0,1200)};
+    if(window.LAST){LAST.fn=fn;LAST.ms=Date.now()-t0;LAST.note='HTTP '+o.s;LAST.mode='fetch';}
+    if(!d)throw mkE('پاسخ سرور JSON نیست (HTTP '+o.s+'): '+String(o.t).slice(0,200),fn,'http');
+    if(isFail(d)){
+      var msg=pickErr(d);
+      throw mkE(msg||('خطای بدون توضیح — کلیدها: '+Object.keys(d).join(',')),fn,'backend');
     }
     var res=Object.prototype.hasOwnProperty.call(d,'result')?d.result:
             (Object.prototype.hasOwnProperty.call(d,'data')?d.data:d);
     if(res&&typeof res==='object'&&res.success===false){
-      throw mkE(res.message||res.error||res.description||'عملیات ناموفق بود.',fn,'logic');
+      throw mkE(pickErr(res)||'عملیات ناموفق بود.',fn,'logic');
     }
     return res;
   })
@@ -1794,17 +1879,18 @@ function raw(fn,args,timeout){
     throw mkE('اتصال شبکه برقرار نشد ('+(e&&e.message||e)+').',fn,'net');
   });
 }
-function call2(fn){
+function call3(fn){
   var a=Array.prototype.slice.call(arguments,1);
   return raw(fn,a,90000).catch(function(e){
     if(e.kind==='net')return new Promise(function(r){setTimeout(r,1200);}).then(function(){return raw(fn,a,90000);});
-    throw e;});
+    throw e;
+  });
 }
-window.api=call2;window.call=call2;
+window.api=call3;window.call=call3;
 window.soft=function(fn){var a=Array.prototype.slice.call(arguments,1);
-  return call2.apply(null,[fn].concat(a)).catch(function(){return null;});};
+  return call3.apply(null,[fn].concat(a)).catch(function(){return null;});};
 
-/* تشخیص خام در کنسول: zvRaw('processOrder',[payload]) */
+/* تشخیص خام در کنسول */
 window.zvRaw=function(fn){
   var a=Array.prototype.slice.call(arguments,1);
   return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -1812,19 +1898,7 @@ window.zvRaw=function(fn){
   .then(function(r){return r.text();})
   .then(function(t){console.log('RAW ['+fn+']:',t);return t;});
 };
-window.zvLast=function(){console.log(JSON.stringify(window.__zvLastRaw,null,1));return window.__zvLastRaw;};
-
-/* نمایش خطای کامل در توست */
-var _toast=window.toast;
-if(typeof _toast==='function'){
-  window.toast=function(a,b){
-    try{
-      if(typeof a==='string'&&/^(ok|info|warn|err)$/.test(a))return _toast(a,b);
-      if(typeof b==='string'&&/^(ok|info|warn|err)$/.test(b))return _toast(a,b);
-    }catch(e){}
-    return _toast.apply(this,arguments);
-  };
-}
+window.zvLast=function(){console.log(JSON.stringify(window.__zvLast,null,1));return window.__zvLast;};
 })();
 </script>
 </body>
