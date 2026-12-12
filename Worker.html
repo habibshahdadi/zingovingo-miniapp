@@ -557,7 +557,7 @@ function kpi(l,v,ic,c,s,act,ex){return '<div class="kpi'+(act?' click':'')+'"'+(
 function bar(p,c){return '<span class="bar"><i data-w="'+clamp(num(p),0,100)+'"'+(c?' style="background:'+c+'"':'')+'></i></span>';}
 function emptyBox(ic,t,s,a){return '<div class="empty"><div class="ei">'+icon(ic)+'</div><h4>'+esc(t)+'</h4><p>'+esc(s||'')+'</p>'+(a?'<div style="margin-top:5px">'+a+'</div>':'')+'</div>';}
 function emptyCard(ic,t,s,a){return '<div class="card">'+emptyBox(ic,t,s,a)+'</div>';}
-function loading(){return '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">در حال دریافت از شیت‌ها…</p></div>';}
+function loading(){return '<div class="loading"><div class="spinner"></div><p style="margin-top:12px">در حال دریافت از سامانه…</p></div>';}
 function errCard(e,retry){var msg=String(e&&e.message||e||'خطا'),fn=e&&e.fn;
 return '<div class="card"><div class="empty"><div class="ei">'+icon('alert')+'</div><h4>دریافت داده ناموفق بود</h4><p>'+esc(msg)+(fn?'<br>تابع: <code>'+esc(fn)+'</code>':'')+'</p>'+
 (retry?'<div style="margin-top:6px">'+btn(retry,'تلاش مجدد','undo','btn-p btn-sm')+'</div>':'')+'</div></div>';}
@@ -695,7 +695,7 @@ var cats=catList(),lockedCat=r.categoryId||'',lockedName=r.categoryName||(CAT[lo
 var headroom=MINE.reduce(function(a,s){return a+Math.max(0,num(s.ceiling)-num(s.rate));},0);
 var orphans=MINE.filter(function(m){return m.orphan;});
 var h='<div class="hero"><h2>خدمات خود را از کاتالوگ پلتفرم انتخاب کنید</h2>'+
-'<p>مسیر: <b>دسته‌بندی</b> ← <b>نوع خدمت</b> ← <b>خدمات قابل ارائه</b>. کف قیمت از <b>SideServices.Base-Rate</b> خوانده می‌شود.</p>'+
+'<p>مسیر: <b>دسته‌بندی</b> ← <b>نوع خدمت</b> ← <b>خدمات قابل ارائه</b>. کف قیمت از <b>نرخ نامه رسمی صنفی شهر شما</b> خوانده می‌شود.</p>'+
 '<div class="acts">'+(MINE.length?btn('scrollMine','خدمات من ('+fa(MINE.length)+')','tag','btn-p'):btn('jumpStart','شروع انتخاب','plus','btn-p'))+
 '<button class="btn btn-s" data-act="go" data-page="pool">'+icon('zap','width:15px;height:15px')+' استخر سفارشات</button>'+
 '<button class="btn btn-s" data-act="rateHist">'+icon('clock','width:15px;height:15px')+' تاریخچه نرخ‌ها</button></div></div>';
@@ -704,7 +704,7 @@ h+='<div class="svcsum">'+
 '<span class="sumchip">'+icon('tag',15)+' <b>'+fa(MINE.length)+'</b> خدمت فعال</span>'+
 '<span class="sumchip">'+icon('crown',15)+' سقف پلن: <b>'+fa(r.planPct||0)+'٪</b></span>'+
 '<span class="sumchip">'+icon('trend',15)+' ظرفیت آزاد: <b>'+moneyC(headroom)+'</b></span></div>';
-if(orphans.length)h+='<div class="banner warn">'+icon('alert',17)+'<div class="sp"><b>'+fa(orphans.length)+' خدمت انتخاب‌شده در کاتالوگ فعلی یافت نشد</b> (Side-ID در شیت SideServices تغییر کرده یا حذف شده). این خدمات همچنان در فهرست شما نمایش داده می‌شوند؛ برای اصلاح با مدیر تماس بگیرید.</div></div>';
+if(orphans.length)h+='<div class="banner warn">'+icon('alert',17)+'<div class="sp"><b>'+fa(orphans.length)+' خدمت انتخاب‌شده در کاتالوگ فعلی یافت نشد</b> (Side-ID  در سامانه  SideServices تغییر کرده یا حذف شده). این خدمات همچنان در فهرست شما نمایش داده می‌شوند؛ برای اصلاح با مدیر تماس بگیرید.</div></div>';
 if(lockedCat)h+='<div class="banner ok">'+icon('lock',17)+'<div class="sp">دسته‌بندی شما <b>'+esc(lockedName)+'</b> قفل است.</div>'+btn('changeCat','تغییر دسته‌بندی','undo','btn-s btn-sm')+'</div>';
 else h+='<div class="banner vio">'+icon('layers',17)+'<div class="sp"><b>ابتدا یک دسته‌بندی انتخاب کنید.</b> با افزودن اولین خدمت، خودکار قفل می‌شود.</div></div>';
 if(!num(r.planPct))h+='<div class="banner warn">'+icon('crown',17)+'<div class="sp"><b>پلن افزایش نرخ فعال نیست.</b> نرخ شما برابر مصوبه پلتفرم است.</div>'+btn('go','خرید پلن','crown','btn-s btn-sm',' data-page="plans"')+'</div>';
@@ -718,7 +718,7 @@ h+='<div class="toolbar"><div class="sw">'+icon('search')+'<input class="inp" da
 if(PS.q)return h+searchResults()+mineSection();
 h+='<div class="casc">';
 h+='<div class="col'+(PS.mob===1?' mob act':'')+'"><div class="colh"><span class="ci" style="color:var(--brandDeep)">'+icon('layers',16)+'</span><span class="ct"><b>۱. دسته‌بندی</b><small>Services-Category</small></span><span class="cn">'+fa(cats.length)+'</span></div><div class="colb">';
-if(!cats.length)h+=emptyBox('layers','دسته‌بندی یافت نشد','شیت Services-Category خالی است.');
+if(!cats.length)h+=emptyBox('layers','دسته‌بندی یافت نشد',' Services-Category خالی است.');
 cats.forEach(function(c){var n=svcsOfCat(c.id).length,sel=PS.cat===c.id,lockd=lockedCat&&c.id!==lockedCat;
 var picked=MINE.filter(function(m){return m.cat===c.id;}).length;
 h+='<button class="pick'+(sel?' on':'')+(lockd?' locked':'')+'" data-act="'+(lockd?'catBlocked':'pickCat')+'" data-id="'+esc(c.id)+'">'+catTile(c.id,34)+
@@ -729,7 +729,7 @@ h+='</div><div class="colf"><span class="hint">'+(lockedCat?'سایر دسته�
 h+='<div class="col'+(PS.mob===2?' mob':'')+(PS.cat?' act':' dim')+'"><div class="colh"><span class="ci" style="color:var(--blue)">'+icon('box',16)+'</span><span class="ct"><b>۲. نوع خدمت</b><small>Services</small></span><span class="cn">'+fa(n2)+'</span></div><div class="colb">';
 if(!PS.cat)h+=emptyBox('layers','ابتدا دسته‌بندی را انتخاب کنید','');
 else{var l2=svcsOfCat(PS.cat);
-if(!l2.length)h+=emptyBox('box','نوع خدمتی ثبت نشده','در شیت Services رکوردی برای این دسته نیست.');
+if(!l2.length)h+=emptyBox('box','نوع خدمتی ثبت نشده','در سامانه Services رکوردی برای این دسته نیست.');
 l2.forEach(function(s){var n=sidesOfSvc(s.id).length,sel=PS.svc===s.id;
 var picked=MINE.filter(function(m){return m.svc===s.id;}).length;
 h+='<button class="pick'+(sel?' on':'')+'" data-act="pickSvc" data-id="'+esc(s.id)+'">'+catTile(s.cat,34)+
@@ -740,7 +740,7 @@ h+='</div><div class="colf"><span class="hint">'+(PS.cat?fa(n2)+' نوع خدم�
 h+='<div class="col'+(PS.mob===3?' mob':'')+(PS.svc?' act':' dim')+'"><div class="colh"><span class="ci" style="color:var(--teal)">'+icon('tag',16)+'</span><span class="ct"><b>۳. خدمات قابل ارائه</b><small>SideServices · Base-Rate</small></span><span class="cn">'+fa(n3)+'</span></div><div class="colb">';
 if(!PS.svc)h+=emptyBox('box','ابتدا نوع خدمت را انتخاب کنید','');
 else{var sl=sidesOfSvc(PS.svc),selN=0;
-if(!sl.length)h+=emptyBox('tag','خدمتی ثبت نشده','در شیت SideServices رکوردی برای این نوع نیست.');
+if(!sl.length)h+=emptyBox('tag','خدمتی ثبت نشده','در سامانه SideServices رکوردی برای این نوع نیست.');
 sl.forEach(function(sd){var m=mineOf(sd.id),added=!!m;if(added)selN++;
 h+='<div class="side-row'+(added?' added':'')+'"><button class="ckb'+(added?' on':'')+'" data-act="toggleSide" data-id="'+esc(sd.id)+'">'+icon('check',14)+'</button>'+
 '<span class="si"><b>'+esc(sd.fa)+'</b><small class="ltr">'+esc(sd.id)+'</small>'+
@@ -1523,7 +1523,7 @@ try{localStorage.setItem('zv_w_rail',on?'1':'0');}catch(e){}},
 menu:function(){document.body.classList.add('nav');$('#scrim').classList.add('show');lock();},
 scrim:function(){document.body.classList.remove('nav');$('#scrim').classList.remove('show');lock();},
 mclose:closeModal,go:function(d){closeModal();go(d.page);},
-refresh:function(){return Promise.all([loadCatalog(),loadAvail(),loadNotifs(),loadUnread(),loadApprovals(),loadWallet()]).then(render).then(function(){toast('ok','از شیت‌ها بروزرسانی شد.');});},
+refresh:function(){return Promise.all([loadCatalog(),loadAvail(),loadNotifs(),loadUnread(),loadApprovals(),loadWallet()]).then(render).then(function(){toast('ok','داده ها از سامانه بروزرسانی شد.');});},
 
   ltab: function(d){
     $$('.ltab').forEach(function(b){b.classList.toggle('on', b.dataset.t === d.t);});
