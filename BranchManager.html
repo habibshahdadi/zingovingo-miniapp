@@ -2281,5 +2281,174 @@ if(typeof _load==='function')window.loadData=function(){return _load.apply(this,
 window.ZVDev={open:devModal,page:devPage,view:devDrawer,meta:function(){return META;},filter:FILTER};
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo — خدمات و نرخ شعبه + ورود OTP ═══ */
+(function(){
+'use strict';
+if(window.__zvBS)return;window.__zvBS=true;
+var $=function(s,r){return (r||document).querySelector(s);};
+var esc=window.esc||function(v){return String(v==null?'':v);};
+var fa=window.fa||function(v){return String(v);};
+var num=window.num||function(v){return Number(v)||0;};
+var money=window.money||function(n){return fa(Math.round(num(n)))+' ریال';};
+var icon=window.icon||function(){return '';};
+var btn=window.btn||function(a,l,i,c,e){return '<button class="btn '+(c||'btn-s')+'" data-act="'+a+'"'+(e||'')+'>'+esc(l)+'</button>';};
+var api=window.api, TOKEN=function(){return window.TOKEN;};
+function toast(m,t){if(window.toast)window.toast(m,t||'');}
+
+var BSC={cat:'',tab:'services',catalog:null,rates:null};
+
+/* ── صفحه خدمات و نرخ شعبه ── */
+function branchServicesPage(){
+  return Promise.all([api('branchGetCatalog',TOKEN()),api('branchGetRates',TOKEN()),api('branchServicesSummary',TOKEN())])
+  .then(function(r){
+    BSC.catalog=r[0];BSC.rates=r[1];var sum=r[2]||{},br=r[0].branch||{};
+    var cats=r[0].categories||[],svcs=r[0].services||[],rates=(r[1].items||[]);
+    var act=svcs.filter(function(x){return x.active;});
+    var h='<div class="ph"><div><h1>خدمات و نرخ‌گذاری شعبه</h1><div class="sub">'+esc(br.name||'')+' · '+esc(br.city||'')+'، '+esc(br.province||'')+'</div></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+btn('bs-refresh','بروزرسانی','undo','btn-s')+'</div></div>';
+    h+='<div class="grid kpis" style="margin-bottom:16px">'+
+    '<div class="kpi"><div class="l">خدمت فعال</div><div class="v">'+fa(act.length)+'</div><div class="s">از '+fa(svcs.length)+' خدمت سامانه</div></div>'+
+    '<div class="kpi"><div class="l">دسته فعال</div><div class="v">'+fa(sum.activeCategories||0)+'</div></div>'+
+    '<div class="kpi"><div class="l">نرخ محلی ثبت‌شده</div><div class="v">'+fa(sum.localRates||0)+'</div></div>'+
+    '<div class="kpi"><div class="l">نرخ‌نامه اتحادیه شهر</div><div class="v">'+fa(r[1].unionCount||0)+'</div></div></div>';
+    h+='<div class="toolbar"><button class="chip'+(BSC.tab==='services'?' on':'')+'" data-act="bs-tab" data-t="services">انتخاب خدمات</button>'+
+    '<button class="chip'+(BSC.tab==='rates'?' on':'')+'" data-act="bs-tab" data-t="rates">نرخ‌گذاری محلی ('+fa(act.length)+')</button></div>';
+    if(BSC.tab==='services'){
+      h+='<div class="toolbar"><div class="sw">'+icon('search')+'<input class="inp" data-bsq placeholder="جستجوی خدمت…"></div>'+
+      '<select class="sel" data-bscat><option value="">همه دسته‌ها</option>'+cats.map(function(c){return '<option value="'+esc(c.id)+'"'+(BSC.cat===c.id?' selected':'')+'>'+esc(c.fa)+'</option>';}).join('')+'</select></div>';
+      var list=svcs.filter(function(x){return !BSC.cat||x.cat===BSC.cat;});
+      if(!list.length)h+='<div class="card"><p class="sub">خدمتی در این دسته نیست.</p></div>';
+      else h+='<div class="tw"><table class="tb"><thead><tr><th>خدمت</th><th>دسته</th><th>واحد</th><th>نرخ پایه</th><th>وضعیت</th><th style="text-align:left">عملیات</th></tr></thead><tbody>'+
+      list.map(function(x){var cn=(cats.filter(function(c){return c.id===x.cat;})[0]||{}).fa||x.cat;
+        return '<tr><td><b>'+esc(x.fa)+'</b><br><small class="ltr sub">'+esc(x.id)+'</small></td><td>'+esc(cn)+'</td><td>'+esc(x.unit)+'</td><td class="num">'+money(x.baseRate)+'</td>'+
+        '<td>'+(x.active?'<span class="pill p-green">فعال</span>':'<span class="pill p-gray">غیرفعال</span>')+'</td>'+
+        '<td><div class="ra"><button class="btn '+(x.active?'btn-d':'btn-p')+' btn-sm" data-act="bs-toggle" data-id="'+esc(x.id)+'" data-on="'+(x.active?'0':'1')+'">'+(x.active?'غیرفعال':'فعال‌سازی')+'</button></div></td></tr>';}).join('')+'</tbody></table></div>';
+    }else{
+      if(!rates.length)h+='<div class="card"><div class="empty"><div class="ei">'+icon('tag')+'</div><h4>خدمتی فعال نیست</h4><p class="sub">ابتدا از تب «انتخاب خدمات»، خدمات شعبه را فعال کنید.</p></div></div>';
+      else h+='<div class="banner info">'+icon('info',16)+'<div class="sp">کف نرخ از نرخ‌نامه اتحادیه/شهر گرفته می‌شود. نرخ محلی نباید کمتر از کف باشد.</div></div>'+
+      '<div class="tw"><table class="tb"><thead><tr><th>خدمت</th><th>واحد</th><th>کف اتحادیه</th><th>نرخ محلی</th><th>منبع</th><th style="text-align:left">عملیات</th></tr></thead><tbody>'+
+      rates.map(function(x){return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.unit)+'</td><td class="num">'+money(x.floor)+'</td>'+
+        '<td class="num" style="color:var(--brandDeep);font-weight:900">'+money(x.localRate)+(x.hasLocal?'':' <small class="sub">(پیش‌فرض)</small>')+'</td>'+
+        '<td>'+(x.unionName?'<span class="pill p-teal">'+esc(x.unionName)+'</span>':(x.hasLocal?'<span class="pill p-brand">محلی</span>':'<span class="pill p-gray">پایه</span>'))+'</td>'+
+        '<td><div class="ra"><button class="btn btn-p btn-sm" data-act="bs-rate" data-id="'+esc(x.serviceId)+'" data-name="'+esc(x.name)+'" data-floor="'+x.floor+'" data-cur="'+x.localRate+'" data-unit="'+esc(x.unit)+'">ویرایش نرخ</button></div></td></tr>';}).join('')+'</tbody></table></div>';
+    }
+    return h;
+  });
+}
+function bsRateModal(d){
+  var floor=num(d.floor),cur=num(d.cur);
+  window.__bsRateCtx={id:d.id,floor:floor};
+  var h='<div class="mh"><h3>نرخ محلی — '+esc(d.name)+'</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
+  '<form data-form="bs-rate" data-id="'+esc(d.id)+'"><div class="mb"><div class="fgrid">'+
+  '<div class="field"><label>کف اتحادیه</label><input class="inp" value="'+fa(floor)+' ریال" readonly></div>'+
+  '<div class="field"><label>واحد</label><input class="inp" value="'+esc(d.unit)+'" readonly></div>'+
+  '<div class="field full"><label>نرخ محلی (ریال) <span class="req">*</span></label><input class="inp num ltr" name="rate" type="number" min="'+floor+'" value="'+(cur||floor)+'" required></div>'+
+  '<div class="field full"><label>توضیح / دلیل تغییر</label><textarea name="note" class="inp"></textarea></div>'+
+  '</div></div><div class="mf"><button class="btn btn-p" type="submit">'+icon('save',14)+' ثبت نرخ</button><button type="button" class="btn btn-s" data-act="mclose">انصراف</button></div></form>';
+  if(window.openModal)window.openModal(h,false,true);
+}
+
+/* ── تزریق صفحه به رندر ── */
+var _soon=window.soonPage;
+window.soonPage=function(k){if(k==='branchServices')return branchServicesPage();return _soon?_soon.apply(this,arguments):'';};
+/* اگر render مستقیم dispatch می‌کند، این override هم پوشش می‌دهد */
+var _render=window.render;
+if(typeof _render==='function'){
+  window.render=function(){
+    if(window.PS&&PS.page==='branchServices'){
+      var t=(window.TITLES&&TITLES.branchServices)||['خدمات و نرخ‌گذاری شعبه',''];
+      if($('#tbTitle'))$('#tbTitle').textContent=t[0];
+      if($('#page'))$('#page').innerHTML='<div class="loading"><div class="spinner"></div></div>';
+      Promise.resolve(branchServicesPage()).then(function(h){$('#page').innerHTML=h;if(window.decorate)decorate($('#page'));if(window.renderNav)renderNav();})
+      .catch(function(e){if($('#page'))$('#page').innerHTML='<div class="card"><p class="sub">'+esc(e.message)+'</p></div>';});
+      if(window.renderNav)renderNav();
+      return;
+    }
+    return _render.apply(this,arguments);
+  };
+}
+/* حذف نشان «به‌زودی» از منو */
+if(window.MENU){MENU.forEach(function(m){if(m.id==='branchServices')m.soon=false;});}
+if(window.TITLES)TITLES.branchServices=['خدمات و نرخ‌گذاری شعبه','انتخاب خدمات و نرخ محلی'];
+
+/* ── اکشن‌ها ── */
+var A=window.ACT||{};
+A['bs-tab']=function(d){BSC.tab=d.t;window.render();};
+A['bs-refresh']=function(){window.render();};
+A['bs-toggle']=function(d){
+  api('branchToggleService',d.id,d.on==='1',TOKEN()).then(function(r){toast(r.message||'ثبت شد.','ok');window.render();})
+  .catch(function(e){toast(e.message,'err');});
+};
+A['bs-rate']=function(d){bsRateModal(d);};
+window.ACT=A;
+document.addEventListener('change',function(e){
+  if(e.target.matches('[data-bscat]')){BSC.cat=e.target.value;window.render();}
+});
+document.addEventListener('submit',function(e){
+  var f=e.target;if(!f.dataset||f.dataset.form!=='bs-rate')return;
+  e.preventDefault();
+  var rate=num(f.elements.rate.value),ctx=window.__bsRateCtx||{};
+  if(ctx.floor>0&&rate<ctx.floor){toast('نرخ کمتر از کف اتحادیه است.','err');return;}
+  var sub=f.querySelector('[type="submit"]');if(sub)sub.disabled=true;
+  api('branchSetRate',f.dataset.id,rate,f.elements.note.value,TOKEN()).then(function(r){
+    if(window.closeModal)closeModal();toast(r.message||'نرخ ثبت شد.','ok');window.render();
+  }).catch(function(x){if(sub)sub.disabled=false;toast(x.message,'err');});
+},true);
+
+/* ── ورود OTP (مثل پنل متخصص) ── */
+function injectOtp(){
+  var box=$('#loginView .lbox')||$('.login-box');if(!box||$('#bsOtpTab'))return;
+  var userField=$('#loginUser'),passField=$('#loginPass');
+  if(!userField||!passField)return;
+  var codePane=document.createElement('div');codePane.id='bsCodePane';
+  var uf=userField.closest('.field'),pf=passField.closest('.field');
+  var loginBtn=$('#loginButton')||box.querySelector('[data-act="login"],button.btn-primary,button.btn-p');
+  if(uf)codePane.appendChild(uf);if(pf)codePane.appendChild(pf);if(loginBtn)codePane.appendChild(loginBtn);
+  var otpPane=document.createElement('div');otpPane.id='bsOtpPane';otpPane.style.display='none';
+  otpPane.innerHTML='<div class="field" style="margin-bottom:12px"><label>شماره موبایل</label><input class="zv-input inp" id="bsOtpPhone" type="tel" placeholder="09123456789"></div>'+
+  '<div class="field" style="margin-bottom:16px"><label>کد تأیید ۶ رقمی</label><input class="zv-input inp ltr" id="bsOtpCode" inputmode="numeric" maxlength="6"></div>'+
+  '<div style="display:flex;gap:8px"><button type="button" class="btn btn-s" id="bsOtpSend" data-act="bs-otp-send">ارسال کد</button>'+
+  '<button type="button" class="btn btn-primary btn-p" style="flex:1" id="bsOtpVerify" data-act="bs-otp-verify">ورود با کد</button></div>';
+  var tabs=document.createElement('div');tabs.id='bsOtpTab';tabs.style.cssText='display:flex;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:4px;border-radius:12px;margin-bottom:15px';
+  tabs.innerHTML='<button type="button" class="bs-ltab on" data-act="bs-ltab" data-t="code" style="flex:1;padding:8px;border-radius:9px;border:0;cursor:pointer;font:inherit;font-size:11.5px;font-weight:800;background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503">نام کاربری</button>'+
+  '<button type="button" class="bs-ltab" data-act="bs-ltab" data-t="otp" style="flex:1;padding:8px;border-radius:9px;border:0;cursor:pointer;font:inherit;font-size:11.5px;font-weight:800;background:transparent;color:#93A0C2">کد یکبار مصرف</button>';
+  var err=$('#loginError');
+  var anchor=err?err.nextSibling:box.firstChild;
+  box.insertBefore(tabs,anchor);box.insertBefore(codePane,anchor);box.insertBefore(otpPane,anchor);
+}
+A['bs-ltab']=function(d){
+  var t=d.t;
+  $$('.bs-ltab').forEach(function(b){var on=b.dataset.t===t;b.style.background=on?'linear-gradient(135deg,#FF6B1A,#FFB25E)':'transparent';b.style.color=on?'#221503':'#93A0C2';});
+  $('#bsCodePane').style.display=t==='code'?'':'none';
+  $('#bsOtpPane').style.display=t==='otp'?'':'none';
+  if($('#loginError'))$('#loginError').style.display='none';
+};
+A['bs-otp-send']=function(){
+  var ph=$('#bsOtpPhone').value.trim(),b=$('#bsOtpSend');b.disabled=true;var left=60;
+  api('branchManagerRequestOtp',ph).then(function(r){toast(r.message||'کد ارسال شد.','ok');
+    var t=setInterval(function(){left--;b.textContent=fa(left)+' ثانیه';if(left<=0){clearInterval(t);b.disabled=false;b.textContent='ارسال کد';}},1000);
+    b.textContent=fa(left)+' ثانیه';
+  }).catch(function(e){b.disabled=false;b.textContent='ارسال کد';toast(e.message,'err');});
+};
+A['bs-otp-verify']=function(){
+  var ph=$('#bsOtpPhone').value.trim(),c=$('#bsOtpCode').value.trim(),b=$('#bsOtpVerify');
+  b.disabled=true;b.textContent='در حال ورود…';
+  api('branchManagerVerifyOtp',ph,c).then(function(r){
+    window.TOKEN=r.token;window.USER=r.user;
+    try{localStorage.setItem('zv_bnm_token',r.token);}catch(e){}
+    if(window.loadData)return window.loadData().then(function(){if(window.showApp)showApp();});
+    if(window.showApp)showApp();
+  }).catch(function(e){b.disabled=false;b.textContent='ورود با کد';toast(e.message,'err');});
+};
+window.ACT=A;
+
+/* راه‌اندازی */
+function boot(){injectOtp();}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+var mo=new MutationObserver(function(){if($('#loginView')&&$('#loginView').style.display!=='none')injectOtp();});
+mo.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
