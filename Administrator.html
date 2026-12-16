@@ -3559,6 +3559,55 @@ ACT['cf-diag']=function(){
 })();
 </script>
   <script>
+(function(){
+'use strict';
+if(window.__zvAdOtp)return;window.__zvAdOtp=true;
+function q(s){return document.querySelector(s);}
+function fa(v){return String(v==null?'':v).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[+d];});}
+function en(v){return String(v==null?'':v).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));});}
+function call(fn){var a=[].slice.call(arguments,1);if(typeof window.api==='function')return window.api.apply(null,[fn].concat(a));if(typeof window.call==='function')return window.call.apply(null,[fn].concat(a));return Promise.reject(new Error('پل API در دسترس نیست.'));}
+function inject(){
+  var box=q('#loginView .lbox')||q('#loginView .lcard');if(!box||q('#adOtpTab'))return;
+  var uf=q('#loginUser'),pf=q('#loginPass');if(!uf||!pf)return;
+  var codePane=document.createElement('div');codePane.id='adCodePane';
+  var uWrap=uf.closest('.field'),pWrap=pf.closest('.field');
+  var btn=q('#loginBtn')||box.querySelector('[data-act="login"]');
+  if(uWrap)codePane.appendChild(uWrap);if(pWrap)codePane.appendChild(pWrap);if(btn)codePane.appendChild(btn);
+  var otpPane=document.createElement('div');otpPane.id='adOtpPane';otpPane.style.display='none';
+  otpPane.innerHTML='<div class="field" style="margin-bottom:12px"><label>شماره موبایل</label><input class="inp" id="adOtpPhone" type="tel" dir="ltr" placeholder="09123456789"></div>'+
+  '<div class="field" style="margin-bottom:16px"><label>کد تأیید ۶ رقمی</label><input class="inp" id="adOtpCode" dir="ltr" inputmode="numeric" maxlength="6" style="text-align:center;letter-spacing:5px;font-weight:900"></div>'+
+  '<div style="display:flex;gap:8px"><button type="button" class="btn btn-s" id="adOtpSend">ارسال کد</button><button type="button" class="btn btn-p" style="flex:1" id="adOtpVerify">ورود با کد</button></div>';
+  var tabs=document.createElement('div');tabs.id='adOtpTab';tabs.style.cssText='display:flex;gap:5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:4px;border-radius:12px;margin-bottom:15px';
+  tabs.innerHTML='<button type="button" class="ad-ltab" data-t="code" style="flex:1;padding:8px;border-radius:9px;border:0;cursor:pointer;font:inherit;font-size:11.5px;font-weight:800;background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503">نام کاربری</button><button type="button" class="ad-ltab" data-t="otp" style="flex:1;padding:8px;border-radius:9px;border:0;cursor:pointer;font:inherit;font-size:11.5px;font-weight:800;background:transparent;color:#93A0C2">کد یکبار مصرف</button>';
+  var err=q('#loginError'),anchor=err?err.nextSibling:box.firstChild;
+  box.insertBefore(tabs,anchor);box.insertBefore(codePane,anchor);box.insertBefore(otpPane,anchor);
+  tabs.addEventListener('click',function(e){var b=e.target.closest('.ad-ltab');if(!b)return;
+    var t=b.getAttribute('data-t');
+    tabs.querySelectorAll('.ad-ltab').forEach(function(x){var on=x.getAttribute('data-t')===t;x.style.background=on?'linear-gradient(135deg,#FF6B1A,#FFB25E)':'transparent';x.style.color=on?'#221503':'#93A0C2';});
+    codePane.style.display=t==='code'?'':'none';otpPane.style.display=t==='otp'?'':'none';
+    if(err)err.style.display='none';});
+  q('#adOtpSend').addEventListener('click',function(){
+    var ph=en(q('#adOtpPhone').value).replace(/\D/g,''),b=q('#adOtpSend');
+    if(!/^09\d{9}$/.test(ph)){if(err){err.textContent='شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.';err.style.display='block';}return;}
+    if(err)err.style.display='none';b.disabled=true;var left=60;
+    call('adminRequestOtp',ph).then(function(r){if(err){err.style.display='none';}var t=setInterval(function(){left--;b.textContent=fa(left)+' ثانیه';if(left<=0){clearInterval(t);b.disabled=false;b.textContent='ارسال کد';}},1000);b.textContent=fa(left)+' ثانیه';})
+    .catch(function(e){b.disabled=false;b.textContent='ارسال کد';if(err){err.textContent=e.message;err.style.display='block';}});});
+  q('#adOtpVerify').addEventListener('click',function(){
+    var ph=en(q('#adOtpPhone').value).replace(/\D/g,''),c=en(q('#adOtpCode').value).trim(),b=q('#adOtpVerify');
+    if(!/^09\d{9}$/.test(ph)||!/^\d{6}$/.test(c)){if(err){err.textContent='شماره و کد ۶ رقمی را وارد کنید.';err.style.display='block';}return;}
+    if(err)err.style.display='none';b.disabled=true;b.textContent='در حال ورود…';
+    call('adminVerifyOtp',ph,c).then(function(r){
+      window.TOKEN=r.token;window.USER=r.user;
+      try{localStorage.setItem('zv_admin_token',r.token);}catch(e){}
+      if(typeof window.loadData==='function')return window.loadData().then(function(){if(typeof window.showApp==='function')window.showApp();});
+      if(typeof window.showApp==='function')window.showApp();
+    }).catch(function(e){b.disabled=false;b.textContent='ورود با کد';if(err){err.textContent=e.message;err.style.display='block';}});});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
+new MutationObserver(function(){if(q('#loginView')&&q('#loginView').style.display!=='none')inject();}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+  <script>
 /* ═══ ZingoVingo — پچ مدیریت کامل کاتالوگ خدمات (برای Administrator.html) ═══ */
 (function(){
 'use strict';
