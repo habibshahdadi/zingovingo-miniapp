@@ -2068,6 +2068,376 @@ document.addEventListener('click',function(e){
 console.log('[zvCharge] ویزارڈ شارژ واقعی فعال شد.');
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo — فاز ۵: صف بررسی شارژ (ادمین) + تایم‌لاین شارژ (مشتری/متخصص) ═══ */
+(function(){
+'use strict';
+if(window.__zvPayUI)return;window.__zvPayUI=true;
+var D=document;
+function q(s,r){return (r||D).querySelector(s);}
+function qa(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));}
+function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function FA(v){return String(v==null?'':v).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[+d];});}
+function EN(v){return String(v==null?'':v).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));});}
+function N(v){var n=Number(EN(v).replace(/[٬,\s]/g,''));return isFinite(n)?n:0;}
+function G(n){return String(Math.round(Math.abs(N(n)))).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function RL(n){return FA(G(n))+' ریال';}
+function TM(n){return FA(G(Math.round(N(n)/10)))+' تومان';}
+function DT(v){if(!v)return '—';try{if(typeof window.jDT==='function')return window.jDT(v);}catch(e){}var d=new Date(v);return isNaN(d.getTime())?String(v):d.toLocaleString('fa-IR');}
+function J2G(jy,jm,jd){jy+=1595;var d=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);var gy=400*Math.floor(d/146097);d%=146097;if(d>36524){gy+=100*Math.floor(--d/36524);d%=36524;if(d>=365)d++;}gy+=4*Math.floor(d/1461);d%=1461;if(d>365){gy+=Math.floor((d-1)/365);d=(d-1)%365;}var gd=d+1,lp=gy%4===0&&(gy%100!==0||gy%400===0),M=[0,31,lp?29:28,31,30,31,30,31,31,30,31,30,31],gm=1;while(gm<=12&&gd>M[gm]){gd-=M[gm];gm++;}return[gy,gm,gd];}
+var JM={'فروردین':1,'اردیبهشت':2,'خرداد':3,'تیر':4,'مرداد':5,'شهریور':6,'مهر':7,'آبان':8,'آذر':9,'دی':10,'بهمن':11,'اسفند':12};
+function jToIso(s){var t=EN(String(s||'')).trim();var m=t.match(/(\d{1,2})\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)\s+(\d{4})\s*(?:ساعت\s*)?(\d{1,2}):(\d{2})/);if(m){var g=J2G(+m[3],JM[m[2]],+m[1]);return new Date(Date.UTC(g[0],g[1]-1,g[2],+m[4],+m[5])-210*60000).toISOString();}var i=t.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})[ ,T]+(\d{1,2}):(\d{2})/);if(i)return new Date(Date.UTC(+i[1],+i[2]-1,+i[3],+i[4],+i[5])-210*60000).toISOString();var d=new Date(t);return isNaN(d.getTime())?'':d.toISOString();}
+function CALL(fn){var a=[].slice.call(arguments,1);var f=window.api||window.call;if(typeof f!=='function')return Promise.reject(new Error('پل API در دسترس نیست.'));return f.apply(null,[fn].concat(a));}
+function TK(){return window.TOKEN||(window.S&&window.S.token)||'';}
+function toast(m,t){try{if(typeof window.toast==='function'){if(window.toast.length>=2&&/^(ok|err|warn|info)$/.test(String(t)))return window.toast(m,t);return window.toast(t||'info',m);}}catch(e){}}
+function beep(k){try{if(typeof window.beep==='function'&&window.SND)window.beep(window.SND[k]||window.SND.tick);}catch(e){}}
+function ic(n,s){if(typeof window.icon==='function')return window.icon(n,s?'width:'+s+'px;height:'+s+'px':'');return '';}
+function modal(h,w){if(typeof window.openModal==='function')return window.openModal(h,!!w,true);
+  var wr=q('#zvPayMw');if(!wr){wr=D.createElement('div');wr.id='zvPayMw';wr.style.cssText='position:fixed;inset:0;z-index:140;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto;background:rgba(2,6,18,.8)';D.body.appendChild(wr);}
+  wr.innerHTML='<div style="position:relative;width:min('+(w?900:560)+'px,100%);background:linear-gradient(180deg,#111E3C,#0D1730);border:1px solid #25355C;border-radius:20px;max-height:92vh;overflow:auto;color:#E9EEFC;font-family:Vazirmatn,Tahoma,sans-serif">'+h+'</div>';wr.style.display='flex';}
+function closeM(){if(typeof window.closeModal==='function')return window.closeModal();var w=q('#zvPayMw');if(w)w.style.display='none';}
+function confirmB(t,b,fn,y){if(typeof window.confirmBox==='function')return window.confirmBox(t,b,fn,y||'بله');if(window.confirm(String(b).replace(/<[^>]+>/g,'')))fn();}
+function mh(t){return '<div style="display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid #1B294C"><b style="flex:1;font-size:15px">'+E(t)+'</b><button data-zpay="close" style="width:32px;height:32px;border-radius:9px;border:1px solid #25355C;background:#0A1529;color:#93A0C2;cursor:pointer">✕</button></div>';}
+function mb(h){return '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:13px">'+h+'</div>';}
+function mf(h){return '<div style="padding:12px 18px;border-top:1px solid #1B294C;display:flex;gap:8px;flex-wrap:wrap;background:#0A1529">'+h+'</div>';}
+function bt(act,l,cls,ex){return '<button data-zpay="'+act+'"'+(ex||'')+' style="min-height:36px;padding:7px 14px;border-radius:10px;border:1px solid '+(cls==='p'?'transparent':'#25355C')+';background:'+(cls==='p'?'linear-gradient(135deg,#FF6B1A,#FFB25E)':cls==='t'?'linear-gradient(135deg,#2BD9C8,#0FA3A3)':cls==='d'?'rgba(224,45,60,.12)':'#111E3C')+';color:'+(cls==='p'?'#221503':cls==='t'?'#04211C':cls==='d'?'#FF7A72':'#E9EEFC')+';font:800 12px Vazirmatn;cursor:pointer">'+E(l)+'</button>';}
+function pill(s){var m={'در انتظار پرداخت':'amber','در انتظار بررسی':'amber','شارژ شد':'green','شارژ موقت':'violet','رد شده':'red','برگشت خورده':'red','لغو شده':'gray','منقضی':'gray'};var c=m[s]||'gray';var col={amber:'#FFC24D',green:'#46D07C',violet:'#B69BFF',red:'#FF7A72',gray:'#93A0C2'}[c];return '<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;border:1px solid '+col+'55;background:'+col+'18;color:'+col+'">'+E(s||'—')+'</span>';}
+function fld(id,l,val,ph,type){return '<div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:11px;font-weight:800;color:#93A0C2">'+E(l)+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+E(val==null?'':val)+'" placeholder="'+E(ph||'')+'" style="width:100%;min-height:38px;padding:8px 12px;border-radius:10px;border:1px solid #1B294C;background:#0A1529;color:#E9EEFC;font:400 12.5px Vazirmatn;direction:'+(type==='number'?'ltr':'rtl')+'"></div>';}
+function ta(id,l,val,ph){return '<div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:11px;font-weight:800;color:#93A0C2">'+E(l)+'</label><textarea id="'+id+'" rows="5" placeholder="'+E(ph||'')+'" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #1B294C;background:#0A1529;color:#E9EEFC;font:400 12px Vazirmatn;direction:ltr;text-align:left">'+E(val||'')+'</textarea></div>';}
+function note(t,c){var col=c==='warn'?'#FFC24D':c==='ok'?'#2BD9C8':'#6FA5FF';return '<div style="background:'+col+'14;border:1px solid '+col+'44;border-radius:11px;padding:10px 12px;font-size:11.5px;color:'+col+';line-height:1.9">'+t+'</div>';}
+function kv(rows){return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+rows.map(function(r){return '<div style="background:#0A1529;border:1px solid #1B294C;border-radius:10px;padding:8px 10px"><small style="display:block;font-size:10px;color:#93A0C2">'+E(r[0])+'</small><b style="font-size:12px;word-break:break-word">'+(r[1]==null||r[1]===''?'—':r[1])+'</b></div>';}).join('')+'</div>';}
+function loading(){return '<div style="text-align:center;padding:36px;color:#93A0C2">در حال دریافت…</div>';}
+
+/* ═════ تشخیص نقش پنل ═════ */
+function role(){
+  if(window.PS&&window.ACT&&window.MENU)return 'admin';
+  if(window.S&&window.S.user){if(window.S.user.workerId)return 'worker';if(window.S.user.customerId)return 'customer';}
+  if(window.USER&&window.TOKEN)return window.USER.workerId?'worker':'customer';
+  return null;
+}
+function owner(){
+  var r=role();
+  if(r==='worker')return {type:'worker',id:(window.S&&S.user&&S.user.workerId)||window.USER.workerId,token:TK()};
+  if(r==='customer')return {type:'customer',id:(window.S&&S.user&&S.user.customerId)||window.USER.customerId,token:TK()};
+  return null;
+}
+function curPage(){return (window.PS&&PS.page)||(window.U&&U.page)||'';}
+
+/* ═════════ بخش ادمین ═════════ */
+var AD={tab:'queue',q:'',status:'',cache:null};
+function adminInit(){
+  if(!window.MENU)return;
+  if(!MENU.some(function(m){return m.id==='charges';})){
+    var at=-1;for(var i=0;i<MENU.length;i++)if(MENU[i].id==='finance'){at=i+1;break;}
+    if(at<0)for(var j=0;j<MENU.length;j++)if(MENU[j].id==='wallet'){at=j+1;break;}
+    var item={id:'charges',l:'صف شارژها',ic:'wallet'};
+    if(at<0)MENU.push(item);else MENU.splice(at,0,item);
+  }
+  if(window.TITLES)TITLES.charges=['صف بررسی شارژ','تطبیق فیش با شاهد بانکی'];
+  var _r=window.render;
+  window.render=function(){
+    if(curPage()==='charges'){
+      var p=q('#page')||q('#content');if(p)p.innerHTML=loading();
+      chargesPage().then(function(h){if(p)p.innerHTML=h;try{if(window.renderNav)window.renderNav();}catch(e){}})
+      .catch(function(e){if(p)p.innerHTML='<div style="padding:20px;color:#FF7A72">'+E(e.message)+'</div>';});
+      return;
+    }
+    if(typeof _r==='function')return _r.apply(this,arguments);
+  };
+}
+function chargesPage(){
+  return Promise.all([CALL('peAdminQueue',{},TK()),CALL('peAdminEvents',{},TK()),CALL('pcAdminCards',TK())])
+  .then(function(r){
+    AD.cache={queue:r[0].items||[],events:r[1].items||[],cards:r[2].items||[]};
+    var pend=AD.cache.queue.filter(function(x){return x.status==='در انتظار بررسی';}).length;
+    var prov=AD.cache.queue.filter(function(x){return x.status==='شارژ موقت';}).length;
+    var orphan=AD.cache.events.filter(function(x){return x.status==='orphan';}).length;
+    var h='<div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:15px"><div><h1 style="font-size:20px;font-weight:900;margin:0">صف بررسی شارژ</h1><div style="font-size:12px;color:#93A0C2">فیش کاربر (ادعا) کنار شاهد بانکی (واقعیت)</div></div><div style="flex:1"></div>'+bt('refresh','بروزرسانی','', '')+'</div>';
+    h+='<div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px">'+
+      kpiBox('در انتظار بررسی',FA(pend),'#FFC24D')+kpiBox('شارژ موقت',FA(prov),'#B69BFF')+
+      kpiBox('شاهد بانکی',FA(AD.cache.events.length),'#6FA5FF')+kpiBox('پول یتیم',FA(orphan),'#FF7A72')+'</div>';
+    h+='<div style="display:flex;gap:6px;background:#0A1529;border:1px solid #1B294C;padding:5px;border-radius:13px;margin-bottom:14px;flex-wrap:wrap">'+
+      [['queue','صف شارژ',AD.cache.queue.length],['events','شاهدهای بانکی',AD.cache.events.length],['cards','کارت مقصد',AD.cache.cards.length]].map(function(x){
+        return '<button data-zpay="tab" data-t="'+x[0]+'" style="padding:8px 15px;border-radius:9px;border:0;cursor:pointer;font:800 12px Vazirmatn;'+(AD.tab===x[0]?'background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503':'background:transparent;color:#93A0C2')+'">'+x[1]+' ('+FA(x[2])+')</button>';}).join('')+'</div>';
+    if(AD.tab==='queue')h+=queueTab();
+    else if(AD.tab==='events')h+=eventsTab();
+    else h+=cardsTab();
+    return h;
+  });
+}
+function kpiBox(l,v,c){return '<div style="background:linear-gradient(180deg,#111E3C,#0D1730);border:1px solid #1B294C;border-radius:14px;padding:13px 15px"><div style="font-size:11px;color:#93A0C2;font-weight:700;margin-bottom:5px">'+E(l)+'</div><div style="font-size:20px;font-weight:900;color:'+c+'">'+v+'</div></div>';}
+function queueTab(){
+  var list=AD.cache.queue.filter(function(x){return !AD.status||x.status===AD.status;});
+  var h='<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px">'+
+    [['','همه'],['در انتظار بررسی','در انتظار'],['شارژ موقت','موقت'],['رد شده','رد شده'],['برگشت خورده','برگشتی']].map(function(x){
+      return '<button data-zpay="qf" data-s="'+x[0]+'" style="min-height:30px;padding:0 12px;border-radius:99px;border:1px solid '+(AD.status===x[0]?'transparent':'#1B294C')+';background:'+(AD.status===x[0]?'linear-gradient(135deg,#2BD9C8,#0FA3A3)':'#0A1529')+';color:'+(AD.status===x[0]?'#04211C':'#93A0C2')+';font:800 11px Vazirmatn;cursor:pointer">'+x[1]+'</button>';}).join('')+'</div>';
+  if(!list.length)return h+'<div style="padding:30px;text-align:center;color:#93A0C2">درخواستی در این نما نیست.</div>';
+  h+='<div style="overflow:auto;border:1px solid #1B294C;border-radius:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:860px"><thead><tr>'+
+    ['کد پرداخت','مالک','مبلغ','کارت مقصد','وضعیت','مسیر','شاهد','ثبت','عملیات'].map(function(t){return '<th style="background:#0A1529;color:#93A0C2;font-size:10.5px;text-align:right;padding:9px 11px;border-bottom:1px solid #1B294C;white-space:nowrap">'+t+'</th>';}).join('')+'</tr></thead><tbody>';
+  list.forEach(function(x){
+    h+='<tr style="border-bottom:1px solid #1B294C"><td style="padding:8px 11px;direction:ltr">'+FA(x.paymentCode)+'</td>'+
+      '<td style="padding:8px 11px"><b>'+E(x.ownerName||x.ownerId)+'</b><br><small style="color:#6E7DA3">'+E(x.ownerType==='worker'?'متخصص':'مشتری')+'</small></td>'+
+      '<td style="padding:8px 11px;white-space:nowrap"><b style="color:#FFB25E">'+RL(x.amount)+'</b></td>'+
+      '<td style="padding:8px 11px;direction:ltr">'+E(x.destCard)+'</td>'+
+      '<td style="padding:8px 11px">'+pill(x.status)+'</td>'+
+      '<td style="padding:8px 11px"><small>'+E(x.route||'—')+'</small></td>'+
+      '<td style="padding:8px 11px">'+(x.topCandidate?'<span style="color:#46D07C;font-weight:800">'+FA(Math.round(x.topCandidate.confidence*100))+'٪</span>':'<span style="color:#6E7DA3">ندارد</span>')+'<br><small style="color:#6E7DA3">'+FA(x.candidateCount||0)+' کاندید</small></td>'+
+      '<td style="padding:8px 11px"><small>'+DT(x.createdAt)+'</small></td>'+
+      '<td style="padding:8px 11px;text-align:left">'+bt('review','بررسی','p',' data-id="'+E(x.intentId)+'"')+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function eventsTab(){
+  var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">'+bt('attest','اظهار ادمین','t','')+bt('import','ایمپورت صورتحساب','','')+'</div>';
+  h+=note('هر شاهد بانکی فقط <b>یک‌بار</b> مصرف می‌شود. اظهار ادمین پس از دیدن اپ بانک ثبت کنید؛ مبلغ و زمان باید دقیق باشد.','info');
+  if(!AD.cache.events.length)return h+'<div style="padding:30px;text-align:center;color:#93A0C2">شاهدی ثبت نشده است.</div>';
+  h+='<div style="overflow:auto;border:1px solid #1B294C;border-radius:12px;margin-top:11px"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:820px"><thead><tr>'+
+    ['شناسه','منبع','مبلغ','کارت/۴رقم','پیگیری/مرجع','زمان','اعتبار','وضعیت','مصرف‌شده'].map(function(t){return '<th style="background:#0A1529;color:#93A0C2;font-size:10.5px;text-align:right;padding:9px 11px;border-bottom:1px solid #1B294C;white-space:nowrap">'+t+'</th>';}).join('')+'</tr></thead><tbody>';
+  AD.cache.events.forEach(function(x){
+    h+='<tr style="border-bottom:1px solid #1B294C"><td style="padding:8px 11px;direction:ltr"><small>'+E(x.eventId)+'</small></td>'+
+      '<td style="padding:8px 11px">'+E(x.source)+'</td><td style="padding:8px 11px;white-space:nowrap">'+RL(x.amount)+'</td>'+
+      '<td style="padding:8px 11px;direction:ltr">'+E(x.destCard||('…'+x.last4))+'</td>'+
+      '<td style="padding:8px 11px;direction:ltr"><small>'+E(x.rrn||x.ref||'—')+'</small></td>'+
+      '<td style="padding:8px 11px"><small>'+DT(x.time)+'</small></td>'+
+      '<td style="padding:8px 11px">'+FA(Math.round((x.confidence||0)*100))+'٪</td>'+
+      '<td style="padding:8px 11px">'+pill(x.status==='consumed'?'شارژ شد':x.status==='orphan'?'برگشت خورده':'در انتظار بررسی')+'</td>'+
+      '<td style="padding:8px 11px;direction:ltr"><small>'+E(x.consumedBy||'—')+'</small></td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function cardsTab(){
+  var h='<div style="margin-bottom:11px">'+bt('newcard','کارت مقصد جدید','p','')+'</div>';
+  if(!AD.cache.cards.length)return h+'<div style="padding:30px;text-align:center;color:#93A0C2">کارت مقصدی ثبت نشده است.</div>';
+  h+='<div style="overflow:auto;border:1px solid #1B294C;border-radius:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:760px"><thead><tr>'+
+    ['کارت','صاحب','بانک','امروز','سقف','وضعیت','عملیات'].map(function(t){return '<th style="background:#0A1529;color:#93A0C2;font-size:10.5px;text-align:right;padding:9px 11px;border-bottom:1px solid #1B294C">'+t+'</th>';}).join('')+'</tr></thead><tbody>';
+  AD.cache.cards.forEach(function(c){
+    h+='<tr style="border-bottom:1px solid #1B294C"><td style="padding:8px 11px;direction:ltr"><b>'+E(c.number)+'</b></td>'+
+      '<td style="padding:8px 11px">'+E(c.ownerName)+'</td><td style="padding:8px 11px">'+E(c.bankName||c.bankCode)+'</td>'+
+      '<td style="padding:8px 11px">'+FA(c.todayCount||0)+' فقره<br><small style="color:#6E7DA3">'+RL(c.todayAmount||0)+'</small></td>'+
+      '<td style="padding:8px 11px"><small>'+(c.countCap?FA(c.countCap)+' فقره':'∞')+'</small></td>'+
+      '<td style="padding:8px 11px">'+pill(c.status)+'</td>'+
+      '<td style="padding:8px 11px;text-align:left">'+bt('editcard','ویرایش','',' data-row="'+c.rowIndex+'"')+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function reviewModal(intentId){
+  var it=(AD.cache.queue||[]).filter(function(x){return x.intentId===intentId;})[0];
+  if(!it){toast('درخواست یافت نشد.','err');return;}
+  modal(mh('بررسی شارژ · '+FA(it.paymentCode))+mb(loading()),true);
+  Promise.all([CALL('peReceiptForAdmin',intentId,TK()).catch(function(){return {receipt:null};}),CALL('peCandidates',intentId,TK())])
+  .then(function(r){
+    var rc=r[0].receipt,m=r[1].match||{candidates:[],route:'hold'};
+    var A='<div style="flex:1;min-width:260px">'+
+      '<div style="font-size:12px;font-weight:900;color:#FFB25E;margin-bottom:8px">ادعای کاربر (Evidence A)</div>'+
+      (rc&&rc.url?'<img src="'+E(rc.url)+'" style="width:100%;border-radius:11px;border:1px solid #1B294C;margin-bottom:9px" alt="فیش">':note('فیشی آپلود نشده است.','warn'))+
+      kv([['مبلغ ادعایی',rc&&rc.amount?RL(rc.amount):'—'],['کارت مقصد',rc?E(rc.destCard):'—'],
+          ['کد پیگیری',rc?FA(rc.tracking||'—'):'—'],['شماره مرجع',rc?FA(rc.reference||'—'):'—'],
+          ['زمان ادعایی',rc&&rc.parsed?E(rc.parsed.claimedTimeRaw||'—'):'—'],['وضعیت ادعایی',rc?E(rc.claimedStatus):'—']])+
+      '</div>';
+    var B='<div style="flex:1;min-width:260px">'+
+      '<div style="font-size:12px;font-weight:900;color:#2BD9C8;margin-bottom:8px">شاهد بانکی (Evidence B)</div>'+
+      (m.candidates.length?m.candidates.map(function(c,i){
+        return '<label style="display:flex;gap:9px;align-items:flex-start;background:#0A1529;border:1px solid '+(i===0?'#2BD9C855':'#1B294C')+';border-radius:11px;padding:10px;margin-bottom:7px;cursor:pointer">'+
+        '<input type="radio" name="zvEv" value="'+E(c.eventId)+'"'+(i===0?' checked':'')+' style="margin-top:3px">'+
+        '<span style="flex:1"><b style="font-size:12px">'+E(c.source)+' · '+FA(Math.round(c.confidence*100))+'٪</b>'+
+        '<br><small style="color:#93A0C2">'+E(c.reason)+'</small>'+
+        '<br><small style="color:#6E7DA3">'+RL(c.amount)+' · '+DT(c.time)+'</small></span></label>';}).join('')
+        :note('هیچ شاهد بانکی مطابق نیست. می‌توانید «اظهار ادمین» ثبت کنید یا درخواست را رد کنید.','warn'))+
+      '<div style="margin-top:8px">'+bt('attest2','اظهار ادمین برای این مبلغ','t',' data-id="'+E(intentId)+'" data-amt="'+it.amount+'" data-card="'+E(it.destCard)+'"')+'</div>'+
+      '</div>';
+    var body=kv([['مالک',E(it.ownerName||it.ownerId)+' ('+E(it.ownerType)+')'],['مبلغ درخواست',RL(it.amount)],
+      ['کارت مقصد',E(it.destCard)],['کد پرداخت',FA(it.paymentCode)],['وضعیت',pill(it.status)],['مسیر پیشنهادی',E(m.route)]])+
+      '<div style="display:flex;gap:14px;flex-wrap:wrap">'+A+B+'</div>'+
+      note('شارژ قطعی فقط با انتخاب یک شاهد بانکی انجام می‌شود. هر شاهد یک‌بار مصرف می‌شود.','info');
+    var foot=bt('approve','تأیید قطعی','p',' data-id="'+E(intentId)+'"')+
+      bt('prov','شارژ موقت','t',' data-id="'+E(intentId)+'"')+
+      bt('reject','رد درخواست','d',' data-id="'+E(intentId)+'"')+
+      bt('close','بستن','','');
+    modal(mh('بررسی شارژ · '+FA(it.paymentCode))+mb(body)+mf(foot),true);
+  }).catch(function(e){modal(mh('خطا')+mb(note(E(e.message),'warn')));});
+}
+function attestModal(intentId,amt,card){
+  modal(mh('اظهار ادمین — شاهد بانکی')+mb(
+    note('این اظهار پس از مشاهدهٔ اپ/صورتحساب بانک ثبت می‌شود و به‌عنوان شاهد واقعی مصرف می‌گردد.','info')+
+    fld('atAmt','مبلغ (ریال)',amt||'','مثال: 1000000','number')+
+    fld('atTime','زمان مشاهده (شمسی)','', '۱۶ آذر ۱۴۰۵ ۱۵:۵۸')+
+    fld('atCard','کارت مقصد',card||'','۱۶ رقم')+
+    fld('atLast4','۴ رقم آخر کارت مبدأ','','')+
+    fld('atRef','کد پیگیری / مرجع (اختیاری)','','')+
+    ta('atNote','توضیح','','نام بانک و نحوه مشاهده'))+
+    mf(bt('attestSave','ثبت اظهار','p',' data-id="'+E(intentId||'')+'"')+bt('close','انصراف','','')),false);
+}
+function importModal(){
+  modal(mh('ایمپورت صورتحساب بانکی')+mb(
+    note('CSV با هدر: <b>amount,destCard,rrn,ref,time,last4,note</b> — مبلغ به ریال. زمان شمسی یا میلادی.','info')+
+    ta('impText','محتوای CSV','','amount,destCard,rrn,time\n1000000,6037691590544839,429071,۱۶ آذر ۱۴۰۵ ۱۵:۵۸'))+
+    mf(bt('importSave','ایمپورت','p','')+bt('close','انصراف','','')),true);
+}
+function cardModal(rowIndex){
+  var c=(AD.cache.cards||[]).filter(function(x){return String(x.rowIndex)===String(rowIndex);})[0]||{};
+  modal(mh(rowIndex?'ویرایش کارت مقصد':'کارت مقصد جدید')+mb(
+    fld('cdNum','شماره کارت (۱۶ رقم)',c.number||'','','number')+
+    fld('cdName','نام صاحب کارت',c.ownerName||'','')+
+    fld('cdBank','نام بانک',c.bankName||'','')+
+    fld('cdCount','سقف تعداد روزانه (۰=نامحدود)',c.countCap||0,'','number')+
+    fld('cdAmount','سقف مبلغ روزانه ریال (۰=نامحدود)',c.amountCap||0,'','number')+
+    fld('cdSort','ترتیب',c.sort||1,'','number'))+
+    mf(bt('cardSave','ذخیره','p',' data-row="'+(rowIndex||'')+'"')+bt('close','انصراف','','')),false);
+}
+function parseCsv(text){
+  var lines=String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(function(l){return l.trim();});
+  if(lines.length<2)return [];
+  var hd=lines[0].split(/[,،;\t]/).map(function(x){return x.trim();});
+  var out=[];
+  for(var i=1;i<lines.length;i++){var c=lines[i].split(/[,،;\t]/),o={};hd.forEach(function(h,k){o[h]=c[k]!=null?c[k].trim():'';});
+    out.push({amount:N(o.amount||o.amountRials),destCard:o.destCard||'',rrn:o.rrn||'',ref:o.ref||'',time:o.time||'',last4:o.last4||'',note:o.note||''});}
+  return out;
+}
+
+/* ═════════ بخش مشتری / متخصص ═════════ */
+function timeline(st){
+  var steps=[['درخواست','در انتظار پرداخت'],['واریز و فیش','در انتظار بررسی'],['بررسی ادمین','شارژ موقت'],['شارژ قطعی','شارژ شد']];
+  var idx={'در انتظار پرداخت':0,'در انتظار بررسی':1,'شارژ موقت':2,'شارژ شد':3,'رد شده':1,'برگشت خورده':2,'لغو شده':0,'منقضی':0}[st];
+  if(idx==null)idx=0;
+  var bad=/رد شده|برگشت خورده|لغو شده|منقضی/.test(st);
+  return '<div style="display:flex;gap:4px;margin-top:8px">'+steps.map(function(s,i){
+    var on=i<=idx&&!bad,col=bad&&i===idx?'#FF7A72':on?'#2BD9C8':'#25355C';
+    return '<div style="flex:1;text-align:center"><div style="height:4px;border-radius:4px;background:'+col+'"></div><small style="font-size:9px;color:'+(on||i===idx?col:'#6E7DA3')+'">'+s[0]+'</small></div>';}).join('')+'</div>';
+}
+function injectWallet(){
+  var r=role();if(r!=='customer'&&r!=='worker')return;
+  if(curPage()!=='wallet')return;
+  var p=q('#page')||q('#content');if(!p||q('#zvMyCharges'))return;
+  var o=owner();if(!o||!o.id)return;
+  var box=D.createElement('div');box.id='zvMyCharges';
+  box.style.cssText='margin-top:16px;background:linear-gradient(180deg,#111E3C,#0D1730);border:1px solid #1B294C;border-radius:16px;padding:16px';
+  box.innerHTML='<div style="display:flex;align-items:center;gap:9px;margin-bottom:10px"><b style="flex:1;font-size:14px">درخواست‌های شارژ من</b>'+bt('myrefresh','بروزرسانی','','')+(typeof window.zvOpenCharge==='function'?bt('newcharge','شارژ جدید','p',''):'')+'</div><div id="zvMyList">'+loading()+'</div>';
+  p.appendChild(box);
+  loadMine(o);
+}
+function loadMine(o){
+  var el=q('#zvMyList');if(!el)return;
+  CALL('pcMyIntents',o.type,o.id,o.token).then(function(r){
+    var items=r.items||[];
+    if(!items.length){el.innerHTML='<div style="padding:22px;text-align:center;color:#93A0C2;font-size:12px">درخواست شارژی ثبت نکرده‌اید.</div>';return;}
+    el.innerHTML=items.slice(0,20).map(function(x){
+      var canCancel=x.status==='در انتظار پرداخت';
+      var canUpload=/در انتظار پرداخت|در انتظار بررسی/.test(x.status);
+      return '<div style="background:#0A1529;border:1px solid #1B294C;border-radius:12px;padding:12px;margin-bottom:9px">'+
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:#FFB25E">'+RL(x.amountRials)+'</b>'+
+        '<small style="color:#6E7DA3">'+TM(x.amountRials)+'</small><span style="flex:1"></span>'+pill(x.status)+'</div>'+
+        '<div style="font-size:11px;color:#93A0C2;margin-top:6px">کارت مقصد: <b style="direction:ltr;display:inline-block">'+E(x.destCard)+'</b> · '+E(x.destName||'')+'</div>'+
+        '<div style="font-size:11px;color:#93A0C2">کد پرداخت: <b style="direction:ltr;display:inline-block">'+FA(x.paymentCode)+'</b> · ثبت: '+DT(x.createdAt)+'</div>'+
+        timeline(x.status)+
+        '<div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap">'+
+        (canUpload?bt('upload','آپلود فیش','t',' data-id="'+E(x.intentId)+'"'):'')+
+        (canCancel?bt('cancel','لغو درخواست','d',' data-id="'+E(x.intentId)+'"'):'')+
+        '</div></div>';
+    }).join('');
+  }).catch(function(e){el.innerHTML='<div style="padding:16px;color:#FF7A72;font-size:12px">'+E(e.message)+'</div>';});
+}
+function uploadModal(intentId){
+  modal(mh('آپلود فیش واریز')+mb(
+    note('تصویر فیش واقعی را آپلود کنید. شارژ پس از تطبیق با شاهد بانکی توسط ادمین قطعی می‌شود.','info')+
+    '<div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:11px;font-weight:800;color:#93A0C2">تصویر فیش</label><input type="file" id="zvRcFile" accept="image/jpeg,image/png,image/webp" style="color:#93A0C2;font-size:12px"></div>'+
+    '<div id="zvRcPrev"></div>'+
+    ta('zvRcText','متن فیش (اختیاری — برای خواندن خودکار)','','متن فیش را اینجا بچسبانید'))+
+    mf(bt('uploadSave','ثبت فیش','p',' data-id="'+E(intentId)+'"')+bt('close','انصراف','','')),false);
+  var f=q('#zvRcFile');
+  if(f)f.addEventListener('change',function(){
+    var file=f.files[0];if(!file)return;
+    if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){toast('فقط JPG/PNG/WebP.','err');return;}
+    if(file.size>5*1024*1024){toast('حجم باید کمتر از ۵MB باشد.','err');return;}
+    var rd=new FileReader();
+    rd.onload=function(){var im=new Image();im.onload=function(){
+      var max=1600,w=im.naturalWidth,h=im.naturalHeight;
+      if(w>max||h>max){var sc=max/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc);}
+      var c=D.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+      window.__zvRcData=c.toDataURL('image/jpeg',0.85);
+      q('#zvRcPrev').innerHTML='<img src="'+window.__zvRcData+'" style="max-width:100%;border-radius:11px;border:1px solid #1B294C">';
+    };im.src=rd.result;};
+    rd.readAsDataURL(file);
+  });
+}
+
+/* ═════════ رویدادها ═════════ */
+D.addEventListener('click',function(e){
+  var el=e.target.closest('[data-zpay]');if(!el)return;
+  var a=el.getAttribute('data-zpay'),id=el.getAttribute('data-id');
+  e.preventDefault();e.stopPropagation();
+  var o=owner();
+  if(a==='close')return closeM();
+  if(a==='refresh'){if(role()==='admin')window.render();else loadMine(o);return;}
+  if(a==='tab'){AD.tab=el.getAttribute('data-t');window.render();return;}
+  if(a==='qf'){AD.status=el.getAttribute('data-s');window.render();return;}
+  if(a==='review')return reviewModal(id);
+  if(a==='attest')return attestModal('', '', '');
+  if(a==='attest2')return attestModal(id,el.getAttribute('data-amt'),el.getAttribute('data-card'));
+  if(a==='import')return importModal();
+  if(a==='newcard')return cardModal('');
+  if(a==='editcard')return cardModal(el.getAttribute('data-row'));
+  if(a==='newcharge'){if(typeof window.zvOpenCharge==='function')window.zvOpenCharge();return;}
+  if(a==='upload')return uploadModal(id);
+  if(a==='cancel'){confirmB('لغو درخواست','این درخواست شارژ لغو شود؟',function(){
+    CALL('pcCancelIntent',id,TK()).then(function(){beep('pop');toast('لغو شد.','ok');loadMine(o);}).catch(function(x){toast(x.message,'err');});},'بله');return;}
+  if(a==='approve'){
+    var sel=q('input[name="zvEv"]:checked');
+    if(!sel){toast('یک شاهد بانکی انتخاب کنید. بدون شاهد، تأیید قطعی ممکن نیست.','warn');return;}
+    confirmB('تأیید قطعی','با این شاهد بانکی شارژ قطعی شود؟ شاهد یک‌بار مصرف می‌شود.',function(){
+      CALL('peAdminApprove',id,sel.value,'single',TK()).then(function(r){beep('up');closeM();toast(r.message||'شارژ قطعی شد.','ok');window.render();})
+      .catch(function(x){toast(x.message,'err');});},'بله، شارژ شود');return;}
+  if(a==='prov'){confirmB('شارژ موقت','شارژ موقت با سقف و قفل برداشت اعمال شود؟',function(){
+    CALL('peAdminProvisional',id,TK()).then(function(r){beep('ok');closeM();toast(r.message||'شارژ موقت شد.','ok');window.render();})
+    .catch(function(x){toast(x.message,'err');});},'بله');return;}
+  if(a==='reject'){
+    var reason=window.prompt('دلیل رد درخواست:');if(!reason)return;
+    CALL('peAdminReject',id,reason,TK()).then(function(){beep('pop');closeM();toast('رد شد.','ok');window.render();})
+    .catch(function(x){toast(x.message,'err');});return;}
+  if(a==='attestSave'){
+    var amt=N(q('#atAmt').value),tm=jToIso(q('#atTime').value);
+    if(!(amt>0)){toast('مبلغ معتبر وارد کنید.','err');return;}
+    if(!tm){toast('زمان مشاهده را با قالب شمسی وارد کنید.','err');return;}
+    CALL('peAttest',{amountRials:amt,timeSeen:tm,destCard:q('#atCard').value,sourceLast4:q('#atLast4').value,
+      refIfAny:q('#atRef').value,channel:'bank-app',note:q('#atNote').value},TK())
+    .then(function(r){beep('ok');closeM();toast(r.duplicate?'این شاهد قبلاً ثبت شده بود.':'شاهد ثبت شد.','ok');window.render();})
+    .catch(function(x){toast(x.message,'err');});return;}
+  if(a==='importSave'){
+    var rows=parseCsv(q('#impText').value);
+    if(!rows.length){toast('CSV معتبر وارد کنید.','err');return;}
+    CALL('peImportStatement',rows,TK()).then(function(r){beep('ok');closeM();
+      toast(FA(r.imported)+' ردیف وارد شد.'+(r.skipped&&r.skipped.length?' '+FA(r.skipped.length)+' رد شد.':''),'ok');window.render();})
+    .catch(function(x){toast(x.message,'err');});return;}
+  if(a==='cardSave'){
+    var num=EN(q('#cdNum').value).replace(/\D/g,'');
+    if(num.length!==16){toast('شماره کارت باید ۱۶ رقم باشد.','err');return;}
+    CALL('pcAdminSaveCard',{rowIndex:el.getAttribute('data-row')||null,number:num,ownerName:q('#cdName').value,
+      bankName:q('#cdBank').value,bankCode:'',status:'فعال',countCap:N(q('#cdCount').value),
+      amountCap:N(q('#cdAmount').value),sort:N(q('#cdSort').value)||1},TK())
+    .then(function(r){beep('up');closeM();toast(r.message||'ذخیره شد.','ok');window.render();})
+    .catch(function(x){toast(x.message,'err');});return;}
+  if(a==='uploadSave'){
+    if(!window.__zvRcData){toast('تصویر فیش را انتخاب کنید.','err');return;}
+    el.disabled=true;el.textContent='در حال ثبت…';
+    CALL('pcUploadReceipt',id,window.__zvRcData,q('#zvRcText').value,TK())
+    .then(function(r){beep('up');closeM();window.__zvRcData=null;toast(r.message||'فیش ثبت شد.','ok');loadMine(o);})
+    .catch(function(x){el.disabled=false;el.textContent='ثبت فیش';toast(x.message,'err');});return;}
+},true);
+
+/* ═════════ راه‌اندازی ═════════ */
+function boot(){
+  var r=role();
+  if(r==='admin')adminInit();
+  else if(r==='customer'||r==='worker'){
+    var t=null;
+    new MutationObserver(function(){clearTimeout(t);t=setTimeout(injectWallet,300);})
+      .observe(D.body,{childList:true,subtree:true});
+    setTimeout(injectWallet,600);
+  }
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+console.log('[zvPayUI] فاز ۵ فعال شد — نقش: '+role());
+})();
+</script>
   <script src="zv-ui-fix.js"></script>
 </body>
 </html>
