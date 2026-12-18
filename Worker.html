@@ -1901,6 +1901,173 @@ window.zvRaw=function(fn){
 window.zvLast=function(){console.log(JSON.stringify(window.__zvLast,null,1));return window.__zvLast;};
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo — ویزارڈ شارژ واقعی (Intent → کارت → فیش) ═══ */
+(function(){
+'use strict';
+if(window.__zvCharge)return;window.__zvCharge=true;
+function q(s,r){return (r||document).querySelector(s);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fa(v){return String(v==null?'':v).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[+d];});}
+function en(v){return String(v==null?'':v).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));});}
+function num(v){var n=Number(en(v).replace(/[٬,\s]/g,''));return isFinite(n)?n:0;}
+function grp(n){return String(Math.round(Math.abs(num(n)))).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function rial(n){return fa(grp(n))+' ریال';}
+function toman(n){return fa(grp(Math.round(num(n)/10)))+' تومان';}
+function owner(){
+  if(window.S&&S.user&&S.user.workerId)return {type:'worker',id:S.user.workerId,token:S.token};
+  if(window.S&&S.token&&S.user&&S.user.customerId)return {type:'customer',id:S.user.customerId,token:S.token};
+  if(window.USER&&window.TOKEN){return {type:USER.workerId?'worker':'customer',id:USER.workerId||USER.customerId,token:TOKEN};}
+  return null;
+}
+function call(fn){var a=[].slice.call(arguments,1);
+  if(typeof window.api==='function')return window.api.apply(null,[fn].concat(a));
+  if(typeof window.call==='function')return window.call.apply(null,[fn].concat(a));
+  return Promise.reject(new Error('پل API در دسترس نیست.'));}
+function toast(m,t){if(typeof window.toast==='function')window.toast(m,t||'info');}
+function modal(h,w){if(typeof window.openModal==='function')return window.openModal(h,!!w,true);
+  var wr=q('#zvCw');if(!wr){wr=document.createElement('div');wr.id='zvCw';wr.style.cssText='position:fixed;inset:0;z-index:130;display:flex;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow:auto;background:rgba(2,6,18,.78)';document.body.appendChild(wr);}
+  wr.innerHTML='<div style="position:relative;width:min('+(w?720:520)+'px,100%);background:linear-gradient(180deg,#111E3C,#0D1730);border:1px solid #25355C;border-radius:20px;max-height:90vh;overflow:auto;color:#E9EEFC">'+h+'</div>';wr.style.display='flex';}
+function closeM(){if(typeof window.closeModal==='function')return window.closeModal();var w=q('#zvCw');if(w)w.style.display='none';}
+function beep(k){try{if(typeof window.beep==='function'&&window.SND)window.beep(window.SND[k]||window.SND.tick);}catch(e){}}
+
+var CW={step:1,intent:null,timer:null,receiptData:null,parsed:null};
+function stopTimer(){if(CW.timer){clearInterval(CW.timer);CW.timer=null;}}
+
+window.zvOpenCharge=function(prefill){
+  var o=owner();if(!o){toast('ابتدا وارد پنل شوید.','err');return;}
+  CW={step:1,intent:null,timer:null,receiptData:null,parsed:null};
+  modal(head('افزایش موجودی کیف پول')+
+   '<div style="padding:18px 20px">'+
+   '<div class="field" style="margin-bottom:12px"><label style="font-size:11.5px;font-weight:800;color:#93A0C2;display:block;margin-bottom:6px">مبلغ شارژ (ریال)</label>'+
+   '<input id="cwAmt" type="number" min="100000" step="10000" value="'+(prefill||1000000)+'" style="width:100%;min-height:44px;padding:10px 13px;border-radius:12px;border:1px solid #1B294C;background:#0A1529;color:#E9EEFC;font:800 15px Vazirmatn;text-align:center;direction:ltr">'+
+   '<div id="cwToman" style="font-size:11px;color:#93A0C2;margin-top:6px;text-align:center">'+toman(prefill||1000000)+'</div></div>'+
+   '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px">'+[500000,1000000,2000000,5000000,10000000].map(function(v){return '<button class="cwChip" data-v="'+v+'" style="padding:6px 12px;border-radius:99px;border:1px solid #25355C;background:#0A1529;color:#C6D2EE;font:700 11px Vazirmatn;cursor:pointer">'+toman(v)+'</button>';}).join('')+'</div>'+
+   '<button id="cwNext" style="width:100%;min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503;font:800 13px Vazirmatn;cursor:pointer">ادامه و دریافت کارت مقصد</button>'+
+   '</div>');
+  var amt=q('#cwAmt');
+  amt.addEventListener('input',function(){q('#cwToman').textContent=toman(num(amt.value));});
+  Array.prototype.forEach.call(document.querySelectorAll('.cwChip'),function(b){b.addEventListener('click',function(){amt.value=b.getAttribute('data-v');q('#cwToman').textContent=toman(num(amt.value));});});
+  q('#cwNext').addEventListener('click',function(){
+    var v=num(amt.value);if(v<100000){toast('حداقل ۱۰۰٬۰۰۰ ریال.','err');return;}
+    var b=q('#cwNext');b.disabled=true;b.textContent='در حال ایجاد درخواست…';
+    call('pcCreateIntent',o.type,o.id,v,o.token,'').then(function(r){
+      CW.intent=r;CW.step=2;beep('ok');renderIntent(o);
+    }).catch(function(e){b.disabled=false;b.textContent='ادامه و دریافت کارت مقصد';toast(e.message,'err');});
+  });
+};
+function head(t){return '<div style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #1B294C"><b style="flex:1;font-size:15px">'+esc(t)+'</b><button id="cwX" style="width:32px;height:32px;border-radius:9px;border:1px solid #25355C;background:#0A1529;color:#93A0C2;cursor:pointer">✕</button></div>';}
+function bindX(){var x=q('#cwX');if(x)x.addEventListener('click',function(){stopTimer();closeM();});}
+
+function renderIntent(o){
+  var it=CW.intent;
+  modal(head('کارت مقصد — مبلغ دقیق را واریز کنید')+
+   '<div style="padding:18px 20px">'+
+   '<div style="background:rgba(255,174,26,.1);border:1px solid rgba(255,174,26,.35);border-radius:12px;padding:11px 13px;font-size:11.5px;color:#FFC24D;line-height:1.9;margin-bottom:14px">فقط <b>مبلغ دقیق</b> را به کارت زیر کارت‌به‌کارت کنید. پس از واریز، فیش را آپلود کنید. شارژ پس از تطبیق با شاهد بانکی توسط ادمین قطعی می‌شود.</div>'+
+   '<div style="background:#0A1529;border:1px solid #1B294C;border-radius:14px;padding:16px;margin-bottom:12px">'+
+   '<div style="font-size:11px;color:#93A0C2;margin-bottom:4px">مبلغ دقیق (ریال)</div>'+
+   '<div style="font-size:22px;font-weight:900;color:#FFB25E;direction:ltr;text-align:center">'+rial(it.amountRials)+'</div>'+
+   '<div style="font-size:11px;color:#93A0C2;text-align:center;margin-top:2px">'+toman(it.amountRials)+'</div>'+
+   '<div style="height:1px;background:#1B294C;margin:12px 0"></div>'+
+   '<div style="font-size:11px;color:#93A0C2;margin-bottom:4px">کارت مقصد</div>'+
+   '<div style="display:flex;align-items:center;gap:8px"><b id="cwCard" style="flex:1;font-size:18px;letter-spacing:2px;direction:ltr;text-align:center">'+esc(it.destCard)+'</b><button id="cwCopyCard" style="padding:6px 10px;border-radius:8px;border:1px solid #25355C;background:#111E3C;color:#C6D2EE;cursor:pointer;font:700 11px Vazirmatn">کپی</button></div>'+
+   '<div style="font-size:12px;color:#C6D2EE;text-align:center;margin-top:6px">'+esc(it.destName)+' · '+esc(it.destBank||'')+'</div>'+
+   '<div style="height:1px;background:#1B294C;margin:12px 0"></div>'+
+   '<div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:#93A0C2">کد پرداخت</span><b style="direction:ltr">'+fa(it.paymentCode)+'</b></div>'+
+   '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px"><span style="color:#93A0C2">زمان باقی‌مانده</span><b id="cwCount" style="color:#FFC24D">—</b></div>'+
+   '</div>'+
+   '<button id="cwPaid" style="width:100%;min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#2BD9C8,#0FA3A3);color:#04211C;font:800 13px Vazirmatn;cursor:pointer">واریز کردم — آپلود فیش</button>'+
+   '</div>');
+  bindX();
+  q('#cwCopyCard').addEventListener('click',function(){try{navigator.clipboard.writeText(it.destCard);toast('کارت کپی شد.','ok');}catch(e){toast(it.destCard,'info');}});
+  q('#cwPaid').addEventListener('click',function(){CW.step=3;renderUpload(o);});
+  stopTimer();
+  var exp=new Date(it.expiresAt).getTime();
+  function tick(){var left=exp-Date.now();var el=q('#cwCount');if(!el){stopTimer();return;}
+    if(left<=0){el.textContent='منقضی شد';el.style.color='#FF7A72';stopTimer();var b=q('#cwPaid');if(b){b.disabled=true;b.textContent='درخواست منقضی شد';}return;}
+    var m=Math.floor(left/60000),s=Math.floor((left%60000)/1000);el.textContent=fa(m)+' دقیقه و '+fa(s)+' ثانیه';}
+  tick();CW.timer=setInterval(tick,1000);
+}
+
+function renderUpload(o){
+  stopTimer();
+  modal(head('آپلود فیش واریز')+
+   '<div style="padding:18px 20px">'+
+   '<div id="cwDrop" style="border:2px dashed #25355C;border-radius:14px;padding:22px;text-align:center;cursor:pointer;color:#93A0C2;font-size:12px;margin-bottom:12px">تصویر فیش را اینجا بکشید یا کلیک کنید (JPG/PNG/WebP، حداکثر ۵MB)</div>'+
+   '<input type="file" id="cwFile" accept="image/jpeg,image/png,image/webp" style="display:none">'+
+   '<div id="cwPrev" style="margin-bottom:12px"></div>'+
+   '<div class="field" style="margin-bottom:12px"><label style="font-size:11.5px;font-weight:800;color:#93A0C2;display:block;margin-bottom:6px">متن فیش (برای خواندن خودکار — اختیاری)</label>'+
+   '<textarea id="cwText" rows="4" style="width:100%;padding:10px 13px;border-radius:12px;border:1px solid #1B294C;background:#0A1529;color:#E9EEFC;font:400 12px Vazirmatn;direction:ltr;text-align:left" placeholder="متن فیش را اینجا بچسبانید…"></textarea>'+
+   '<button id="cwParse" style="margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #25355C;background:#111E3C;color:#C6D2EE;cursor:pointer;font:700 11px Vazirmatn">خواندن متن فیش</button></div>'+
+   '<div id="cwParsed" style="margin-bottom:12px"></div>'+
+   '<button id="cwSubmit" style="width:100%;min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503;font:800 13px Vazirmatn;cursor:pointer" disabled>ثبت فیش</button>'+
+   '</div>');
+  bindX();
+  var drop=q('#cwDrop'),file=q('#cwFile');
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('dragover',function(e){e.preventDefault();drop.style.borderColor='#FF6B1A';});
+  drop.addEventListener('dragleave',function(){drop.style.borderColor='#25355C';});
+  drop.addEventListener('drop',function(e){e.preventDefault();drop.style.borderColor='#25355C';if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+  file.addEventListener('change',function(){if(file.files[0])handleFile(file.files[0]);});
+  function handleFile(f){
+    if(!/^image\/(jpeg|png|webp)$/i.test(f.type)){toast('فقط JPG/PNG/WebP.','err');return;}
+    if(f.size>5*1024*1024){toast('حجم باید کمتر از ۵MB باشد.','err');return;}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var max=1600,w=im.naturalWidth,h=im.naturalHeight;
+        if(w>max||h>max){var sc=max/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc);}
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(im,0,0,w,h);
+        CW.receiptData=c.toDataURL('image/jpeg',0.85);
+        q('#cwPrev').innerHTML='<img src="'+CW.receiptData+'" style="max-width:100%;border-radius:12px;border:1px solid #1B294C">';
+        q('#cwSubmit').disabled=false;
+      };
+      im.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  }
+  q('#cwParse').addEventListener('click',function(){
+    var txt=q('#cwText').value.trim();if(!txt){toast('متنی وارد نشده.','err');return;}
+    call('pcParseReceiptText',txt).then(function(r){
+      CW.parsed=r.parsed;var p=r.parsed;
+      q('#cwParsed').innerHTML='<div style="background:#0A1529;border:1px solid #1B294C;border-radius:12px;padding:12px;font-size:11.5px;line-height:2">'+
+        '<div>مبلغ: <b>'+(p.amountRials?rial(p.amountRials):'—')+'</b></div>'+
+        '<div>کارت مقصد: <b style="direction:ltr">'+esc(p.destCard||'—')+'</b></div>'+
+        '<div>کد پیگیری: <b>'+fa(p.trackingCode||'—')+'</b></div>'+
+        '<div>شماره مرجع: <b style="direction:ltr">'+fa(p.referenceNumber||'—')+'</b></div>'+
+        '<div>زمان: <b>'+esc(p.claimedTimeRaw||'—')+'</b></div>'+
+        '<div>وضعیت ادعایی: <b>'+(p.claimedStatus==='success'?'موفق':p.claimedStatus==='failed'?'ناموفق':'نامشخص')+'</b></div>'+
+        '</div>';
+    }).catch(function(e){toast(e.message,'err');});
+  });
+  q('#cwSubmit').addEventListener('click',function(){
+    if(!CW.receiptData){toast('فیش را آپلود کنید.','err');return;}
+    var b=q('#cwSubmit');b.disabled=true;b.textContent='در حال ثبت…';
+    call('pcUploadReceipt',CW.intent.intentId,CW.receiptData,q('#cwText').value.trim(),o.token).then(function(r){
+      beep('up');
+      modal(head('فیش ثبت شد')+
+        '<div style="padding:24px 20px;text-align:center">'+
+        '<div style="width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:rgba(14,159,110,.15);display:grid;place-items:center;color:#46D07C;font-size:30px">✓</div>'+
+        '<b style="font-size:15px;display:block;margin-bottom:8px">فیش شما ثبت شد</b>'+
+        '<p style="font-size:12px;color:#93A0C2;line-height:1.9;margin-bottom:16px">درخواست شما در صف بررسی ادمین است. پس از تطبیق با شاهد بانکی، مبلغ به کیف پول شما اضافه می‌شود. این مرحله شارژ قطعی نیست.</p>'+
+        '<button id="cwDone" style="width:100%;min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503;font:800 13px Vazirmatn;cursor:pointer">بستن</button>'+
+        '</div>');
+      bindX();q('#cwDone').addEventListener('click',function(){closeM();if(typeof window.reload==='function')window.reload();});
+    }).catch(function(e){b.disabled=false;b.textContent='ثبت فیش';toast(e.message,'err');});
+  });
+}
+
+/* اتصال دکمه افزایش موجودی موجود */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.getAttribute('data-act');
+  if(a==='wTop'||a==='w-topup'||a==='wallet-topup'||a==='topup'){e.preventDefault();e.stopPropagation();window.zvOpenCharge();}
+},true);
+console.log('[zvCharge] ویزارڈ شارژ واقعی فعال شد.');
+})();
+</script>
   <script src="zv-ui-fix.js"></script>
 </body>
 </html>
