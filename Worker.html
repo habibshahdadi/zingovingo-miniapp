@@ -2438,6 +2438,348 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 console.log('[zvPayUI] فاز ۵ فعال شد — نقش: '+role());
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo — همگام‌سازی موجودی · ریسپانسیو کیف پول · خواندن فیش ═══ */
+(function(){
+'use strict';
+if(window.__zvWalletFix)return;window.__zvWalletFix=true;
+var D=document;
+function q(s,r){return (r||D).querySelector(s);}
+function qa(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));}
+function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function FA(v){return String(v==null?'':v).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[+d];});}
+function EN(v){return String(v==null?'':v).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});}
+function N(v){var n=Number(EN(v).replace(/[٬,\s]/g,''));return isFinite(n)?n:0;}
+function G(n){return String(Math.round(Math.abs(N(n)))).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function RL(n){return FA(G(n))+' ریال';}
+function TM(n){return FA(G(Math.round(N(n)/10)))+' تومان';}
+function TK(){return (window.S&&window.S.token)||window.TOKEN||'';}
+function CALL(fn){var a=[].slice.call(arguments,1);var f=window.api||window.call;if(typeof f!=='function')return Promise.reject(new Error('پل API در دسترس نیست.'));return f.apply(null,[fn].concat(a));}
+function toast(m,t){try{if(typeof window.toast==='function'){if(window.toast.length>=2&&/^(ok|err|warn|info)$/.test(String(t)))return window.toast(m,t);return window.toast(t||'info',m);}}catch(e){}}
+function beep(k){try{if(typeof window.beep==='function'&&window.SND)window.beep(window.SND[k]||window.SND.tick);}catch(e){}}
+function owner(){
+  if(window.S&&window.S.user){if(window.S.user.workerId)return{type:'worker',id:window.S.user.workerId};if(window.S.user.customerId)return{type:'customer',id:window.S.user.customerId};}
+  if(window.USER)return{type:USER.workerId?'worker':'customer',id:USER.workerId||USER.customerId};
+  return null;}
+function page(){return (window.U&&U.page)||(window.PS&&PS.page)||'';}
+function J2G(jy,jm,jd){jy+=1595;var d=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);var gy=400*Math.floor(d/146097);d%=146097;if(d>36524){gy+=100*Math.floor(--d/36524);d%=36524;if(d>=365)d++;}gy+=4*Math.floor(d/1461);d%=1461;if(d>365){gy+=Math.floor((d-1)/365);d=(d-1)%365;}var gd=d+1,lp=gy%4===0&&(gy%100!==0||gy%400===0),M=[0,31,lp?29:28,31,30,31,30,31,31,30,31,30,31],gm=1;while(gm<=12&&gd>M[gm]){gd-=M[gm];gm++;}return[gy,gm,gd];}
+var JMN={'فروردین':1,'اردیبهشت':2,'خرداد':3,'تیر':4,'مرداد':5,'شهریور':6,'مهر':7,'آبان':8,'آذر':9,'دی':10,'بهمن':11,'اسفند':12};
+
+/* ───────── استایل ریسپانسیو + اسکرول‌بار اختصاصی ───────── */
+if(!D.getElementById('zwfCss')){
+var st=D.createElement('style');st.id='zwfCss';
+st.textContent=[
+'.zwf-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}',
+'.zwf-wrap::-webkit-scrollbar{height:10px;width:10px}',
+'.zwf-wrap::-webkit-scrollbar-track{background:var(--surf3,#0A1529);border-radius:9px}',
+'.zwf-wrap::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FF8A3D,#C2470A);border-radius:9px;border:2.5px solid var(--surf3,#0A1529)}',
+'.zwf-wrap::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#FFB25E,#FF6B1A)}',
+'.zwf-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 14px;border-radius:12px;background:rgba(46,99,231,.1);border:1px solid rgba(46,99,231,.34);margin-bottom:13px;font-size:11.5px;color:#6FA5FF;line-height:1.9}',
+'.zwf-bar .sp{flex:1;min-width:120px}',
+'.zwf-btn{min-height:34px;padding:6px 13px;border-radius:10px;border:1px solid transparent;background:linear-gradient(135deg,#2BD9C8,#0FA3A3);color:#04211C;font:800 11.5px Vazirmatn,Tahoma,sans-serif;cursor:pointer;white-space:nowrap}',
+'.zwf-btn:hover{transform:translateY(-1px)}',
+'.zwf-btn.alt{background:var(--surf2,#111E3C);border-color:var(--line2,#25355C);color:var(--ink,#E9EEFC)}',
+'.zwf-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}',
+'.zwf-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}',
+'.zwf-f{display:flex;flex-direction:column;gap:5px;min-width:0}',
+'.zwf-f label{font-size:11px;font-weight:800;color:var(--mut,#93A0C2)}',
+'.zwf-f input,.zwf-f select,.zwf-f textarea{width:100%;min-height:40px;padding:9px 12px;border-radius:11px;border:1px solid var(--line,#1B294C);background:var(--surf3,#0A1529);color:var(--ink,#E9EEFC);font:400 12.5px Vazirmatn,Tahoma,sans-serif}',
+'.zwf-f textarea{min-height:88px;resize:vertical;line-height:1.9}',
+'.zwf-f input:focus,.zwf-f select:focus,.zwf-f textarea:focus{outline:none;border-color:#FF6B1A;box-shadow:0 0 0 3px rgba(255,107,26,.15)}',
+'.zwf-ltr{direction:ltr;text-align:left}',
+'.zwf-num{direction:ltr;text-align:center;font-weight:900;font-size:15px}',
+'.zwf-out{background:var(--surf3,#0A1529);border:1px solid var(--line,#1B294C);border-radius:12px;padding:12px;font-size:11.5px;line-height:2}',
+'.zwf-out b{color:var(--brandDeep,#FFB25E)}',
+'.zwf-note{border-radius:11px;padding:10px 12px;font-size:11.5px;line-height:1.9;border:1px solid}',
+'.zwf-note.i{background:rgba(46,99,231,.1);border-color:rgba(46,99,231,.34);color:#6FA5FF}',
+'.zwf-note.w{background:rgba(255,174,26,.1);border-color:rgba(255,174,26,.34);color:#FFC24D}',
+'.zwf-note.o{background:rgba(15,163,163,.1);border-color:rgba(15,163,163,.36);color:#2BD9C8}',
+'.zwf-note.e{background:rgba(224,45,60,.1);border-color:rgba(224,45,60,.36);color:#FF7A72}',
+'.zwf-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
+'.zwf-chip{padding:5px 11px;border-radius:99px;border:1px solid var(--line2,#25355C);background:var(--surf3,#0A1529);color:var(--ink2,#C6D2EE);font:700 11px Vazirmatn;cursor:pointer}',
+'.zwf-chip:hover{border-color:#FF6B1A;color:#FFB25E}',
+'@media(max-width:1000px){',
+'  #content .grid[style*="1.25fr"],#page .grid[style*="1.25fr"],#content .grid[style*="1.7fr"],#page .grid[style*="1.7fr"]{grid-template-columns:1fr!important}',
+'  .grid2{grid-template-columns:1fr!important}',
+'}',
+'@media(max-width:760px){',
+'  .wcard{padding:16px!important;border-radius:16px!important}',
+'  .wcard .bal{font-size:clamp(19px,6.4vw,27px)!important;line-height:1.35!important;word-break:break-word}',
+'  .wcard small{font-size:10.5px!important}',
+'  .wfigs{grid-template-columns:1fr 1fr!important;gap:7px!important}',
+'  .wfig{padding:7px 9px!important}',
+'  .wfig b{font-size:12px!important}',
+'  .kpis{grid-template-columns:1fr 1fr!important;gap:9px!important}',
+'  .kpi{padding:12px 13px!important}',
+'  .kpi .val{font-size:16px!important}',
+'  .vhead{gap:9px!important;margin-bottom:13px!important}',
+'  .vhead h2{font-size:17px!important}',
+'  .vhead>div:last-child{width:100%}',
+'  .vhead .btn{flex:1 1 auto;min-width:calc(50% - 5px);justify-content:center}',
+'  .toolbar{gap:7px!important}',
+'  .toolbar .sw{min-width:100%!important;flex:1 1 100%}',
+'  .toolbar .selw{flex:1 1 100%;min-width:0!important}',
+'  .tw{border-radius:11px!important}',
+'  table.tb{min-width:640px;font-size:11.5px}',
+'  .tb th,.tb td{padding:7px 9px!important}',
+'  .banner{font-size:11.5px!important;padding:10px 12px!important}',
+'  .mbody,.mb{padding:14px!important}',
+'  .mhead,.mh{padding:13px 14px!important}',
+'  .mfoot,.mf{padding:11px 14px!important}',
+'  .mfoot .btn,.mf .btn{flex:1 1 auto;min-width:calc(50% - 5px);justify-content:center}',
+'  .fgrid{grid-template-columns:1fr!important}',
+'  .kv{grid-template-columns:1fr!important}',
+'  .modal{width:100%!important;max-height:92vh!important}',
+'  .zwf-grid{grid-template-columns:1fr}',
+'  .zwf-bar .sp{flex:1 1 100%}',
+'  .zwf-btn{flex:1 1 auto}',
+'}',
+'@media(max-width:420px){',
+'  .kpis{grid-template-columns:1fr!important}',
+'  .wfigs{grid-template-columns:1fr!important}',
+'  .vhead .btn,.mfoot .btn,.mf .btn{min-width:100%}',
+'}'
+].join('');D.head.appendChild(st);}
+
+/* ───────── پارسر متن فیش (blu + عمومی) ───────── */
+function parseReceipt(text){
+  var raw=String(text||'');
+  var s=EN(raw).replace(/[٬]/g,',').replace(/[\u200e\u200f]/g,'');
+  var o={raw:raw,amountRials:null,amountToman:null,destCard:null,sourceLast4:null,trackingCode:null,referenceNumber:null,timeRaw:null,timeIso:null,senderName:null,receiverName:null,status:'unknown'};
+  var NUM='([\\d][\\d,\\.]{2,})';
+  function grab(re){var m=s.match(re);return m?m[1].replace(/[,.]/g,''):null;}
+  var amt=grab(new RegExp('مبلغ\\s*(?:انتقال|واریز|پرداخت|تراکنش)?\\s*[:：]?\\s*'+NUM));
+  var unit='toman';
+  if(amt==null){var m2=s.match(new RegExp(NUM+'\\s*(تومان|ریال)'));if(m2){amt=m2[1].replace(/[,.]/g,'');unit=m2[2]==='ریال'?'rial':'toman';}}
+  if(amt==null)amt=grab(new RegExp('(?:واریز|انتقال|پرداخت|برداشت)\\s*[:：]?\\s*'+NUM));
+  if(amt!=null){o.amountToman=unit==='rial'?Math.round(N(amt)/10):N(amt);o.amountRials=unit==='rial'?N(amt):N(amt)*10;}
+  var cards=s.match(/\d{16}/g)||[];
+  if(cards.length)o.destCard=cards[cards.length-1];
+  var l4=s.match(/(?:\*{2,}|x{2,}|…|\.{2,})\s*(\d{4})\b/);if(l4)o.sourceLast4=l4[1];
+  if(!o.sourceLast4){var lb=s.match(/(?:پایان|آخر)\s*(\d{4})/);if(lb)o.sourceLast4=lb[1];}
+  var tr=s.match(/(?:شماره\s*پیگیری|کد\s*پیگیری|پیگیری)\s*[:：]?\s*(\d{3,})/);if(tr)o.trackingCode=tr[1];
+  var rf=s.match(/(?:شماره\s*مرجع|کد\s*مرجع|مرجع|شماره\s*ارجاع)\s*[:：]?\s*(\d{6,})/);if(rf)o.referenceNumber=rf[1];
+  var jm=s.match(/(\d{1,2})\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)\s+(\d{4})\D{0,6}(\d{1,2}):(\d{2})/);
+  if(jm){var g=J2G(+jm[3],JMN[jm[2]],+jm[1]);o.timeIso=new Date(Date.UTC(g[0],g[1]-1,g[2],+jm[4],+jm[5])-210*60000).toISOString();o.timeRaw=jm[0];}
+  if(!o.timeIso){var g1=s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\D{0,4}(\d{1,2}):(\d{2})/);
+    if(g1){o.timeIso=new Date(Date.UTC(+g1[1],+g1[2]-1,+g1[3],+g1[4],+g1[5])-210*60000).toISOString();o.timeRaw=g1[0];}}
+  if(!o.timeIso){var g2=s.match(/(\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\D{0,4}(\d{1,2}):(\d{2})/);
+    if(g2){o.timeIso=new Date(Date.UTC(2000+ +g2[1],+g2[2]-1,+g2[3],+g2[4],+g2[5])-210*60000).toISOString();o.timeRaw=g2[0];}}
+  var snd=s.match(/(?:از|فرستنده|پرداخت\s*کننده)\s*[:：]?\s*([^\n\d]{3,40})/);if(snd)o.senderName=snd[1].trim();
+  var rcv=s.match(/(?:به|گیرنده|دریافت\s*کننده)\s*[:：]?\s*([^\n\d]{3,40})/);if(rcv)o.receiverName=rcv[1].trim();
+  o.status=/موفق|انجام\s*شد|پرداخت\s*شد|Transfer/.test(s)?'success':(/ناموفق|خطا|لغو/.test(s)?'failed':'unknown');
+  return o;
+}
+function receiptText(o){
+  var L=[];
+  if(o.amountToman!=null)L.push('مبلغ: '+G(o.amountToman)+' تومان');
+  if(o.destCard)L.push('کارت مقصد: '+o.destCard);
+  if(o.sourceLast4)L.push('کارت مبدأ: ****'+o.sourceLast4);
+  if(o.trackingCode)L.push('شماره پیگیری: '+o.trackingCode);
+  if(o.referenceNumber)L.push('شماره مرجع: '+o.referenceNumber);
+  if(o.timeRaw)L.push('زمان: '+o.timeRaw);
+  if(o.senderName)L.push('از: '+o.senderName);
+  if(o.receiverName)L.push('به: '+o.receiverName);
+  L.push('وضعیت: موفق');
+  return L.join('\n');
+}
+window.zvParseReceipt=parseReceipt;
+
+/* ───────── مودال مستقل ───────── */
+var MK=null;
+function mEnsure(){var r=q('#zwfM');if(r)return r;
+  r=D.createElement('div');r.id='zwfM';
+  r.style.cssText='position:fixed;inset:0;z-index:10001;display:none';
+  r.innerHTML='<div data-zwf="close" style="position:absolute;inset:0;background:rgba(2,6,18,.85);backdrop-filter:blur(5px)"></div>'+
+  '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;pointer-events:none">'+
+  '<div id="zwfSh" style="pointer-events:auto;width:min(620px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:linear-gradient(180deg,#111E3C,#0D1730);border:1px solid #25355C;border-radius:18px;overflow:hidden;color:#E9EEFC;font-family:Vazirmatn,Tahoma,sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.65)">'+
+  '<div style="flex:none;display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid #1B294C;background:#0F1B36"><b id="zwfT" style="flex:1;font-size:14.5px"></b><button data-zwf="close" style="width:32px;height:32px;flex:none;border-radius:9px;border:1px solid #25355C;background:#0A1529;color:#93A0C2;cursor:pointer">✕</button></div>'+
+  '<div id="zwfB" class="zwf-wrap" style="flex:1 1 auto;min-height:0;overflow-y:auto;padding:15px 16px;display:flex;flex-direction:column;gap:12px"></div>'+
+  '<div id="zwfF" style="flex:none;display:flex;gap:8px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid #1B294C;background:#0A1529"></div>'+
+  '</div></div>';
+  D.body.appendChild(r);return r;}
+function mOpen(t,b,f){var r=mEnsure();q('#zwfT').textContent=t;q('#zwfB').innerHTML=b;
+  q('#zwfF').innerHTML=f||'';q('#zwfF').style.display=f?'flex':'none';
+  r.style.display='block';D.body.style.overflow='hidden';q('#zwfB').scrollTop=0;
+  MK=function(e){if(e.key==='Escape')mClose();};D.addEventListener('keydown',MK);}
+function mBody(h){var b=q('#zwfB');if(b){b.innerHTML=h;b.scrollTop=0;}}
+function mClose(){var r=q('#zwfM');if(r)r.style.display='none';D.body.style.overflow='';if(MK){D.removeEventListener('keydown',MK);MK=null;}}
+function bt(a,l,cls,ex){return '<button class="zwf-btn '+(cls||'')+'" data-zwf="'+a+'"'+(ex||'')+'>'+E(l)+'</button>';}
+
+/* ───────── همگام‌سازی موجودی ───────── */
+var syncing=false;
+function syncNow(silent){
+  var o=owner();if(!o||!o.id||syncing)return Promise.resolve();
+  syncing=true;
+  var b=q('#zwfSync');if(b){b.disabled=true;b.textContent='در حال همگام‌سازی…';}
+  return CALL('wbSyncMine',o.type,o.id,TK()).then(function(r){
+    syncing=false;if(b){b.disabled=false;b.textContent='همگام‌سازی موجودی';}
+    if(!silent){beep('ok');toast('موجودی همگام شد · '+RL(r.balance||0),'ok');}
+    if(typeof window.reload==='function')return window.reload();
+    if(typeof window.render==='function')return window.render();
+  }).catch(function(e){
+    syncing=false;if(b){b.disabled=false;b.textContent='همگام‌سازی موجودی';}
+    if(!silent)toast(String(e&&e.message||e),'err');
+  });
+}
+function injectWallet(){
+  if(page()!=='wallet')return;
+  var p=q('#content')||q('#page');if(!p||q('#zwfBar'))return;
+  var bar=D.createElement('div');bar.id='zwfBar';bar.className='zwf-bar';
+  bar.innerHTML='<span class="sp">اگر شارژ شما تأیید شده ولی موجودی به‌روز نشده، همگام‌سازی را بزنید تا از دفتر کل خوانده شود.</span>'+
+    '<button class="zwf-btn" id="zwfSync" data-zwf="sync">همگام‌سازی موجودی</button>'+
+    '<button class="zwf-btn alt" data-zwf="manual">ورود دستی اطلاعات فیش</button>';
+  var head=p.querySelector('.vhead')||p.firstChild;
+  if(head&&head.parentNode===p)p.insertBefore(bar,head.nextSibling);else p.insertBefore(bar,p.firstChild);
+  qa('.tw',p).forEach(function(t){t.classList.add('zwf-wrap');});
+}
+
+/* ───────── ورود دستی فیش ───────── */
+function manualModal(){
+  var o=owner();
+  if(!o){toast('ابتدا وارد پنل شوید.','err');return;}
+  mOpen('ورود اطلاعات فیش واریز',
+    '<div class="zwf-note i">اگر متن فیش خوانده نمی‌شود، اطلاعات را از روی تصویر فیش وارد کنید. این داده‌ها همان چیزی است که پارسر استخراج می‌کند و برای تطبیق با شاهد بانکی استفاده می‌شود.</div>'+
+    '<div class="zwf-f"><label>متن فیش (اختیاری — برای خواندن خودکار)</label><textarea id="zwfRaw" class="zwf-ltr" placeholder="متن فیش را اینجا بچسبانید…"></textarea></div>'+
+    '<div>'+bt('parse','خواندن متن فیش','')+'</div>'+
+    '<div id="zwfParsed"></div>'+
+    '<div class="zwf-grid">'+
+      '<div class="zwf-f"><label>مبلغ (تومان)</label><input id="zwfAmt" class="zwf-num" inputmode="numeric" placeholder="1000000"></div>'+
+      '<div class="zwf-f"><label>کارت مقصد (۱۶ رقم)</label><input id="zwfCard" class="zwf-ltr" inputmode="numeric" placeholder="6037691590544839"></div>'+
+      '<div class="zwf-f"><label>شماره پیگیری</label><input id="zwfTrk" class="zwf-ltr" inputmode="numeric" placeholder="429071"></div>'+
+      '<div class="zwf-f"><label>شماره مرجع</label><input id="zwfRef" class="zwf-ltr" inputmode="numeric" placeholder="664651365252"></div>'+
+      '<div class="zwf-f"><label>۴ رقم آخر کارت مبدأ</label><input id="zwfL4" class="zwf-ltr" inputmode="numeric" maxlength="4" placeholder="8141"></div>'+
+      '<div class="zwf-f"><label>تاریخ و ساعت فیش</label><input id="zwfTime" class="zwf-ltr" placeholder="۱۶ آذر ۱۴۰۵ ۱۵:۵۸"></div>'+
+    '</div>'+
+    '<div class="zwf-note w">پس از ثبت، درخواست شما در صف بررسی ادمین قرار می‌گیرد. شارژ فقط پس از تطبیق با شاهد بانکی قطعی می‌شود.</div>',
+    bt('saveManual','ثبت اطلاعات فیش','')+bt('close','انصراف','alt'));
+}
+function fillFrom(o){
+  if(o.amountToman!=null)q('#zwfAmt').value=o.amountToman;
+  if(o.destCard)q('#zwfCard').value=o.destCard;
+  if(o.trackingCode)q('#zwfTrk').value=o.trackingCode;
+  if(o.referenceNumber)q('#zwfRef').value=o.referenceNumber;
+  if(o.sourceLast4)q('#zwfL4').value=o.sourceLast4;
+  if(o.timeRaw)q('#zwfTime').value=o.timeRaw;
+}
+function showParsed(o){
+  var box=q('#zwfParsed');if(!box)return;
+  if(o.amountRials==null&&!o.trackingCode&&!o.referenceNumber){
+    box.innerHTML='<div class="zwf-note e">چیزی از متن استخراج نشد. متن کامل فیش را بچسبانید یا فیلدهای زیر را دستی پر کنید.</div>';return;}
+  box.innerHTML='<div class="zwf-out">'+
+    'مبلغ: <b>'+(o.amountRials!=null?RL(o.amountRials):'—')+'</b><br>'+
+    'کارت مقصد: <b>'+(o.destCard||'—')+'</b><br>'+
+    'شماره پیگیری: <b>'+(o.trackingCode||'—')+'</b><br>'+
+    'شماره مرجع: <b>'+(o.referenceNumber||'—')+'</b><br>'+
+    'زمان: <b>'+(o.timeRaw||'—')+'</b><br>'+
+    'وضعیت: <b>'+(o.status==='success'?'موفق':o.status==='failed'?'ناموفق':'نامشخص')+'</b>'+
+    '</div>';
+}
+function saveManual(){
+  var o=owner();if(!o)return;
+  var amtT=N(q('#zwfAmt').value);
+  var card=EN(q('#zwfCard').value).replace(/\D/g,'');
+  var trk=EN(q('#zwfTrk').value).replace(/\D/g,'');
+  var ref=EN(q('#zwfRef').value).replace(/\D/g,'');
+  if(!(amtT>0)&&!trk&&!ref){toast('حداقل مبلغ یا شماره پیگیری را وارد کنید.','err');return;}
+  var data={amountToman:amtT||null,destCard:card||null,trackingCode:trk||null,referenceNumber:ref||null,
+    sourceLast4:EN(q('#zwfL4').value).replace(/\D/g,'')||null,timeRaw:q('#zwfTime').value.trim()||null};
+  var text=receiptText(data);
+  var b=q('[data-zwf="saveManual"]');if(b){b.disabled=true;b.textContent='در حال ثبت…';}
+  CALL('pcMyIntents',o.type,o.id,TK()).then(function(r){
+    var open=(r.items||[]).filter(function(x){return /در انتظار پرداخت|در انتظار بررسی/.test(x.status);});
+    if(!open.length){
+      if(b){b.disabled=false;b.textContent='ثبت اطلاعات فیش';}
+      mBody('<div class="zwf-note e">درخواست شارژ باز ندارید. ابتدا «شارژ جدید» را بزنید و کارت مقصد بگیرید، سپس فیش را ثبت کنید.</div>');
+      return;
+    }
+    var target=open[0];
+    var img=window.__zvRcData||null;
+    if(!img){
+      var c=D.createElement('canvas');c.width=900;c.height=560;
+      var x=c.getContext('2d');
+      x.fillStyle='#0D1730';x.fillRect(0,0,900,560);
+      x.fillStyle='#FFB25E';x.font='bold 30px Tahoma';x.textAlign='right';
+      x.fillText('اطلاعات فیش (ورود دستی)',860,60);
+      x.fillStyle='#E9EEFC';x.font='22px Tahoma';
+      var lines=[['مبلغ',amtT?G(amtT)+' تومان':'—'],['کارت مقصد',card||'—'],['شماره پیگیری',trk||'—'],['شماره مرجع',ref||'—'],['زمان',data.timeRaw||'—']];
+      lines.forEach(function(l,i){x.fillStyle='#93A0C2';x.fillText(l[0],860,130+i*70);x.fillStyle='#E9EEFC';x.fillText(String(l[1]),860,162+i*70);});
+      img=c.toDataURL('image/jpeg',0.9);
+    }
+    return CALL('pcUploadReceipt',target.intentId,img,text,TK()).then(function(res){
+      beep('up');mClose();
+      toast(res.message||'اطلاعات فیش ثبت شد. در صف بررسی ادمین است.','ok');
+      window.__zvRcData=null;
+      if(typeof window.reload==='function')return window.reload();
+      if(typeof window.render==='function')return window.render();
+    });
+  }).catch(function(e){
+    if(b){b.disabled=false;b.textContent='ثبت اطلاعات فیش';}
+    toast(String(e&&e.message||e),'err');
+  });
+}
+
+/* ───────── رویدادها ───────── */
+D.addEventListener('click',function(e){
+  var el=e.target.closest('[data-zwf]');if(!el)return;
+  var a=el.getAttribute('data-zwf');
+  e.preventDefault();e.stopPropagation();
+  if(a==='close')return mClose();
+  if(a==='sync')return syncNow(false);
+  if(a==='manual')return manualModal();
+  if(a==='parse'){
+    var t=q('#zwfRaw').value;
+    if(!t.trim()){toast('متنی وارد نشده است.','warn');return;}
+    var o=parseReceipt(t);showParsed(o);fillFrom(o);beep('tick');return;}
+  if(a==='saveManual')return saveManual();
+},true);
+/* گرفتن دکمهٔ «خواندن متن فیش» از پچ‌های قبلی */
+D.addEventListener('click',function(e){
+  var el=e.target.closest('#cwParse,[data-act="parseReceipt"]');
+  if(!el)return;
+  var ta=q('#cwText')||q('#zvRcText');
+  if(!ta||!ta.value.trim())return;
+  e.preventDefault();e.stopImmediatePropagation();
+  var o=parseReceipt(ta.value);
+  var out=q('#cwParsed');
+  if(out){
+    out.innerHTML='<div class="zwf-out">'+
+      'مبلغ: <b>'+(o.amountRials!=null?RL(o.amountRials):'—')+'</b><br>'+
+      'کارت مقصد: <b>'+(o.destCard||'—')+'</b><br>'+
+      'شماره پیگیری: <b>'+(o.trackingCode||'—')+'</b><br>'+
+      'شماره مرجع: <b>'+(o.referenceNumber||'—')+'</b><br>'+
+      'زمان: <b>'+(o.timeRaw||'—')+'</b></div>'+
+      (o.amountRials==null&&!o.trackingCode?'<div class="zwf-note w" style="margin-top:8px">از تصویر نمی‌توان متن استخراج کرد. متن فیش را بچسبانید یا از «ورود دستی اطلاعات فیش» استفاده کنید.</div>':'');
+  }
+  beep('tick');
+},true);
+/* نمایش خطای واقعی به‌جای توست خالی */
+var _api=window.api;
+if(typeof _api==='function'){
+  window.api=function(fn){
+    return _api.apply(this,arguments).catch(function(e){
+      var m=(e&&(e.message||e.__error||e.error||e.description))||(typeof e==='string'?e:'');
+      if(!m&&window.__zvLastRaw)m=window.__zvLastRaw.__error||window.__zvLastRaw.error||'';
+      if(m&&e)e.message=m;
+      if(!m&&e)e.message='خطای نامشخص از سرور';
+      throw e;
+    });
+  };
+}
+var _fetch=window.fetch;
+window.fetch=function(u,o){
+  return _fetch.apply(this,arguments).then(function(r){
+    try{if(String(u).indexOf('/exec')>=0)r.clone().text().then(function(t){try{window.__zvLastRaw=JSON.parse(t);}catch(e){}});}catch(e){}
+    return r;});
+};
+
+var t=null;
+new MutationObserver(function(){clearTimeout(t);t=setTimeout(function(){injectWallet();qa('.tw').forEach(function(x){x.classList.add('zwf-wrap');});},180);})
+  .observe(D.body,{childList:true,subtree:true});
+setTimeout(function(){injectWallet();if(page()==='wallet')syncNow(true);},900);
+console.log('[zwf] همگام‌سازی + ریسپانسیو + پارسر فیش فعال شد.');
+})();
+</script>
   <script src="zv-ui-fix.js"></script>
 </body>
 </html>
