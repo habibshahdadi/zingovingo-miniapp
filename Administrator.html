@@ -4709,5 +4709,372 @@ setTimeout(injectTools,600);
 console.log('[zp6] مودال مستقل + فیش base64 + رد/تأیید + پیامک فعال شد.');
 })();
 </script>
+  <script>
+/* ═══ ZingoVingo — تنظیمات بانکی + پارسر پیامک واقعی ═══ */
+(function(){
+'use strict';
+if(window.__zvBank)return;window.__zvBank=true;
+var D=document;
+function q(s,r){return (r||D).querySelector(s);}
+function qa(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));}
+function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function FA(v){return String(v==null?'':v).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[+d];});}
+function EN(v){return String(v==null?'':v).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d));}).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});}
+function N(v){var n=Number(EN(v).replace(/[٬,\s]/g,''));return isFinite(n)?n:0;}
+function G(n){return String(Math.round(Math.abs(N(n)))).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function RL(n){return FA(G(n))+' ریال';}
+function TM(n){return FA(G(Math.round(N(n)/10)))+' تومان';}
+function TK(){return window.TOKEN||(window.S&&window.S.token)||'';}
+function CALL(fn){var a=[].slice.call(arguments,1);var f=window.api||window.call;if(typeof f!=='function')return Promise.reject(new Error('پل API در دسترس نیست.'));return f.apply(null,[fn].concat(a));}
+function toast(m,t){try{if(typeof window.toast==='function'){if(window.toast.length>=2&&/^(ok|err|warn|info)$/.test(String(t)))return window.toast(m,t);return window.toast(t||'info',m);}}catch(e){}}
+function beep(k){try{if(typeof window.beep==='function'&&window.SND)window.beep(window.SND[k]||window.SND.tick);}catch(e){}}
+function DT(v){if(!v)return '—';var d=new Date(v);return isNaN(d.getTime())?String(v):d.toLocaleString('fa-IR');}
+function J2G(jy,jm,jd){jy+=1595;var d=-355668+365*jy+Math.floor(jy/33)*8+Math.floor(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);var gy=400*Math.floor(d/146097);d%=146097;if(d>36524){gy+=100*Math.floor(--d/36524);d%=36524;if(d>=365)d++;}gy+=4*Math.floor(d/1461);d%=1461;if(d>365){gy+=Math.floor((d-1)/365);d=(d-1)%365;}var gd=d+1,lp=gy%4===0&&(gy%100!==0||gy%400===0),M=[0,31,lp?29:28,31,30,31,30,31,31,30,31,30,31],gm=1;while(gm<=12&&gd>M[gm]){gd-=M[gm];gm++;}return[gy,gm,gd];}
+var JMN={'فروردین':1,'اردیبهشت':2,'خرداد':3,'تیر':4,'مرداد':5,'شهریور':6,'مهر':7,'آبان':8,'آذر':9,'دی':10,'بهمن':11,'اسفند':12};
+function luhn(s){s=EN(s).replace(/\D/g,'');if(s.length!==16)return false;var sum=0,alt=false;for(var i=s.length-1;i>=0;i--){var d=+s[i];if(alt){d*=2;if(d>9)d-=9;}sum+=d;alt=!alt;}return sum%10===0;}
+function ibanOk(v){var s=EN(v).toUpperCase().replace(/\s/g,'');if(!/^IR\d{24}$/.test(s))return false;var re=s.slice(4)+s.slice(0,4),num='';for(var i=0;i<re.length;i++){var c=re[i];num+=(c>='A'&&c<='Z')?(c.charCodeAt(0)-55):c;}var rem=0;for(var j=0;j<num.length;j++)rem=(rem*10+(+num[j]))%97;return rem===1;}
+var BINS={'603799':'ملی','589210':'سپه','627353':'تجارت','628023':'مسکن','207177':'توسعه صادرات','627648':'توسعه صادرات','627961':'صنعت و معدن','603770':'کشاورزی','627412':'اقتصاد نوین','622106':'پارسیان','502229':'پاسارگاد','627488':'کارآفرین','621986':'سامان','639346':'سینا','639607':'مهر ایران','636214':'آینده','502806':'شهر','502908':'توسعه تعاون','606373':'مهر ایرانیان','627381':'انصار','505785':'ایران زمین','636949':'حکمت','502938':'دی','504172':'رسالت','505416':'گردشگری','639599':'قوامین','627760':'پست بانک'};
+function bankOf(num){var n=EN(num).replace(/\D/g,'');return BINS[n.slice(0,6)]||'';}
+
+/* ── پارسر پیامک بانکی (برچسب‌محور) ── */
+function parseBankSms(text,unit){
+  var raw=String(text||'');
+  var s=EN(raw).replace(/[٬]/g,',').replace(/\u200f|\u200e/g,'');
+  var o={unit:unit||'toman',raw:raw,amount:null,amountToman:null,balance:null,account:null,card:null,iban:null,last4:null,rrn:null,ref:null,time:null,timeRaw:null,precision:'minute'};
+  var NUM='([\\d][\\d,\\.]{2,})';
+  function grab(re){var m=s.match(re);return m?m[1].replace(/[,.]/g,''):null;}
+  var amt=grab(new RegExp('مبلغ\\s*[:：]?\\s*'+NUM));
+  if(amt==null)amt=grab(new RegExp('مبلغ\\s*(?:انتقال|واریز|پرداخت|تراکنش)?\\s*[:：]?\\s*'+NUM));
+  if(amt==null){var m2=s.match(new RegExp(NUM+'\\s*(تومان|ریال)'));if(m2){amt=m2[1].replace(/[,.]/g,'');o.unit=m2[2]==='ریال'?'rial':'toman';}}
+  if(amt==null)amt=grab(new RegExp('(?:واریز|انتقال|پرداخت|برداشت)\\s*[:：]?\\s*'+NUM));
+  if(amt!=null){o.amountToman=N(amt);o.amount=o.unit==='rial'?N(amt):N(amt)*10;}
+  var bal=grab(new RegExp('مانده\\s*[:：]?\\s*'+NUM));if(bal!=null)o.balance=N(bal);
+  var acc=grab(new RegExp('حساب\\s*[:：]?\\s*(\\d{4,})'));if(acc)o.account=acc;
+  var card=s.match(/\b(\d{16})\b/);if(card)o.card=card[1];
+  var ib=s.match(/\b(IR\d{24})\b/i);if(ib)o.iban=ib[1].toUpperCase();
+  var l4=s.match(/(?:\*{2,}|x{2,}|…|\.{2,})\s*(\d{4})\b/);if(l4)o.last4=l4[1];
+  if(!o.last4){var lb=s.match(/(?:پایان|آخر)\s*(\d{4})/);if(lb)o.last4=lb[1];}
+  if(!o.last4&&o.card)o.last4=o.card.slice(-4);
+  if(!o.last4&&o.account)o.last4=o.account.slice(-4);
+  var rr=s.match(/(?:پیگیری|شناسه\s*پیگیری|کد\s*پیگیری|رجوعی)\s*[:：]?\s*(\d{4,})/);if(rr)o.rrn=rr[1];
+  var rf=s.match(/(?:مرجع|ارجاع|شماره\s*مرجع)\s*[:：]?\s*(\d{6,})/);if(rf)o.ref=rf[1];
+  var jm=s.match(/(\d{1,2})\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)\s+(\d{4})\D{0,4}(\d{1,2}):(\d{2})/);
+  if(jm){var g=J2G(+jm[3],JMN[jm[2]],+jm[1]);o.time=new Date(Date.UTC(g[0],g[1]-1,g[2],+jm[4],+jm[5])-210*60000).toISOString();o.timeRaw=jm[0];}
+  if(!o.time){var g1=s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\D{0,4}(\d{1,2}):(\d{2})/);
+    if(g1){o.time=new Date(Date.UTC(+g1[1],+g1[2]-1,+g1[3],+g1[4],+g1[5])-210*60000).toISOString();o.timeRaw=g1[0];}}
+  if(!o.time){var g2=s.match(/(\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\D{0,4}(\d{1,2}):(\d{2})/);
+    if(g2){o.time=new Date(Date.UTC(2000+ +g2[1],+g2[2]-1,+g2[3],+g2[4],+g2[5])-210*60000).toISOString();o.timeRaw=g2[0];}}
+  if(!o.time){var hm=s.match(/(\d{1,2}):(\d{2})/);if(hm){var d=new Date();o.time=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),+hm[1],+hm[2])-210*60000).toISOString();o.timeRaw=hm[0];o.precision='hour';}}
+  return o;
+}
+window.zvParseBankSms=parseBankSms;
+
+/* ── مودال مستقل اسکرول‌دار ── */
+if(!D.getElementById('zbkCss')){
+var st=D.createElement('style');st.id='zbkCss';
+st.textContent=[
+'#zbk{position:fixed;inset:0;z-index:10000;display:none}#zbk.on{display:block}',
+'#zbk .sc{position:absolute;inset:0;background:rgba(2,6,18,.85);backdrop-filter:blur(5px)}',
+'#zbk .wr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;pointer-events:none}',
+'#zbk .sh{pointer-events:auto;width:min(720px,100%);max-height:calc(100vh - 28px);display:flex;flex-direction:column;background:linear-gradient(180deg,#111E3C,#0D1730);border:1px solid #25355C;border-radius:20px;box-shadow:0 30px 90px rgba(0,0,0,.65);overflow:hidden;font-family:Vazirmatn,Tahoma,sans-serif;color:#E9EEFC;animation:zbkin .26s cubic-bezier(.2,.9,.3,1.1) both}',
+'#zbk .sh.w{width:min(980px,100%)}',
+'@keyframes zbkin{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}',
+'#zbk .hd{flex:none;display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #1B294C;background:#0F1B36}',
+'#zbk .hd b{flex:1;font-size:15px;font-weight:900}',
+'#zbk .hd .x{width:34px;height:34px;flex:none;border-radius:10px;border:1px solid #25355C;background:#0A1529;color:#93A0C2;cursor:pointer;display:grid;place-items:center}',
+'#zbk .hd .x:hover{color:#FF7A72;border-color:#E02D3C66}',
+'#zbk .bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;display:flex;flex-direction:column;gap:13px}',
+'#zbk .bd::-webkit-scrollbar{width:12px}#zbk .bd::-webkit-scrollbar-track{background:#0A1529;border-radius:9px}',
+'#zbk .bd::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FF8A3D,#C2470A);border-radius:9px;border:3px solid #0A1529}',
+'#zbk .bd::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#FFB25E,#FF6B1A)}',
+'#zbk .bd{scrollbar-width:thin;scrollbar-color:#C2470A #0A1529}',
+'#zbk .ft{flex:none;display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #1B294C;background:#0A1529}#zbk .ft .sp{flex:1}',
+'.zbk-b{min-height:38px;padding:8px 15px;border-radius:11px;border:1px solid #25355C;background:#111E3C;color:#E9EEFC;font:800 12px Vazirmatn;cursor:pointer;transition:.16s;white-space:nowrap}',
+'.zbk-b:hover:not(:disabled){transform:translateY(-1px);border-color:#FF6B1A88}.zbk-b:disabled{opacity:.45;cursor:not-allowed}',
+'.zbk-b.p{background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503;border-color:transparent}',
+'.zbk-b.t{background:linear-gradient(135deg,#2BD9C8,#0FA3A3);color:#04211C;border-color:transparent}',
+'.zbk-b.d{background:rgba(224,45,60,.13);color:#FF7A72;border-color:#E02D3C55}',
+'.zbk-b.g{background:linear-gradient(135deg,#46D07C,#0E9F6E);color:#06220F;border-color:transparent}',
+'.zbk-b.sm{min-height:30px;padding:5px 10px;font-size:11px;border-radius:9px}',
+'.zbk-f{display:flex;flex-direction:column;gap:5px}',
+'.zbk-f label{font-size:11px;font-weight:800;color:#93A0C2}',
+'.zbk-f input,.zbk-f textarea,.zbk-f select{width:100%;min-height:40px;padding:9px 12px;border-radius:11px;border:1px solid #1B294C;background:#0D1730;color:#E9EEFC;font:400 12.5px Vazirmatn}',
+'.zbk-f textarea{min-height:96px;resize:vertical;line-height:1.9}',
+'.zbk-f input:focus,.zbk-f textarea:focus,.zbk-f select:focus{outline:none;border-color:#FF6B1A;box-shadow:0 0 0 3px rgba(255,107,26,.15)}',
+'.zbk-f .h{font-size:10px;color:#6E7DA3}',
+'.zbk-ltr{direction:ltr;text-align:left}.zbk-num{direction:ltr;text-align:center;font-weight:900;font-size:15px}',
+'.zbk-g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}',
+'.zbk-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+'.zbk-kv .i{background:#0A1529;border:1px solid #1B294C;border-radius:11px;padding:8px 11px;min-width:0}',
+'.zbk-kv .i small{display:block;font-size:10px;color:#93A0C2;margin-bottom:2px}',
+'.zbk-kv .i b{font-size:12.5px;font-weight:800;word-break:break-word}',
+'.zbk-note{border-radius:11px;padding:10px 12px;font-size:11.5px;line-height:1.9;border:1px solid}',
+'.zbk-note.i{background:rgba(46,99,231,.1);border-color:rgba(46,99,231,.34);color:#6FA5FF}',
+'.zbk-note.w{background:rgba(255,174,26,.1);border-color:rgba(255,174,26,.34);color:#FFC24D}',
+'.zbk-note.o{background:rgba(15,163,163,.1);border-color:rgba(15,163,163,.36);color:#2BD9C8}',
+'.zbk-note.e{background:rgba(224,45,60,.1);border-color:rgba(224,45,60,.36);color:#FF7A72}',
+'.zbk-sw{width:46px;height:26px;border-radius:99px;background:#17284E;border:1px solid #25355C;position:relative;cursor:pointer;flex:none;padding:0;transition:.18s}',
+'.zbk-sw i{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#93A0C2;transition:.18s}',
+'.zbk-sw[aria-checked=true]{background:linear-gradient(135deg,#2BD9C8,#0FA3A3);border-color:transparent}',
+'.zbk-sw[aria-checked=true] i{right:22px;background:#04211C}',
+'.zbk-tabs{display:flex;gap:6px;background:#0A1529;border:1px solid #1B294C;padding:5px;border-radius:13px;margin-bottom:14px;flex-wrap:wrap}',
+'.zbk-tab{padding:8px 15px;border-radius:9px;border:0;cursor:pointer;font:800 12px Vazirmatn;background:transparent;color:#93A0C2}',
+'.zbk-tab.on{background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503}',
+'.zbk-tw{overflow:auto;border:1px solid #1B294C;border-radius:12px}',
+'.zbk-tw::-webkit-scrollbar{height:11px;width:11px}.zbk-tw::-webkit-scrollbar-track{background:#0A1529}',
+'.zbk-tw::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#FF8A3D,#C2470A);border-radius:9px;border:2.5px solid #0A1529}',
+'.zbk-tb{width:100%;border-collapse:collapse;font-size:12px;min-width:820px}',
+'.zbk-tb th{background:#0A1529;color:#93A0C2;font-size:10.5px;text-align:right;padding:9px 11px;border-bottom:1px solid #1B294C;white-space:nowrap}',
+'.zbk-tb td{padding:8px 11px;border-bottom:1px solid #1B294C;vertical-align:middle}',
+'.zbk-tb tbody tr:hover{background:rgba(255,107,26,.05)}',
+'.zbk-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:800;border:1px solid}',
+'.zbk-set{display:grid;grid-template-columns:1fr 1fr;gap:13px}',
+'.zbk-grp{background:#0A1529;border:1px solid #1B294C;border-radius:14px;padding:13px}',
+'.zbk-grp h4{font-size:12px;font-weight:900;color:#FFB25E;margin:0 0 10px}',
+'.zbk-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}',
+'.zbk-row .l{flex:1;font-size:11.5px;color:#C6D2EE}',
+'.zbk-row input,.zbk-row select{width:150px;min-height:34px;padding:6px 10px;border-radius:9px;border:1px solid #1B294C;background:#0D1730;color:#E9EEFC;font:700 12px Vazirmatn;direction:ltr;text-align:center}',
+'.zbk-load{text-align:center;padding:34px;color:#93A0C2;font-size:12px}',
+'.zbk-spin{display:inline-block;width:26px;height:26px;border:3px solid #1B294C;border-top-color:#FF6B1A;border-radius:50%;animation:zbksp 1s linear infinite;margin-bottom:9px}',
+'@keyframes zbksp{to{transform:rotate(360deg)}}',
+'.zbk-ok{color:#46D07C;font-weight:800}.zbk-bad{color:#FF7A72;font-weight:800}',
+'@media(max-width:860px){.zbk-set{grid-template-columns:1fr}.zbk-g2{grid-template-columns:1fr}.zbk-kv{grid-template-columns:1fr}#zbk .wr{padding:8px}}'
+].join('');D.head.appendChild(st);}
+var MM={key:null};
+function mEnsure(){var r=q('#zbk');if(r)return r;r=D.createElement('div');r.id='zbk';
+  r.innerHTML='<div class="sc" data-zbk="close"></div><div class="wr"><div class="sh"><div class="hd"><b id="zbkT"></b><button class="x" data-zbk="close">✕</button></div><div class="bd" id="zbkB"></div><div class="ft" id="zbkF"></div></div></div>';
+  D.body.appendChild(r);return r;}
+function mOpen(t,b,f,w){var r=mEnsure();q('.sh',r).className='sh'+(w?' w':'');q('#zbkT').textContent=t;
+  q('#zbkB').innerHTML=b;q('#zbkF').innerHTML=f||'';q('#zbkF').style.display=f?'flex':'none';
+  r.classList.add('on');D.body.style.overflow='hidden';q('#zbkB').scrollTop=0;
+  MM.key=function(e){if(e.key==='Escape')mClose();};D.addEventListener('keydown',MM.key);}
+function mBody(h){var b=q('#zbkB');if(b){b.innerHTML=h;b.scrollTop=0;}}
+function mFoot(h){var f=q('#zbkF');if(f){f.innerHTML=h;f.style.display=h?'flex':'none';}}
+function mClose(){var r=q('#zbk');if(r)r.classList.remove('on');D.body.style.overflow='';if(MM.key){D.removeEventListener('keydown',MM.key);MM.key=null;}}
+function load(h){return '<div class="zbk-load"><div class="zbk-spin"></div><div>'+(h||'در حال دریافت…')+'</div></div>';}
+function kv(rows){return '<div class="zbk-kv">'+rows.map(function(r){return '<div class="i"><small>'+E(r[0])+'</small><b>'+(r[1]==null||r[1]===''?'—':r[1])+'</b></div>';}).join('')+'</div>';}
+function note(t,k){return '<div class="zbk-note '+(k||'i')+'">'+t+'</div>';}
+function bt(a,l,c,ex){return '<button class="zbk-b '+(c||'')+'" data-zbk="'+a+'"'+(ex||'')+'>'+E(l)+'</button>';}
+function fld(id,l,v,ph,cls,h){return '<div class="zbk-f"><label>'+E(l)+'</label><input id="'+id+'" class="'+(cls||'')+'" value="'+E(v==null?'':v)+'" placeholder="'+E(ph||'')+'">'+(h?'<span class="h">'+E(h)+'</span>':'')+'</div>';}
+function taf(id,l,v,ph,cls){return '<div class="zbk-f"><label>'+E(l)+'</label><textarea id="'+id+'" class="'+(cls||'')+'" placeholder="'+E(ph||'')+'">'+E(v||'')+'</textarea></div>';}
+function sw(id,on){return '<button class="zbk-sw" role="switch" aria-checked="'+(!!on)+'" data-zbk="sw" data-id="'+id+'"><i></i></button>';}
+function pill(s){var m={'فعال':'#46D07C','غیرفعال':'#93A0C2','حذف شده':'#FF7A72'};var c=m[s]||'#93A0C2';
+  return '<span class="zbk-pill" style="color:'+c+';border-color:'+c+'55;background:'+c+'18">'+E(s)+'</span>';}
+
+/* ── صفحه تنظیمات بانکی ── */
+var BK={tab:'cards',cards:[],ibans:[],settings:[],unit:'toman'};
+function bankInit(){
+  if(!window.MENU)return;
+  if(!MENU.some(function(m){return m.id==='banking';})){
+    var at=-1;for(var i=0;i<MENU.length;i++)if(MENU[i].id==='charges'){at=i+1;break;}
+    if(at<0)for(var j=0;j<MENU.length;j++)if(MENU[j].id==='finance'){at=j+1;break;}
+    var item={id:'banking',l:'تنظیمات بانکی',ic:'wallet'};
+    if(at<0)MENU.push(item);else MENU.splice(at,0,item);
+  }
+  if(window.TITLES)TITLES.banking=['تنظیمات بانکی','کارت‌ها، شباها و پارامترهای پرداخت'];
+  var _r=window.render;
+  window.render=function(){
+    if(((window.PS&&PS.page)||'')==='banking'){
+      var p=q('#page')||q('#content');if(p)p.innerHTML=load();
+      bankPage().then(function(h){if(p)p.innerHTML=h;try{if(window.renderNav)window.renderNav();}catch(e){}})
+      .catch(function(e){if(p)p.innerHTML=note(E(e.message),'e');});
+      return;}
+    if(typeof _r==='function')return _r.apply(this,arguments);};
+}
+function bankPage(){
+  return Promise.all([CALL('bkAccounts','card',TK()),CALL('bkAccounts','iban',TK()),CALL('bkGetPaySettings',TK())])
+  .then(function(r){
+    BK.cards=r[0].items||[];BK.ibans=r[1].items||[];BK.settings=r[2].items||[];
+    var u=BK.settings.filter(function(x){return x.key==='SMS_AMOUNT_UNIT';})[0];BK.unit=u?u.value:'toman';
+    var h='<div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:15px"><div><h1 style="font-size:20px;font-weight:900;margin:0">تنظیمات بانکی</h1><div style="font-size:12px;color:#93A0C2">حساب‌های مقصد و پارامترهای پرداخت — همه از همین‌جا قابل ویرایش است</div></div><div style="flex:1"></div>'+bt('refresh','بروزرسانی','')+'</div>';
+    h+='<div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px">'+
+      kb('کارت فعال',FA(BK.cards.filter(function(x){return x.status==='فعال';}).length),'#2BD9C8')+
+      kb('شبای فعال',FA(BK.ibans.filter(function(x){return x.status==='فعال';}).length),'#6FA5FF')+
+      kb('واحد پیامک',BK.unit==='rial'?'ریال':'تومان','#FFC24D')+
+      kb('پارامتر پرداخت',FA(BK.settings.length),'#B69BFF')+'</div>';
+    h+='<div class="zbk-tabs">'+[['cards','کارت‌های مقصد',BK.cards.length],['ibans','شباها',BK.ibans.length],['settings','پارامترهای پرداخت',BK.settings.length]].map(function(x){
+      return '<button class="zbk-tab'+(BK.tab===x[0]?' on':'')+'" data-zbk="tab" data-t="'+x[0]+'">'+x[1]+' ('+FA(x[2])+')</button>';}).join('')+'</div>';
+    if(BK.tab==='cards')h+=accTab('card',BK.cards);
+    else if(BK.tab==='ibans')h+=accTab('iban',BK.ibans);
+    else h+=setTab();
+    return h;});
+}
+function kb(l,v,c){return '<div style="background:linear-gradient(180deg,#111E3C,#0D1730);border:1px solid #1B294C;border-radius:14px;padding:13px 15px"><div style="font-size:11px;color:#93A0C2;font-weight:700;margin-bottom:5px">'+E(l)+'</div><div style="font-size:19px;font-weight:900;color:'+c+'">'+v+'</div></div>';}
+function accTab(type,list){
+  var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">'+bt('add','افزودن '+(type==='card'?'کارت':'شبا'),'p',' data-type="'+type+'"')+bt('smsTest','تست خواندن پیامک','t','')+'</div>';
+  h+=note(type==='card'?'کارت‌های فعال در ویزارد شارژ به مشتری نمایش داده می‌شوند. کارت «پیش‌فرض» در اولویت انتخاب است.':'شباها برای تسویه و برداشت استفاده می‌شوند. اعتبار شبا با mod-97 بررسی می‌شود.','i');
+  if(!list.length)return h+'<div class="zbk-load">حسابی ثبت نشده است. با «افزودن» شروع کنید.</div>';
+  h+='<div class="zbk-tw" style="margin-top:11px"><table class="zbk-tb"><thead><tr>'+
+    ['شماره','صاحب حساب','بانک','امروز','سقف روزانه','پیش‌فرض','وضعیت','عملیات'].map(function(t){return '<th>'+t+'</th>';}).join('')+'</tr></thead><tbody>';
+  list.forEach(function(x){
+    h+='<tr><td class="zbk-ltr"><b>'+E(x.masked)+'</b>'+(x.isDefault?' <span class="zbk-pill" style="color:#FFB25E;border-color:#FFB25E55;background:#FFB25E18">پیش‌فرض</span>':'')+'</td>'+
+      '<td>'+E(x.ownerName)+'</td><td>'+E(x.bankName||x.bankCode||'—')+'</td>'+
+      '<td>'+FA(x.todayCount||0)+' فقره<br><small style="color:#6E7DA3">'+RL(x.todayAmount||0)+'</small></td>'+
+      '<td><small>'+(x.countCap?FA(x.countCap)+' فقره':'∞')+'<br>'+(x.amountCap?RL(x.amountCap):'∞')+'</small></td>'+
+      '<td>'+(x.isDefault?'<span class="zbk-ok">✓</span>':bt('default','انتخاب','sm',' data-id="'+E(x.id)+'"'))+'</td>'+
+      '<td>'+sw('st-'+x.id,x.status==='فعال')+' '+pill(x.status)+'</td>'+
+      '<td style="text-align:left;white-space:nowrap">'+bt('edit','ویرایش','sm',' data-id="'+E(x.id)+'" data-type="'+type+'"')+' '+bt('del','حذف','d sm',' data-id="'+E(x.id)+'"')+'</td></tr>';});
+  return h+'</tbody></table></div>';
+}
+function setTab(){
+  var groups={limits:'محدودیت‌ها و زمان',auto:'تأیید خودکار',prov:'شارژ موقت',audit:'حسابرسی و یتیم',sms:'پیامک و امنیت'};
+  var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">'+bt('saveSet','ذخیره تنظیمات','p','')+bt('smsTest','تست خواندن پیامک','t','')+bt('smsFwd','راهنمای فوروارد خودکار','','')+'</div>';
+  h+='<div class="zbk-set">';
+  Object.keys(groups).forEach(function(g){
+    var items=BK.settings.filter(function(x){return x.group===g;});if(!items.length)return;
+    h+='<div class="zbk-grp"><h4>'+E(groups[g])+'</h4>';
+    items.forEach(function(x){
+      h+='<div class="zbk-row"><span class="l">'+E(x.label)+'</span>';
+      if(x.type==='bool')h+=sw('set-'+x.key,/^(بله|true|1|yes)$/i.test(x.value));
+      else if(x.type==='select')h+='<select data-zset="'+E(x.key)+'">'+(x.opts||[]).map(function(o){return '<option value="'+E(o[0])+'"'+(x.value===o[0]?' selected':'')+'>'+E(o[1])+'</option>';}).join('')+'</select>';
+      else h+='<input data-zset="'+E(x.key)+'" value="'+E(x.value)+'"'+(x.type==='number'?' type="number"':'')+'>';
+      h+='</div>';});
+    h+='</div>';});
+  h+='</div>';
+  h+=note('واحد پیامک تعیین می‌کند مبلغ استخراج‌شده از پیامک «تومان» است یا «ریال». پیامک‌های بدون واحد (مثل «مبلغ10,000,000») با همین واحد تفسیر می‌شوند.','w');
+  return h;
+}
+/* ── مودال حساب ── */
+function accModal(type,id){
+  var list=type==='card'?BK.cards:BK.ibans;
+  var x=id?list.filter(function(y){return y.id===id;})[0]:null;
+  mOpen((x?'ویرایش ':'افزودن ')+(type==='card'?'کارت مقصد':'شبا'),
+    fld('zaNum',type==='card'?'شماره کارت (۱۶ رقم)':'شماره شبا (IR + ۲۴ رقم)',x?x.number:'',type==='card'?'6037691590544839':'IR820540102680020817909002','zbk-ltr')+
+    '<div id="zaValid"></div>'+
+    fld('zaOwner','نام صاحب حساب',x?x.ownerName:'','')+
+    '<div class="zbk-g2">'+fld('zaBank','نام بانک',x?x.bankName:'','خودکار از BIN')+fld('zaSort','ترتیب',x?x.sort:1,'','zbk-num')+'</div>'+
+    '<div class="zbk-g2">'+fld('zaCount','سقف تعداد روزانه (۰=نامحدود)',x?x.countCap:0,'','zbk-num')+fld('zaAmount','سقف مبلغ روزانه ریال (۰=نامحدود)',x?x.amountCap:0,'','zbk-num')+'</div>'+
+    '<div class="zbk-row"><span class="l">فعال باشد</span>'+sw('zaActive',x?x.status==='فعال':true)+'</div>'+
+    '<div class="zbk-row"><span class="l">حساب پیش‌فرض</span>'+sw('zaDefault',x?x.isDefault:false)+'</div>'+
+    taf('zaNote','یادداشت',x?x.note:'',''),
+    bt('saveAcc','ذخیره','p',' data-type="'+type+'" data-id="'+E(id||'')+'"')+'<span class="sp"></span>'+bt('close','انصراف','',''),false);
+  var num=q('#zaNum');
+  function check(){
+    var v=num.value,bank=type==='card'?bankOf(v):'';
+    var ok=type==='card'?luhn(v):ibanOk(v);
+    q('#zaValid').innerHTML=v?(ok?'<span class="zbk-ok">✓ ساختار معتبر'+(bank?' · '+E(bank):'')+'</span>':'<span class="zbk-bad">✗ ساختار نامعتبر</span>'):'';
+    if(bank&&q('#zaBank')&&!q('#zaBank').value)q('#zaBank').value=bank;
+  }
+  num.addEventListener('input',check);check();
+}
+/* ── تستر پیامک ── */
+function smsTestModal(){
+  mOpen('تست خواندن پیامک بانکی',
+    note('متن پیامک را بچسبانید تا مبلغ، کارت، پیگیری و زمان استخراج شود. واحد از تنظیمات خوانده می‌شود.','i')+
+    taf('ztText','متن پیامک','حساب9696084444\nمبلغ10,000,000\nمانده15,751,398\n04/06/17-13:43','','zbk-ltr')+
+    '<div class="zbk-row"><span class="l">واحد مبلغ</span><select id="ztUnit"><option value="toman"'+(BK.unit==='toman'?' selected':'')+'>تومان</option><option value="rial"'+(BK.unit==='rial'?' selected':'')+'>ریال</option></select></div>'+
+    bt('parse','خواندن پیامک','t','')+
+    '<div id="ztOut"></div>',
+    bt('close','بستن','',''),true);
+}
+function renderParse(o){
+  return kv([['مبلغ (تومان)',o.amountToman!=null?FA(G(o.amountToman)):'—'],
+    ['مبلغ (ریال)',o.amount!=null?RL(o.amount):'—'],
+    ['مانده',o.balance!=null?FA(G(o.balance)):'—'],
+    ['حساب/کارت',o.card||o.account||o.iban||'—'],
+    ['۴ رقم آخر',o.last4||'—'],['پیگیری',o.rrn||'—'],['مرجع',o.ref||'—'],
+    ['زمان',o.timeRaw||'—'],['زمان UTC',o.time?DT(o.time):'—']])+
+    (o.amount!=null?note('مبلغ با موفقیت استخراج شد. می‌توانید این پیامک را به‌عنوان شاهد بانکی ثبت کنید.','o'):note('مبلغ استخراج نشد. متن کامل را بچسبانید.','e'));
+}
+/* ── ثبت شاهد از پیامک (جایگزین مودال قبلی) ── */
+function smsEvidenceModal(intentId,amt,card){
+  mOpen('ثبت شاهد از پیامک بانکی',
+    note('متن پیامک واریز را بچسبانید. مبلغ، کارت، پیگیری و زمان استخراج و به‌عنوان شاهد بانکی ثبت می‌شود.','i')+
+    taf('zeText','متن پیامک','','حساب9696084444\nمبلغ10,000,000\nمانده15,751,398\n04/06/17-13:43','zbk-ltr')+
+    '<div class="zbk-row"><span class="l">واحد مبلغ</span><select id="zeUnit"><option value="toman"'+(BK.unit==='toman'?' selected':'')+'>تومان</option><option value="rial"'+(BK.unit==='rial'?' selected':'')+'>ریال</option></select></div>'+
+    bt('zeParse','خواندن پیامک','t','')+
+    '<div id="zeOut"></div>'+
+    fld('zeAmt','مبلغ نهایی (ریال) — قابل اصلاح',amt||'','','zbk-num')+
+    fld('zeCard','کارت مقصد',card||'','','zbk-ltr')+
+    '<div class="zbk-g2">'+fld('zeLast4','۴ رقم آخر مبدأ','','','zbk-ltr')+fld('zeRrn','پیگیری / مرجع','','','zbk-ltr')+'</div>'+
+    fld('zeTime','زمان رویداد (خودکار از پیامک)','','','zbk-ltr'),
+    bt('zeSave','ثبت شاهد','p',' data-id="'+E(intentId||'')+'"')+'<span class="sp"></span>'+bt('close','بستن','',''),true);
+}
+/* ── راهنمای فوروارد ── */
+function fwdModal(){
+  mOpen('فوروارد خودکار پیامک',load(),bt('close','بستن','',''),true);
+  CALL('peSmsSetup',TK()).then(function(r){
+    mBody(note('اپ فوروارد پیامک باید یک POST به آدرس زیر بفرستد. متن پیامک در فیلد text قرار می‌گیرد.','i')+
+      '<div class="zbk-f"><label>Endpoint</label><div class="zbk-ltr" style="background:#060B1B;border:1px solid #1B294C;border-radius:10px;padding:10px;font:11px/1.8 monospace;color:#C6D2EE;word-break:break-all">'+E(r.endpoint||'—')+'</div></div>'+
+      '<div class="zbk-f"><label>Body</label><div class="zbk-ltr" style="background:#060B1B;border:1px solid #1B294C;border-radius:10px;padding:10px;font:11px/1.8 monospace;color:#C6D2EE;white-space:pre-wrap">'+E(JSON.stringify(r.sample,null,2))+'</div></div>'+
+      fld('zfSec','رمز وبهوک',r.secret||'','حداقل ۱۲ کاراکتر','zbk-ltr'));
+    mFoot(bt('zfSave','ذخیره رمز','p','')+'<span class="sp"></span>'+bt('close','بستن','',''));
+  }).catch(function(e){mBody(note(E(e.message),'e'));});
+}
+
+/* ── رویدادها ── */
+D.addEventListener('click',function(e){
+  var el=e.target.closest('[data-zbk]');if(!el)return;
+  var a=el.getAttribute('data-zbk'),id=el.getAttribute('data-id'),type=el.getAttribute('data-type');
+  e.preventDefault();e.stopPropagation();
+  if(a==='close')return mClose();
+  if(a==='refresh'){if(window.render)window.render();return;}
+  if(a==='tab'){BK.tab=el.getAttribute('data-t');if(window.render)window.render();return;}
+  if(a==='sw'){var on=el.getAttribute('aria-checked')==='true';el.setAttribute('aria-checked',on?'false':'true');
+    if(id&&id.indexOf('st-')===0){var accId=id.slice(3);
+      CALL('bkToggleAccount',accId,!on,TK()).then(function(){beep(on?'off':'on');if(window.render)window.render();}).catch(function(x){el.setAttribute('aria-checked',on?'true':'false');toast(x.message,'err');});}
+    return;}
+  if(a==='add')return accModal(type,'');
+  if(a==='edit')return accModal(type,id);
+  if(a==='default'){CALL('bkSetDefault',id,TK()).then(function(){beep('ok');toast('پیش‌فرض شد.','ok');if(window.render)window.render();}).catch(function(x){toast(x.message,'err');});return;}
+  if(a==='del'){if(!window.confirm('این حساب حذف (غیرفعال) شود؟'))return;
+    CALL('bkDeleteAccount',id,TK()).then(function(){beep('pop');toast('حذف شد.','ok');if(window.render)window.render();}).catch(function(x){toast(x.message,'err');});return;}
+  if(a==='saveAcc'){
+    var num=q('#zaNum').value;
+    if(type==='card'&&!luhn(num)){toast('شماره کارت نامعتبر است.','err');return;}
+    if(type==='iban'&&!ibanOk(num)){toast('شبا نامعتبر است.','err');return;}
+    if(!q('#zaOwner').value.trim()){toast('نام صاحب حساب الزامی است.','err');return;}
+    el.disabled=true;el.textContent='در حال ذخیره…';
+    CALL('bkSaveAccount',{rowIndex:id?(BK.cards.concat(BK.ibans).filter(function(y){return y.id===id;})[0]||{}).rowIndex:null,
+      type:type,number:num,ownerName:q('#zaOwner').value,bankName:q('#zaBank').value,bankCode:'',
+      status:q('[data-id="zaActive"]').getAttribute('aria-checked')==='true'?'فعال':'غیرفعال',
+      isDefault:q('[data-id="zaDefault"]').getAttribute('aria-checked')==='true',
+      countCap:N(q('#zaCount').value),amountCap:N(q('#zaAmount').value),sort:N(q('#zaSort').value)||1,note:q('#zaNote').value},TK())
+    .then(function(r){beep('up');mClose();toast(r.message||'ذخیره شد.','ok');if(window.render)window.render();})
+    .catch(function(x){el.disabled=false;el.textContent='ذخیره';toast(x.message,'err');});return;}
+  if(a==='saveSet'){
+    var map={};qa('[data-zset]').forEach(function(i){map[i.getAttribute('data-zset')]=i.value;});
+    qa('.zbk-sw[data-id^="set-"]').forEach(function(s){map[s.getAttribute('data-id').slice(4)]=s.getAttribute('aria-checked')==='true'?'بله':'خیر';});
+    el.disabled=true;el.textContent='در حال ذخیره…';
+    CALL('bkSavePaySettings',map,TK()).then(function(r){beep('up');el.disabled=false;el.textContent='ذخیره تنظیمات';toast(r.message||'ذخیره شد.','ok');if(window.render)window.render();})
+    .catch(function(x){el.disabled=false;el.textContent='ذخیره تنظیمات';toast(x.message,'err');});return;}
+  if(a==='smsTest')return smsTestModal();
+  if(a==='smsFwd')return fwdModal();
+  if(a==='parse'){var o=parseBankSms(q('#ztText').value,q('#ztUnit').value);q('#ztOut').innerHTML=renderParse(o);beep('tick');return;}
+  if(a==='zfSave'){var v=q('#zfSec').value.trim();if(v.length<12){toast('رمز حداقل ۱۲ کاراکتر.','err');return;}
+    CALL('peSetSmsSecret',v,TK()).then(function(){beep('ok');toast('رمز ذخیره شد.','ok');fwdModal();}).catch(function(x){toast(x.message,'err');});return;}
+  if(a==='zeParse'){var o=parseBankSms(q('#zeText').value,q('#zeUnit').value);
+    q('#zeOut').innerHTML=renderParse(o);
+    if(o.amount!=null)q('#zeAmt').value=o.amount;
+    if(o.card)q('#zeCard').value=o.card;
+    if(o.last4)q('#zeLast4').value=o.last4;
+    if(o.rrn||o.ref)q('#zeRrn').value=o.rrn||o.ref;
+    if(o.time)q('#zeTime').value=o.time;
+    window.__zeParsed=o;beep('tick');return;}
+  if(a==='zeSave'){
+    var amt=N(q('#zeAmt').value),tm=q('#zeTime').value||((window.__zeParsed||{}).time);
+    if(!(amt>0)){toast('مبلغ معتبر نیست.','err');return;}
+    if(!tm){toast('زمان رویداد مشخص نیست.','err');return;}
+    el.disabled=true;el.textContent='در حال ثبت…';
+    CALL('peIngestBankEvent',{source:'sms',channel:'admin-panel',raw:q('#zeText').value,
+      amountRials:amt,destCard:q('#zeCard').value,last4:q('#zeLast4').value,rrn:q('#zeRrn').value,ref:q('#zeRrn').value,
+      time:tm,precision:'minute',confidence:90,note:'ثبت از پیامک توسط ادمین'},TK())
+    .then(function(r){beep('up');mClose();toast(r.duplicate?'این شاهد قبلاً ثبت شده بود.':'شاهد بانکی ثبت شد.','ok');
+      if(id&&typeof window.zp6OpenReview==='function')window.zp6OpenReview(id);
+      else if(window.render)window.render();})
+    .catch(function(x){el.disabled=false;el.textContent='ثبت شاهد';toast(x.message,'err');});return;}
+},true);
+/* گرفتن دکمه «ثبت از پیامک» از پچ قبلی */
+D.addEventListener('click',function(e){
+  var el=e.target.closest('[data-zp6="sms"],[data-zpay="sms"]');
+  if(el){e.preventDefault();e.stopImmediatePropagation();
+    smsEvidenceModal(el.getAttribute('data-id'),el.getAttribute('data-amt'),el.getAttribute('data-card'));}
+},true);
+window.zbkSmsEvidence=smsEvidenceModal;
+function boot(){bankInit();}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+console.log('[zbk] تنظیمات بانکی + پارسر پیامک فعال شد.');
+})();
+</script>
 </body>
 </html>
