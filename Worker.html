@@ -1996,11 +1996,11 @@ function renderUpload(o){
    '<div id="cwDrop" style="border:2px dashed #25355C;border-radius:14px;padding:22px;text-align:center;cursor:pointer;color:#93A0C2;font-size:12px;margin-bottom:12px">تصویر فیش را اینجا بکشید یا کلیک کنید (JPG/PNG/WebP، حداکثر ۵MB)</div>'+
    '<input type="file" id="cwFile" accept="image/jpeg,image/png,image/webp" style="display:none">'+
    '<div id="cwPrev" style="margin-bottom:12px"></div>'+
-   '<div class="field" style="margin-bottom:12px"><label style="font-size:11.5px;font-weight:800;color:#93A0C2;display:block;margin-bottom:6px">متن فیش (برای خواندن خودکار — اختیاری)</label>'+
-   '<textarea id="cwText" rows="4" style="width:100%;padding:10px 13px;border-radius:12px;border:1px solid #1B294C;background:#0A1529;color:#E9EEFC;font:400 12px Vazirmatn;direction:ltr;text-align:left" placeholder="متن فیش را اینجا بچسبانید…"></textarea>'+
+   '<div class="field" style="margin-bottom:12px"><label style="font-size:11.5px;font-weight:800;color:#93A0C2;display:block;margin-bottom:6px">توضیحات همراه تصویر (در کانال بله نمایش داده می‌شود)</label>'+
+   '<textarea id="cwText" rows="4" style="width:100%;padding:10px 13px;border-radius:12px;border:1px solid #1B294C;background:#0A1529;color:#E9EEFC;font:400 12px Vazirmatn;direction:ltr;text-align:left" placeholder="توضیحات موردنظر برای نمایش زیر تصویر را بنویسید…"></textarea>'+
    '<button id="cwParse" style="margin-top:6px;padding:6px 12px;border-radius:8px;border:1px solid #25355C;background:#111E3C;color:#C6D2EE;cursor:pointer;font:700 11px Vazirmatn">خواندن متن فیش</button></div>'+
    '<div id="cwParsed" style="margin-bottom:12px"></div>'+
-   '<button id="cwSubmit" style="width:100%;min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503;font:800 13px Vazirmatn;cursor:pointer" disabled>ثبت فیش</button>'+
+   '<button id="cwSubmit" style="width:100%;min-height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#FF6B1A,#FFB25E);color:#221503;font:800 13px Vazirmatn;cursor:pointer" disabled>تأیید و ارسال فیش</button>'+
    '</div>');
   bindX();
   var drop=q('#cwDrop'),file=q('#cwFile');
@@ -2044,7 +2044,8 @@ function renderUpload(o){
   });
   q('#cwSubmit').addEventListener('click',function(){
     if(!CW.receiptData){toast('فیش را آپلود کنید.','err');return;}
-    var b=q('#cwSubmit');b.disabled=true;b.textContent='در حال ثبت…';
+    if(!window.confirm('تصویر فیش و متن توضیحات همراه آن به کانال بله ارسال شود؟'))return;
+    var b=q('#cwSubmit');b.disabled=true;b.textContent='در حال ارسال تصویر و توضیحات…';
     call('pcUploadReceipt',CW.intent.intentId,CW.receiptData,q('#cwText').value.trim(),o.token).then(function(r){
       beep('up');
       modal(head('فیش ثبت شد')+
@@ -2341,8 +2342,8 @@ function uploadModal(intentId){
     note('تصویر فیش واقعی را آپلود کنید. شارژ پس از تطبیق با شاهد بانکی توسط ادمین قطعی می‌شود.','info')+
     '<div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:11px;font-weight:800;color:#93A0C2">تصویر فیش</label><input type="file" id="zvRcFile" accept="image/jpeg,image/png,image/webp" style="color:#93A0C2;font-size:12px"></div>'+
     '<div id="zvRcPrev"></div>'+
-    ta('zvRcText','متن فیش (اختیاری — برای خواندن خودکار)','','متن فیش را اینجا بچسبانید'))+
-    mf(bt('uploadSave','ثبت فیش','p',' data-id="'+E(intentId)+'"')+bt('close','انصراف','','')),false);
+    ta('zvRcText','توضیحات همراه تصویر (در کانال بله نمایش داده می‌شود)','','توضیحات موردنظر برای نمایش زیر تصویر را بنویسید'))+
+    mf(bt('uploadSave','تأیید و ارسال فیش','p',' data-id="'+E(intentId)+'"')+bt('close','انصراف','','')),false);
   var f=q('#zvRcFile');
   if(f)f.addEventListener('change',function(){
     var file=f.files[0];if(!file)return;
@@ -2417,7 +2418,8 @@ D.addEventListener('click',function(e){
     .catch(function(x){toast(x.message,'err');});return;}
   if(a==='uploadSave'){
     if(!window.__zvRcData){toast('تصویر فیش را انتخاب کنید.','err');return;}
-    el.disabled=true;el.textContent='در حال ثبت…';
+    if(!window.confirm('تصویر فیش و متن توضیحات همراه آن به کانال بله ارسال شود؟'))return;
+    el.disabled=true;el.textContent='در حال ارسال تصویر و توضیحات…';
     CALL('pcUploadReceipt',id,window.__zvRcData,q('#zvRcText').value,TK())
     .then(function(r){beep('up');closeM();window.__zvRcData=null;toast(r.message||'فیش ثبت شد.','ok');loadMine(o);})
     .catch(function(x){el.disabled=false;el.textContent='ثبت فیش';toast(x.message,'err');});return;}
@@ -2640,7 +2642,7 @@ function manualModal(){
   if(!o){toast('ابتدا وارد پنل شوید.','err');return;}
   mOpen('ورود اطلاعات فیش واریز',
     '<div class="zwf-note i">اگر متن فیش خوانده نمی‌شود، اطلاعات را از روی تصویر فیش وارد کنید. این داده‌ها همان چیزی است که پارسر استخراج می‌کند و برای تطبیق با شاهد بانکی استفاده می‌شود.</div>'+
-    '<div class="zwf-f"><label>متن فیش (اختیاری — برای خواندن خودکار)</label><textarea id="zwfRaw" class="zwf-ltr" placeholder="متن فیش را اینجا بچسبانید…"></textarea></div>'+
+    '<div class="zwf-f"><label>متن فیش (اختیاری — برای خواندن خودکار)</label><textarea id="zwfRaw" class="zwf-ltr" placeholder="توضیحات موردنظر برای نمایش زیر تصویر را بنویسید…"></textarea></div>'+
     '<div>'+bt('parse','خواندن متن فیش','')+'</div>'+
     '<div id="zwfParsed"></div>'+
     '<div class="zwf-grid">'+
@@ -2706,6 +2708,7 @@ function saveManual(){
       lines.forEach(function(l,i){x.fillStyle='#93A0C2';x.fillText(l[0],860,130+i*70);x.fillStyle='#E9EEFC';x.fillText(String(l[1]),860,162+i*70);});
       img=c.toDataURL('image/jpeg',0.9);
     }
+    if(!window.confirm('تصویر اطلاعات واردشده و توضیحات آن به کانال بله ارسال شود؟'))return;
     return CALL('pcUploadReceipt',target.intentId,img,text,TK()).then(function(res){
       beep('up');mClose();
       toast(res.message||'اطلاعات فیش ثبت شد. در صف بررسی ادمین است.','ok');
