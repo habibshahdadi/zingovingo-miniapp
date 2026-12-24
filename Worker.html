@@ -334,6 +334,28 @@ html.rail .uchip{flex-direction:row;padding:9px 10px}html.rail .uchip>div:not(.a
 .ltab.on{background:var(--grad);color:#221503}
 .ltab:hover:not(.on){background:rgba(255,107,26,.08)}
 </style>
+<style>
+
+/* Wallet parity + mobile topbar cleanup */
+@media(max-width:1120px){
+  .topbar>[data-act="rail"]{display:none!important}
+}
+@media(max-width:760px){
+  #page .wallet-overview{grid-template-columns:1fr!important;gap:12px!important}
+  #page .wallet-kpis{grid-template-columns:1fr 1fr!important;gap:9px!important}
+  #page .wallet-overview .wcard{min-width:0}
+  #page .wallet-overview .bal{overflow-wrap:anywhere}
+  #page .wallet-overview .wfigs{grid-template-columns:1fr 1fr!important}
+  #page .wallet-overview .btn{flex:1 1 auto;min-width:0}
+  #page .tw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #page .tw table{min-width:760px}
+}
+@media(max-width:420px){
+  #page .wallet-kpis{grid-template-columns:1fr!important}
+  #page .wallet-overview .wfigs{grid-template-columns:1fr 1fr!important}
+}
+
+</style>
 </head>
 <body>
 <script>
@@ -902,34 +924,38 @@ return '<div class="blockitem">'+icon(b.kind==='approval'?'clock':'cards',16)+'<
 btn('go','تأیید کارفرما','checkC','btn-s',' data-page="approvals"')+
 '<button class="btn btn-s" data-act="mclose">باشه، فعال می‌مانم</button></div>');}
 function pgWallet(){
-return call('workerGetWallet',TOKEN).then(function(r){WAL=r.wallet;paintUser();
-var w=r.wallet,items=r.items||[];
-var h=head('کیف پول','موجودی، شارژ و برداشت',btn('wTopup','افزایش موجودی','plus','btn-p')+btn('wWithdraw','برداشت','dl','btn-t')+btn('refresh','بروزرسانی','undo','btn-s'));
-h+='<div class="grid" style="grid-template-columns:1.3fr 1fr;margin-bottom:15px"><div class="wcard">'+
-'<small>موجودی کل</small><div class="bal">'+fa(grp(w.balance))+' <span style="font-size:14px">ریال</span></div>'+
-'<small>معادل '+toman(w.balance)+' · شناسه: '+(w.walletId?esc(w.walletId):'—')+'</small>'+
-'<div class="wfigs"><div class="wfig"><small>قابل برداشت</small><b>'+fa(grp(w.available))+'</b></div>'+
-'<div class="wfig"><small>رزرو شده</small><b>'+fa(grp(w.reserved))+'</b></div>'+
-'<div class="wfig"><small>مجموع واریز</small><b>'+fa(grp(w.credit))+'</b></div>'+
-'<div class="wfig"><small>مجموع برداشت</small><b>'+fa(grp(w.debit))+'</b></div></div>'+
+return call('workerGetWallet',TOKEN).then(function(r){
+WAL=r.wallet||WAL||{};paintUser();
+var w=WAL,items=r.items||[];
+var pend=items.filter(function(t){return t.status==='در انتظار';});
+var h=head('کیف پول','موجودی، شارژ و برداشت',
+btn('wTopup','افزایش موجودی','plus','btn-p')+
+btn('wWithdraw','درخواست برداشت','dl','btn-t')+
+btn('go','گزارش تراکنش‌ها','finance','btn-s',' data-page="finance"')+
+btn('refresh','بروزرسانی','undo','btn-s'));
+h+='<div class="grid wallet-overview" style="grid-template-columns:1.25fr 1fr;margin-bottom:15px"><div class="wcard">'+
+'<small>موجودی کل</small><div class="bal">'+fa(grp(w.balance||0))+' <span style="font-size:14px">ریال</span></div>'+
+'<small>معادل '+toman(w.balance||0)+' · شناسه: '+esc(w.walletId||'—')+'</small>'+
+'<div class="wfigs"><div class="wfig"><small>قابل برداشت</small><b>'+fa(grp(w.available!=null?w.available:(w.balance||0)))+'</b></div>'+
+'<div class="wfig"><small>رزرو شده</small><b>'+fa(grp(w.reserved||0))+'</b></div>'+
+'<div class="wfig"><small>مجموع واریز</small><b>'+fa(grp(w.credit||0))+'</b></div>'+
+'<div class="wfig"><small>مجموع برداشت</small><b>'+fa(grp(w.debit||0))+'</b></div></div>'+
 '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
-btn('wTopup','افزایش موجودی','plus','btn-p')+btn('wWithdraw','درخواست برداشت','dl','btn-s')+
+btn('wTopup','افزایش موجودی','plus','btn-p')+
+btn('wWithdraw','درخواست برداشت','dl','btn-s')+
 '<button class="btn btn-s" data-act="go" data-page="finance">'+icon('finance','width:15px;height:15px')+' گزارش تراکنش‌ها</button></div></div>'+
-'<div class="grid" style="grid-template-columns:1fr 1fr">'+
-kpi('شارژ در انتظار',fa(r.pendingTopup||0),'clock','var(--amber)','تأیید مالی')+
-kpi('برداشت در انتظار',fa(r.pendingWithdraw||0),'dl','var(--violet)','رزرو شده')+
+'<div class="grid wallet-kpis" style="grid-template-columns:1fr 1fr">'+
+kpi('در انتظار تأیید',fa(pend.length),'clock','var(--amber)','تراکنش')+
+kpi('تراکنش‌ها',fa(items.length),'list','var(--blue)','در کل')+
 kpi('آخرین واریز',w.lastDepositAt?ago(w.lastDepositAt):'—','up','var(--green)','')+
-kpi('آخرین برداشت',w.lastWithdrawAt?ago(w.lastWithdrawAt):'—','dl','var(--blue)','')+'</div></div>';
-h+='<div class="banner info">'+icon('info',16)+'<div class="sp">'+esc(r.note||'')+' · حداقل شارژ '+money(r.minTopup)+' · حداقل برداشت '+money(r.minWithdraw)+'</div></div>';
-h+='<div class="card pad"><div class="sec-t" style="margin-top:0">'+icon('clock',14)+' تراکنش‌های اخیر ('+fa(items.length)+')</div>'+
+kpi('آخرین برداشت',w.lastWithdrawAt?ago(w.lastWithdrawAt):'—','dl','var(--violet)','')+'</div></div>';
+h+='<div class="card pad"><div class="sec-t" style="margin-top:0">'+icon('list',15)+' تراکنش‌های اخیر ('+fa(items.length)+')</div><div style="margin-top:11px">'+
 (items.length?'<div class="tw"><table class="tb"><thead><tr><th>شناسه</th><th>نوع</th><th>مبلغ</th><th>روش</th><th>وضعیت</th><th>زمان</th><th>مانده</th><th></th></tr></thead><tbody>'+
-items.slice(0,25).map(function(t){
-return '<tr><td class="ltr">'+esc(t.id)+'</td><td>'+esc(t.type)+'</td>'+
+items.slice(0,30).map(function(t){return '<tr><td class="ltr">'+esc(t.id)+'</td><td>'+esc(t.type)+'</td>'+
 '<td class="num '+(t.direction==='in'?'tx-in':'tx-out')+'">'+(t.direction==='in'?'+':'−')+money(t.amount)+'</td>'+
-'<td>'+esc(t.method||'—')+'</td><td>'+pill(t.status)+'</td><td>'+jDT(t.createdAt)+'</td>'+
-'<td class="num">'+fa(grp(t.balanceAfter))+'</td>'+
-'<td>'+(t.status==='در انتظار'?ibtn('wCancel','x','لغو',' data-id="'+esc(t.id)+'"'):'')+'</td></tr>';}).join('')+
-'</tbody></table></div>':'<p class="sub">تراکنشی ثبت نشده است.</p>')+'</div>';
+'<td>'+esc(t.method||'—')+'</td><td>'+pill(t.status)+'</td><td>'+jDT(t.createdAt)+'</td><td class="num">'+fa(grp(t.balanceAfter))+'</td>'+
+'<td>'+(t.status==='در انتظار'?ibtn('wCancel','x','لغو',' data-id="'+esc(t.id)+'"'):'')+'</td></tr>';}).join('')+'</tbody></table></div>'
+:'<div class="empty" style="padding:24px;text-align:center"><p class="sub">تراکنشی ثبت نشده است.</p><div style="margin-top:10px">'+btn('wTopup','افزایش موجودی','plus','btn-p btn-sm')+'</div></div>')+'</div></div>';
 return h;});}
 function wTopupModal(){
 var w=WAL||{balance:0};
