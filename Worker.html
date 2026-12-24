@@ -2338,12 +2338,12 @@ function loadMine(o){
   }).catch(function(e){el.innerHTML='<div style="padding:16px;color:#FF7A72;font-size:12px">'+E(e.message)+'</div>';});
 }
 function uploadModal(intentId){
-  modal(mh('آپلود فیش واریز')+mb(
+  modal(mh('آپلود فیش واریز')+'<div style="padding:16px 18px;display:flex;flex-direction:column;gap:13px;max-height:calc(90vh - 145px);min-height:0;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box">'+
     note('تصویر فیش واقعی را آپلود کنید. شارژ پس از تطبیق با شاهد بانکی توسط ادمین قطعی می‌شود.','info')+
     '<div style="display:flex;flex-direction:column;gap:5px"><label style="font-size:11px;font-weight:800;color:#93A0C2">تصویر فیش</label><input type="file" id="zvRcFile" accept="image/jpeg,image/png,image/webp" style="color:#93A0C2;font-size:12px"></div>'+
     '<div id="zvRcPrev"></div>'+
-    ta('zvRcText','توضیحات همراه تصویر (در کانال بله نمایش داده می‌شود)','','توضیحات موردنظر برای نمایش زیر تصویر را بنویسید'))+
-    mf(bt('uploadSave','تأیید و ارسال فیش','p',' data-id="'+E(intentId)+'"')+bt('close','انصراف','','')),false);
+    ta('zvRcText','توضیحات همراه تصویر (در کانال بله نمایش داده می‌شود)','','توضیحات موردنظر برای نمایش زیر تصویر را بنویسید')+'</div>'+
+    '<div style="position:sticky;bottom:0;z-index:2;padding:12px 18px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #1B294C;display:flex;gap:8px;flex-wrap:wrap;background:#0A1529;box-sizing:border-box">'+bt('uploadSave','تأیید و ارسال فیش','p',' data-id="'+E(intentId)+'"')+bt('close','انصراف','','')+'</div>',false);
   var f=q('#zvRcFile');
   if(f)f.addEventListener('change',function(){
     var file=f.files[0];if(!file)return;
@@ -2355,7 +2355,7 @@ function uploadModal(intentId){
       if(w>max||h>max){var sc=max/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc);}
       var c=D.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
       window.__zvRcData=c.toDataURL('image/jpeg',0.85);
-      q('#zvRcPrev').innerHTML='<img src="'+window.__zvRcData+'" style="max-width:100%;border-radius:11px;border:1px solid #1B294C">';
+      q('#zvRcPrev').innerHTML='<div style="display:flex;justify-content:center;align-items:center;max-height:32vh;overflow:hidden;background:#081226;border:1px solid #1B294C;border-radius:11px;padding:5px;box-sizing:border-box"><img src="'+window.__zvRcData+'" style="display:block;width:auto;max-width:100%;height:auto;max-height:30vh;object-fit:contain;border-radius:7px"></div>';
     };im.src=rd.result;};
     rd.readAsDataURL(file);
   });
