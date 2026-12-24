@@ -1558,7 +1558,7 @@ rateStep:function(d){var m=mineOf(d.id);if(!m)return;var row=$('[data-row="'+d.i
 rateSet(d.id,num(inp?inp.value:m.rate)+(+d.dir)*stepFor(num(m.rate)));},
 rateSave:function(d){return rateSave(d.id);},
 bulkPct:function(d){return bulkPct(+d.p);},toCeil:toCeil,
-wTopup:wTopupModal,wWithdraw:wWithdrawModal,
+wTopup:function(){if(typeof window.zvOpenCharge==='function')return window.zvOpenCharge();toast('err','فرایند شارژ کیف پول در دسترس نیست؛ صفحه را تازه‌سازی کنید.');},wWithdraw:wWithdrawModal,
 wCancel:function(d){confirmBox('لغو تراکنش','این تراکنش در انتظار لغو شود؟',function(){
 call('workerCancelWalletTx',d.id,TOKEN).then(function(r){toast('ok',esc((r&&r.message)||'لغو شد.'));return loadWallet().then(render);})
 .catch(function(e){toast('err',esc(e.message));});},'بله، لغو شود');},
