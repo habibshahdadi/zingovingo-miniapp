@@ -46,12 +46,14 @@ svg.ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke
 .kpi .l{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:8px}
 .kpi .v{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
 .kpi .s{font-size:10px;color:var(--muted)}
-.hero{background:var(--hero);color:#fff;border-radius:19px;padding:22px 24px;position:relative;overflow:hidden;margin-bottom:15px}
-.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 88% 16%,rgba(255,107,26,.42),transparent 60%)}
+.hero{background:var(--hero);color:#fff;border-radius:20px;padding:24px 26px;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:var(--sh)}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 88% 16%,rgba(255,107,26,.42),transparent 60%),radial-gradient(320px 200px at 8% 112%,rgba(15,163,163,.32),transparent 60%)}
+.hero:after{content:"";position:absolute;inset:0;opacity:.15;background-image:radial-gradient(rgba(255,255,255,.85) 1px,transparent 1px);background-size:22px 22px}
 .hero>*{position:relative;z-index:1}.hero h2{font-size:20px;font-weight:900}
 .hero p{color:#D5DEF6;font-size:12px;margin-top:4px;max-width:780px}
 .hero .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .hero .btn-s{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22);color:#fff}
+.hero .dchip{position:absolute;left:24px;top:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);padding:6px 13px;border-radius:12px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:7px}
 .inp{width:100%;min-height:37px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:12.5px;color:var(--ink)}
 .inp:focus{outline:none;border-color:rgba(255,107,26,.6);box-shadow:0 0 0 3px rgba(255,107,26,.13)}
 .inp.bad{border-color:var(--red)}.inp[readonly]{background:rgba(255,107,26,.08);border-color:rgba(255,107,26,.28);color:var(--brandDeep);font-weight:700}
@@ -369,6 +371,15 @@ html.rail .uchip{flex-direction:row;padding:9px 10px}html.rail .uchip>div:not(.a
   #page .wallet-overview .wfigs{grid-template-columns:1fr 1fr!important}
 }
 
+</style>
+
+<style id="worker-dashboard-welcome-parity">
+.hero:after{content:"";position:absolute;inset:0;opacity:.15;background-image:radial-gradient(rgba(255,255,255,.85) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.hero .dchip{z-index:2}
+@media(max-width:700px){
+  .hero .dchip{display:inline-flex;position:relative;left:auto;top:auto;margin:0 0 10px;padding:5px 10px;font-size:10.5px}
+  .hero{padding:18px 16px}
+}
 </style>
 </head>
 <body>
@@ -1475,7 +1486,7 @@ if(r[3])setMine(r[3]);
 if(d.wallet){WAL=d.wallet;}
 var fresh=POOL.filter(function(o){return !o.myBid;}).length;
 var hr=new Date().getHours(),greet=hr<12?'صبح بخیر':hr<17?'ظهر بخیر':'عصر بخیر';
-var h='<div class="hero"><h2>'+greet+'، '+esc(String(USER.name||'').split(' ')[0])+'</h2>'+
+var h='<div class="hero"><span class="dchip">'+icon('cal',14)+' '+faDate()+'</span><h2>'+greet+'، <span style="color:#FFB25E">'+esc(String(USER.name||'').split(' ')[0])+'</span></h2>'+
 '<p>'+fa(MINE.length)+' خدمت فعال · '+fa(fresh)+' سفارش تازه · '+fa(d.pendingApprovals||0)+' درخواست در انتظار تأیید</p>'+
 '<div class="acts">'+btn('go','خدمات و نرخ‌ها','layers','btn-p',' data-page="services"')+
 '<button class="btn btn-s" data-act="go" data-page="wallet">'+icon('wallet','width:15px;height:15px')+' کیف پول</button>'+
