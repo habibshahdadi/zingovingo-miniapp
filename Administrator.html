@@ -4121,7 +4121,9 @@ function reviewModal(intentId){
     var rc=r[0].receipt,m=r[1].match||{candidates:[],route:'hold'};
     var A='<div style="flex:1;min-width:260px">'+
       '<div style="font-size:12px;font-weight:900;color:#FFB25E;margin-bottom:8px">ادعای کاربر (Evidence A)</div>'+
-      (rc&&rc.url?'<img src="'+E(rc.url)+'" style="width:100%;border-radius:11px;border:1px solid #1B294C;margin-bottom:9px" alt="فیش">':note('فیشی آپلود نشده است.','warn'))+
+      (rc&&rc.dataUrl
+  ? '<img src="'+E(rc.dataUrl)+'" style="width:100%;border-radius:11px;border:1px solid #1B294C;margin-bottom:9px" alt="فیش">'
+  : note(rc&&rc.error ? 'خطای دریافت تصویر: '+E(rc.error) : 'تصویر فیش در دسترس نیست.','warn'))+
       kv([['مبلغ ادعایی',rc&&rc.amount?RL(rc.amount):'—'],['کارت مقصد',rc?E(rc.destCard):'—'],
           ['کد پیگیری',rc?FA(rc.tracking||'—'):'—'],['شماره مرجع',rc?FA(rc.reference||'—'):'—'],
           ['زمان ادعایی',rc&&rc.parsed?E(rc.parsed.claimedTimeRaw||'—'):'—'],['وضعیت ادعایی',rc?E(rc.claimedStatus):'—']])+
