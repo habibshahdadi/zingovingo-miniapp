@@ -5076,6 +5076,69 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 console.log('[zbk] تنظیمات بانکی + پارسر پیامک فعال شد.');
 })();
 </script>
+<script>
+/* ZingoVingo — Specialist plan commission editor */
+(function(){
+'use strict';
+if(window.__zvPlanCommissionUI)return;window.__zvPlanCommissionUI=true;
+var $=function(s,r){return (r||document).querySelector(s);};
+var esc=window.esc||function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var fa=window.fa||function(v){return String(v==null?'':v).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[+d];});};
+function token(){return window.TOKEN||'';}
+function apiCall(fn){var a=[].slice.call(arguments,1);if(typeof window.api!=='function')return Promise.reject(new Error('اتصال API پنل ادمین در دسترس نیست.'));return window.api.apply(null,[fn].concat(a));}
+function notify(msg,type){if(typeof window.toast==='function')window.toast(msg,type||'info');else alert(msg);}
+function load(){
+  var page=$('#page');if(!page)return;
+  page.innerHTML='<div class="card" style="padding:24px;text-align:center">در حال دریافت پلن‌ها…</div>';
+  return apiCall('admGetSpecialistPlans',token()).then(function(r){
+    var items=r.items||[];
+    var html='<div class="card" style="padding:18px;margin-bottom:14px"><div style="font-weight:900;font-size:16px">مدیریت پلن‌های متخصصان</div><div class="sub" style="margin-top:7px;line-height:1.9">درصد کارمزد هر پلن از مبلغ ناخالص قرارداد متخصص محاسبه می‌شود. نرخ در زمان پذیرش پیشنهاد در قرارداد امانی ثبت و برای همان سفارش ثابت می‌ماند. پلن Starter در شروع با ۳۰٪ تنظیم شده است.</div></div>';
+    html+='<div class="card" style="padding:0;overflow:hidden"><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:1120px"><thead><tr style="background:var(--surface2,var(--surf2,#111E3C));text-align:right"><th style="padding:13px">پلن</th><th style="padding:13px">دامنه</th><th style="padding:13px">Markup</th><th style="padding:13px">کارمزد پلتفرم</th><th style="padding:13px">ماهانه</th><th style="padding:13px">۶ ماهه</th><th style="padding:13px">سالانه</th><th style="padding:13px">وضعیت</th><th style="padding:13px">عملیات</th></tr></thead><tbody>';
+    if(!items.length)html+='<tr><td colspan="9" style="padding:20px;text-align:center">پلنی ثبت نشده است.</td></tr>';
+    items.forEach(function(p){var id=p['Plan-ID']||'',name=p['Plan-Name']||'بدون نام',pct=p['Commission-Pct'];if(pct===''||pct==null)pct=/starter|استارتر/i.test(name)?30:'';
+      html+='<tr style="border-top:1px solid var(--line,#25355C)"><td style="padding:13px"><b>'+esc(name)+'</b><div class="sub" style="font-size:10px">'+esc(id)+'</div></td>'+
+      '<td style="padding:13px">'+esc(p.Scope||'worker')+'</td>'+
+      '<td style="padding:13px"><input class="inp" style="width:80px" type="number" min="0" max="100" step="0.1" value="'+esc(p['Markup-Pct']||0)+'" data-oe-markup="'+esc(id)+'"></td>'+
+      '<td style="padding:13px"><div style="display:flex;align-items:center;gap:7px"><input class="inp" style="width:80px" type="number" min="0" max="100" step="0.1" value="'+esc(pct)+'" data-oe-pct="'+esc(id)+'"><b>٪</b></div></td>'+
+      '<td style="padding:13px"><input class="inp" style="width:105px" type="number" min="0" value="'+esc(p['Price-Monthly']||0)+'" data-oe-month="'+esc(id)+'"></td>'+
+      '<td style="padding:13px"><input class="inp" style="width:105px" type="number" min="0" value="'+esc(p['Price-6Month']||0)+'" data-oe-six="'+esc(id)+'"></td>'+
+      '<td style="padding:13px"><input class="inp" style="width:105px" type="number" min="0" value="'+esc(p['Price-Annual']||0)+'" data-oe-year="'+esc(id)+'"></td>'+
+      '<td style="padding:13px"><select class="inp" data-oe-status="'+esc(id)+'"><option value="فعال" '+((p.Status||'فعال')==='فعال'?'selected':'')+'>فعال</option><option value="غیرفعال" '+(p.Status==='غیرفعال'?'selected':'')+'>غیرفعال</option></select></td>'+
+      '<td style="padding:13px"><button class="btn btn-p btn-sm" data-oe-save="'+esc(id)+'">ذخیره</button></td></tr>'+
+      '<tr style="border-top:0"><td colspan="9" style="padding:0 13px 14px"><label class="sub" style="display:block;margin-bottom:5px">قابلیت‌ها و امکانات پلن (هر قابلیت را با ویرگول جدا کنید)</label><textarea class="inp" rows="2" style="width:100%;resize:vertical" data-oe-features="'+esc(id)+'">'+esc(p.Features||'')+'</textarea></td></tr>';
+    });
+    html+='</tbody></table></div></div><div class="sub" style="margin-top:12px;line-height:1.9">تغییر کارمزد فقط بر سفارش‌هایی اثر می‌گذارد که پس از تغییر، پیشنهادشان پذیرفته شود. قراردادهای امانی قبلی با نرخ ذخیره‌شده خود تسویه خواهند شد.</div>';
+    page.innerHTML=html;
+  }).catch(function(e){page.innerHTML='<div class="card" style="padding:18px;color:#F87171">خطا در دریافت پلن‌ها: '+esc(e.message)+'</div>';});
+}
+function renderPlans(){
+  var t=window.TITLES&&TITLES.plans||['پلن‌های متخصصان','مدیریت اشتراک و کارمزد'];
+  if($('#tbTitle'))$('#tbTitle').textContent=t[0];if($('#tbCrumb'))$('#tbCrumb').textContent='ZingoVingo · '+t[1];
+  if($('#themeBtn')&&typeof window.icon==='function')$('#themeBtn').innerHTML=window.icon(document.documentElement.dataset.theme==='dark'?'sun':'moon');
+  if(typeof window.renderNav==='function')window.renderNav();if(typeof window.paintSideUser==='function')window.paintSideUser();
+  load();
+}
+if(Array.isArray(window.MENU)&&!MENU.some(function(x){return x.id==='plans';})){
+  var ix=MENU.findIndex(function(x){return x.id==='logs';});
+  MENU.splice(ix<0?MENU.length:ix,0,{sec:'اشتراک و درآمد'},{id:'plans',l:'پلن‌های متخصصان',ic:'crown'});
+}
+if(window.TITLES)TITLES.plans=['پلن‌های متخصصان','مدیریت اشتراک و کارمزد'];
+var original=window.render;
+if(typeof original==='function')window.render=function(){if(window.PS&&PS.page==='plans')return renderPlans();return original.apply(this,arguments);};
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-oe-save]');if(!b)return;
+  e.preventDefault();var id=b.getAttribute('data-oe-save'),inp=Array.prototype.slice.call(document.querySelectorAll('[data-oe-pct]')).find(function(x){return x.getAttribute('data-oe-pct')===id;});
+  var pct=inp?Number(inp.value):NaN;
+  var get=function(a){return Array.prototype.slice.call(document.querySelectorAll('['+a+']')).find(function(x){return x.getAttribute(a)===id;});};
+  var mk=get('data-oe-markup'),mo=get('data-oe-month'),sx=get('data-oe-six'),yr=get('data-oe-year'),ft=get('data-oe-features'),st=get('data-oe-status');
+  var payload={planId:id,commissionPct:pct,markupPct:mk?Number(mk.value):0,priceMonthly:mo?Number(mo.value):0,price6Month:sx?Number(sx.value):0,priceAnnual:yr?Number(yr.value):0,features:ft?ft.value:'',status:st?st.value:'فعال'};
+  if(!isFinite(pct)||pct<0||pct>100||!isFinite(payload.markupPct)||payload.markupPct<0||payload.markupPct>100||[payload.priceMonthly,payload.price6Month,payload.priceAnnual].some(function(v){return !isFinite(v)||v<0;})){notify('مقادیر پلن معتبر نیستند.','err');return;}
+  b.disabled=true;b.textContent='در حال ذخیره…';
+  apiCall('admSaveSpecialistPlan',payload,token()).then(function(){notify('تنظیمات پلن ذخیره شد.','ok');return load();})
+  .catch(function(x){notify(x.message||String(x),'err');}).finally(function(){b.disabled=false;b.textContent='ذخیره کارمزد';});
+});
+})();
+</script>
 
 <script>
 /* ZingoVingo Admin — مدیریت درخواست‌های برداشت مشتری و متخصص */
@@ -5225,6 +5288,5 @@ document.addEventListener('change',function(e){
 });
 })();
 </script>
-
 </body>
 </html>
