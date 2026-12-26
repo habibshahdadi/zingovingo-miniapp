@@ -249,12 +249,26 @@ table.tb{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
 .wfig small{display:block;font-size:9.5px;color:#D5DEF6}
 .wfig b{display:block;font-size:13px;font-weight:900;margin-top:2px}
 .tx-in{color:var(--green);font-weight:900}.tx-out{color:var(--red);font-weight:900}
-.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(216px,1fr));gap:13px}
-.plan-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px;position:relative;display:flex;flex-direction:column;gap:8px;overflow:hidden}
-.plan-card:before{content:"";position:absolute;top:0;right:0;left:0;height:5px;background:var(--pc,var(--steel))}
-.plan-card.cur{border-color:var(--pc)}
-.plan-card .mk{font-size:29px;font-weight:900;color:var(--pc,var(--brandDeep))}
-.plan-card h4{font-size:14.5px;font-weight:900}.plan-card .ft{font-size:11px;color:var(--muted);flex:1}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;align-items:stretch;padding:8px 2px 18px}
+.plan-card{--pc:#35D9F2;--glow:rgba(53,217,242,.38);isolation:isolate;background:linear-gradient(155deg,rgba(8,17,43,.98),rgba(13,25,58,.97) 55%,rgba(24,20,62,.98));color:#F7FAFF;border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);border-radius:22px;padding:20px 18px 18px;position:relative;display:flex;flex-direction:column;gap:11px;overflow:hidden;min-height:360px;box-shadow:0 12px 32px rgba(3,9,28,.24),0 0 22px var(--glow);transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease}
+.plan-card:before{content:"";position:absolute;inset:-45% -30%;z-index:-2;background:radial-gradient(ellipse at 50% 38%,var(--glow),transparent 48%);filter:blur(18px);opacity:.75;animation:zvGlowDrift 7s ease-in-out infinite alternate}
+.plan-card:after{content:"";position:absolute;top:-35%;bottom:-35%;left:-65%;width:42%;z-index:-1;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),rgba(255,255,255,.04),transparent);animation:zvLightSweep 8s ease-in-out infinite;pointer-events:none}
+.plan-card:hover{transform:translateY(-7px);box-shadow:0 20px 42px rgba(3,9,28,.36),0 0 34px var(--glow);border-color:var(--pc)}
+.plan-card.cur{outline:2px solid var(--pc);outline-offset:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--pc) 12%,transparent),0 18px 42px rgba(3,9,28,.35),0 0 36px var(--glow)}
+.plan-card .plan-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.plan-card .plan-symbol{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;color:var(--pc);font-size:25px;background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 23%,transparent),rgba(255,255,255,.04));border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);box-shadow:0 0 22px var(--glow);animation:zvSymbolPulse 4s ease-in-out infinite}
+.plan-card .plan-level{font-size:9px;letter-spacing:1.4px;font-weight:900;color:var(--pc);text-transform:uppercase;direction:ltr}
+.plan-card .plan-current{font-size:9px;padding:4px 9px;border-radius:30px;background:color-mix(in srgb,var(--pc) 18%,transparent);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);color:#fff}
+.plan-card h4{font-size:19px;font-weight:900;color:#fff}.plan-card .mk{font-size:34px;line-height:1.15;font-weight:900;color:var(--pc);text-shadow:0 0 20px var(--glow);direction:ltr;text-align:right}
+.plan-card .mk-label{font-size:10px;color:#B9C9E8;margin-top:-7px}.plan-card .plan-price{font-size:22px;font-weight:900;color:#fff}.plan-card .plan-price small{font-size:10px;color:#AFC0E2;font-weight:600}
+.plan-card .ft{font-size:11px;color:#C0CBE2;line-height:2;flex:1;white-space:pre-line}.plan-card .plan-divider{height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pc) 55%,transparent),transparent);margin:2px 0}
+.plan-card .plan-meta{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#B7C6E3}.plan-card .plan-meta b{color:#fff;font-size:12px}.plan-card .btn{border-radius:12px;min-height:42px;box-shadow:0 0 18px var(--glow)}
+.plan-card.wp0{--pc:#53E4D2;--glow:rgba(53,228,210,.32)}.plan-card.wp1{--pc:#39B9FF;--glow:rgba(57,185,255,.36)}.plan-card.wp2{--pc:#B58BFF;--glow:rgba(181,139,255,.38)}.plan-card.wp3{--pc:#FFD36B;--glow:rgba(255,195,76,.4)}.plan-card.wp4{--pc:#FFE6A0;--glow:rgba(255,214,125,.48);background:linear-gradient(155deg,#090D1C,#17172D 58%,#302315)}
+@keyframes zvGlowDrift{0%{transform:translate3d(-5%,2%,0) scale(.92);opacity:.48}100%{transform:translate3d(7%,-5%,0) scale(1.12);opacity:.95}}
+@keyframes zvLightSweep{0%,58%{left:-75%;opacity:0}68%{opacity:.9}88%,100%{left:145%;opacity:0}}
+@keyframes zvSymbolPulse{0%,100%{filter:drop-shadow(0 0 4px var(--glow));transform:scale(1)}50%{filter:drop-shadow(0 0 12px var(--glow));transform:scale(1.045)}}
+@media(max-width:600px){.plan-grid{grid-template-columns:1fr;gap:15px}.plan-card{min-height:330px;padding:18px}.plan-card .mk{font-size:31px}}
+@media(prefers-reduced-motion:reduce){.plan-card,.plan-card:before,.plan-card:after,.plan-card .plan-symbol{animation:none!important;transition:none!important}.plan-card:hover{transform:none}}
 .qring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;position:relative;flex:0 0 112px}
 .qring b{font-size:26px;font-weight:900}.qring small{position:absolute;bottom:22px;font-size:9px;color:var(--muted)}
 .ladder{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
@@ -1287,21 +1301,25 @@ return h;});}
 
 function pgPlans(){
 return call('workerGetPlans',TOKEN).then(function(r){PLANS=r;
-var h=head('پلن و اشتراک','پرداخت از کیف پول آنی است',btn('refresh','بروزرسانی','undo','btn-s'));
+var h=head('پلن و اشتراک','ارتقای جایگاه حرفه‌ای شما در Zingo Vingo',btn('refresh','بروزرسانی','undo','btn-s'));
 if(r.current)h+='<div class="banner ok">'+icon('checkC',17)+'<div class="sp"><b>پلن فعال: '+esc(r.current.planName)+'</b> · '+fa(r.current.markup)+'٪ · انقضا: '+jDisp(r.current.expiresAt)+'</div></div>';
 if(r.pending)h+='<div class="banner warn">'+icon('clock',17)+'<div class="sp"><b>'+fa(r.pending)+' درخواست در انتظار تأیید مالی</b></div></div>';
-if(WAL)h+='<div class="banner info">'+icon('wallet',17)+'<div class="sp">موجودی قابل استفاده کیف پول: <b>'+money(WAL.available)+'</b></div>'+btn('go','کیف پول','wallet','btn-s btn-sm',' data-page="wallet"')+'</div>';
+if(WAL)h+='<div class="banner info">'+icon('wallet',17)+'<div class="sp">موجودی کیف پول: <b>'+money(WAL.balance!==undefined?WAL.balance:WAL.available)+'</b></div>'+btn('go','کیف پول','wallet','btn-s btn-sm',' data-page="wallet"')+'</div>';
 h+='<div class="plan-grid">'+(r.plans||[]).map(function(p){
-var col=p.markup>=50?'#7C4DFF':p.markup>=30?'#D97706':p.markup>0?'#2E63E7':'#5A7196';
-return '<div class="plan-card'+(p.current?' cur':'')+'" style="--pc:'+col+'"><h4>'+esc(p.name)+'</h4><div class="mk">'+fa(p.markup)+'٪</div>'+
-'<div class="ft">'+esc(p.features||'')+'</div><div style="font-size:14.5px;font-weight:900">'+(num(p.monthly)?money(p.monthly):'رایگان')+'</div>'+
-(p.current?'<button class="btn btn-s" disabled>فعال است</button>':(num(p.monthly)?btn('planBuy','خرید اشتراک','wallet','btn-p',' data-id="'+esc(p.id)+'"'):'<button class="btn btn-s" disabled>پایه</button>'))+'</div>';}).join('')+'</div>';
+var id=String(p.id||'').toUpperCase(),cls=id==='WP-0'?'wp0':id==='WP-1'?'wp1':id==='WP-2'?'wp2':id==='WP-3'?'wp3':id==='WP-4'?'wp4':(p.markup>=50?'wp2':p.markup>=30?'wp3':'wp1');
+var symbol=cls==='wp0'?'✦':cls==='wp1'?'⚡':cls==='wp2'?'✧':cls==='wp3'?'♛':cls==='wp4'?'♕':'✦';
+var fee=p.commissionPct!==undefined?p.commissionPct:(p.commission!==undefined?p.commission:null);
+var price=num(p.monthly)?money(p.monthly):'رایگان',current=!!p.current;
+return '<div class="plan-card '+cls+(current?' cur':'')+'"><div class="plan-top"><div class="plan-symbol">'+symbol+'</div><div class="plan-level">ZINGO VINGO · '+esc(id||'PLAN')+'</div>'+(current?'<span class="plan-current">پلن فعلی</span>':'')+'</div>'+
+'<h4>'+esc(p.name)+'</h4><div class="mk">'+(fee===null?'—':fa(fee)+'٪')+'</div><div class="mk-label">'+(fee===null?'جزئیات کارمزد در تنظیمات پلن':'کارمزد پلتفرم')+'</div><div class="plan-divider"></div>'+
+'<div class="plan-price">'+price+' <small>/ ماهانه</small></div><div class="plan-meta"><span>سقف افزایش نرخ</span><b>'+fa(p.markup||0)+'٪</b></div><div class="ft">'+esc(p.features||'')+'</div>'+
+(current?'<button class="btn btn-s" disabled>پلن فعال شما</button>':(num(p.monthly)?btn('planBuy','انتخاب و خرید پلن','wallet','btn-p',' data-id="'+esc(p.id)+'"'):'<button class="btn btn-s" disabled>پلن پایه رایگان</button>'))+'</div>';}).join('')+'</div>';
 return h;});}
 
 function planBuy(id){var p=((PLANS&&PLANS.plans)||[]).filter(function(x){return x.id===id;})[0];if(!p)return;
 openModal('<div class="mh">'+icon('crown',20)+'<h3>خرید پلن '+esc(p.name)+'</h3><button class="ibtn" data-act="mclose">'+icon('x')+'</button></div>'+
 '<form data-form="planBuy" data-id="'+esc(id)+'"><div class="mb">'+
-kv([['پلن',esc(p.name)],['افزایش نرخ',fa(p.markup)+'٪'],['ماهانه',money(p.monthly)],['موجودی کیف پول',WAL?money(WAL.available):'—']])+
+kv([['پلن',esc(p.name)],['افزایش نرخ',fa(p.markup)+'٪'],['ماهانه',money(p.monthly)],['موجودی کیف پول',WAL?money(WAL.balance!==undefined?WAL.balance:WAL.available):'—']])+
 '<div class="fgrid" style="margin-top:12px"><div class="field"><label>دوره</label><div class="selw">'+icon('chevD',15)+'<select class="inp" name="cycle">'+
 '<option value="1">ماهانه — '+money(p.priceMonthly||p.monthly)+'</option><option value="6">۶ ماهه — '+money(p.priceSemi||p.semi)+'</option>'+
 '<option value="12">سالانه — '+money(p.priceAnnual||p.annual)+'</option></select></div></div>'+
