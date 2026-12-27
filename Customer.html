@@ -733,6 +733,15 @@ $('#loginError').style.display='none';
 var b=$('#otpVerifyBtn');b.disabled=true;b.textContent='در حال ورود…';
 api('verifyCustomerOtp',ph,c).then(afterAuth).catch(function(e){setErr(e.message);})
 .then(function(){b.disabled=false;b.textContent='ورود با کد';});}
+var REG_OTP_TICK=null,REG_OTP_EXPIRES=0,REG_RESEND_AT=0;
+function regOtpClock(){
+var box=$('#regOtpTimer'),send=$('#regSend');if(!box)return;
+var now=Date.now(),left=Math.max(0,Math.ceil((REG_OTP_EXPIRES-now)/1000)),wait=Math.max(0,Math.ceil((REG_RESEND_AT-now)/1000));
+box.textContent=left?'اعتبار کد: '+fa(Math.floor(left/60))+':'+fa(String(left%60).padStart(2,'0'))+(wait?' · ارسال مجدد پس از '+fa(wait)+' ثانیه':' · در صورت عدم دریافت، کد را مجدداً درخواست کنید.'):'کد تأیید منقضی شده است؛ برای دریافت کد جدید «ارسال مجدد» را بزنید.';
+if(send){send.disabled=wait>0;send.textContent=wait?'ارسال مجدد ('+fa(wait)+')':'ارسال مجدد کد';}
+if(!left&&REG_OTP_TICK){clearInterval(REG_OTP_TICK);REG_OTP_TICK=null;}}
+function regOtpStart(){REG_OTP_EXPIRES=Date.now()+300000;REG_RESEND_AT=Date.now()+60000;
+if(REG_OTP_TICK)clearInterval(REG_OTP_TICK);regOtpClock();REG_OTP_TICK=setInterval(regOtpClock,1000);}
 function regOpen(){
 openModal('<div class="mhead">'+icon('user',20)+'<h3>ثبت‌نام مشتری جدید</h3><button class="ibtn" data-act="closeModal">'+icon('x')+'</button></div>'+
 '<form data-form="reg"><div class="mbody">'+
@@ -746,6 +755,7 @@ openModal('<div class="mhead">'+icon('user',20)+'<h3>ثبت‌نام مشتری 
 '<div class="field"><label>شهر</label><input class="inp" name="city"></div>'+
 '<div class="field full"><label>آدرس</label><textarea class="inp" name="address"></textarea></div>'+
 '<div class="field full"><label>کد تأیید ۶ رقمی</label><input class="inp ltr" name="otp" inputmode="numeric" maxlength="6" placeholder="پس از ارسال کد وارد کنید"></div>'+
+'<div class="field full"><div id="regOtpTimer" class="hint" style="font-weight:800;color:var(--brandDeep)">پس از ارسال کد، زمان اعتبار آن نمایش داده می‌شود.</div></div>'+
 '</div><div class="banner info" style="margin:0">'+icon('info',16)+'<div class="sp">ابتدا «ارسال کد» را بزنید؛ کد به بله شما ارسال می‌شود. سپس کد را وارد و ثبت‌نام را کامل کنید.</div></div>'+
 '</div><div class="mfoot"><button type="button" class="btn btn-s" id="regSend" data-act="regSend">ارسال کد</button>'+
 '<button class="btn btn-p" type="submit">'+icon('check',15)+' تکمیل ثبت‌نام</button>'+
@@ -931,7 +941,7 @@ return '<article class="card oc" style="--d:'+Math.min(i,6)+'"><div class="ohead
 '<div class="ostat"><span class="l">مبلغ</span><span class="v" style="color:var(--brandDeep)">'+money(c.amount)+'</span></div>'+
 (c.startedAt?'<div class="ostat"><span class="l">شروع تأییدشده</span><span class="v">'+jDT(c.startedAt)+'</span></div>':'')+
 (c.completedAt?'<div class="ostat"><span class="l">پایان تأییدشده</span><span class="v">'+jDT(c.completedAt)+'</span></div>':'')+'</div>'+
-'<div class="oacts">'+btn('cView','جزئیات','eye','btn-s btn-sm',' data-id="'+esc(c.cardId)+'"')+'</div></article>';}).join('')+'</div>';
+'<div class="oacts">'+btn('cView','جزئیات','eye','btn-s btn-sm',' data-id="'+esc(c.cardId)+'"')+(/انجام شده|تکمیل/.test(c.status||'')&&!c.hasReview?btn('reviewCard','ثبت نظر و امتیاز','star','btn-p btn-sm',' data-id="'+esc(c.cardId)+'"'):c.hasReview?'<span class="pill p-green">نظر ثبت شده</span>':'')+'</div></article>';}).join('')+'</div>';
 return h;});}
 function cView(id){
 return api('getCustomerCardDetails',id,S.token).then(function(c){
@@ -951,7 +961,7 @@ openModal('<div class="mhead">'+icon('cards',20)+'<h3>'+esc(c.service||c.cardId)
 function bidCard(b){
 var pend=b.status==='در انتظار'&&!b.converted;
 return '<article class="card oc'+(pend?' pending':(b.status==='پذیرفته شده'?' accepted':''))+'" style="margin-bottom:10px">'+
-'<div class="ohead"><span class="av">'+(b.workerAvatar?'<img src="'+esc(b.workerAvatar)+'" alt="">':esc(String(b.workerName||'؟').charAt(0)))+'</span>'+
+'<div class="ohead"><button type="button" class="av" data-act="workerProfile" data-worker="'+esc(b.workerId)+'" title="نمایش پروفایل متخصص">'+(b.workerAvatar?'<img src="'+esc(b.workerAvatar)+'" alt="">':esc(String(b.workerName||'؟').charAt(0)))+'</button>'+
 '<div class="tt"><b>'+esc(b.title||b.serviceName)+'</b><small class="ltr">'+esc(b.requestId)+' · '+esc(b.id)+'</small></div>'+pill(b.status)+'</div>'+
 '<div class="obody">'+
 '<div class="ostat"><span class="l">متخصص</span><span class="v">'+esc(b.workerName)+(b.workerCity?' · '+esc(b.workerCity):'')+'</span></div>'+
@@ -964,6 +974,7 @@ return '<article class="card oc'+(pend?' pending':(b.status==='پذیرفته ش
 (b.terms?'<div class="note">'+esc(b.terms)+'</div>':'')+
 (b.reason?'<div class="note" style="border-right-color:var(--redL)">دلیل رد: '+esc(b.reason)+'</div>':'')+'</div>'+
 '<div class="oacts"><span class="price">'+money(b.price)+'</span><span style="flex:1"></span>'+
+btn('workerProfile','نمایش پروفایل','user','btn-s btn-sm',' data-worker="'+esc(b.workerId)+'"')+
 (pend?btn('bidOk','پذیرش','check','btn-p btn-sm',' data-id="'+esc(b.id)+'"')+btn('bidNo','رد','x','btn-d btn-sm',' data-id="'+esc(b.id)+'"'):
 (b.cardId?btn('cView','کارت','cards','btn-s btn-sm',' data-id="'+esc(b.cardId)+'"'):''))+'</div></article>';}
 function vBids(){
@@ -1232,11 +1243,29 @@ return '<div class="apv"><span class="kind start">'+icon('star',13)+' '+fa(num(v
 (v.body?'<div class="note">'+esc(v.body)+'</div>':'')+(v.reply?'<div class="note" style="border-right-color:var(--brand)">پاسخ: '+esc(v.reply)+'</div>':'')+'</div>'+
 pill(v.status||'—')+(v.status==='در انتظار'?ibtn('revDel','trash','حذف',' data-id="'+esc(v.id)+'"'):'')+'</div>';}).join('')+'</div>';
 return h;});}
-function revNewModal(){
+function workerProfile(workerId){
+if(!workerId){toast('warn','شناسه متخصص در پیشنهاد موجود نیست.');return;}
+openModal('<div class="mhead">'+icon('user',20)+'<h3>پروفایل متخصص</h3><button class="ibtn" data-act="closeModal">'+icon('x')+'</button></div><div class="mbody" id="workerProfileBody">'+loading()+'</div>');
+return api('custGetWorkerPublicProfile',workerId,S.token).then(function(p){
+var el=$('#workerProfileBody');if(!el)return;
+var avatar=p.avatar?'<img src="'+esc(p.avatar)+'" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover">':'<div class="av lg">'+esc(String(p.name||'؟').charAt(0))+'</div>';
+el.innerHTML='<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">'+avatar+'<div><h3>'+esc(p.name||'متخصص')+'</h3><div class="hint">'+esc(p.title||p.specialization||'متخصص خدمات')+'</div><div class="hint">'+esc(p.city||'')+(p.province?' · '+esc(p.province):'')+'</div></div></div>'+
+'<div class="grid kpis" style="margin-bottom:12px"><div class="card pad"><b>'+fa(p.ratingAvg||0)+'</b><small>میانگین امتیاز از ۵</small></div><div class="card pad"><b>'+fa(p.reviewCount||0)+'</b><small>تعداد نظرها</small></div><div class="card pad"><b>'+(p.available?'آماده پذیرش':'وضعیت نامشخص')+'</b><small>وضعیت فعالیت</small></div></div>'+
+(p.description?'<div class="note">'+esc(p.description)+'</div>':'')+
+(p.reviews&&p.reviews.length?'<div class="sect" style="margin-top:14px">نظرات مشتریان</div>'+p.reviews.map(function(r){return '<div class="apv"><div class="ai"><b>'+esc(r.name||'مشتری')+' · '+fa(r.rating)+' ★</b><small>'+esc(r.service||'')+' · '+jDT(r.createdAt)+'</small><div class="note">'+esc(r.body||'')+'</div></div></div>';}).join(''):'<p class="hint" style="margin-top:12px">هنوز نظری برای این متخصص ثبت نشده است.</p>');
+}).catch(function(e){var el=$('#workerProfileBody');if(el)el.innerHTML=errCard(e);});}
+function reviewCard(cardId){
+return api('getCustomerCardDetails',cardId,S.token).then(function(c){
+if(!/انجام شده|تکمیل/.test(c.status||'')){toast('warn','ثبت نظر پس از تأیید پایان کار امکان‌پذیر است.');return;}
+var card={cardId:c.cardId,workerId:c.workerId,service:c.service,status:c.status};
+S.cards=S.cards.filter(function(x){return x.cardId!==cardId;}).concat([card]);revNewModal(cardId);
+}).catch(function(e){toast('err',esc(e.message));});}
+function revNewModal(cardId){
+var card=cardId?S.cards.filter(function(c){return c.cardId===cardId;})[0]:null;
 var done=S.cards.filter(function(c){return /انجام شده|تکمیل/.test(c.status||'');});
 openModal('<div class="mhead">'+icon('star',20)+'<h3>ثبت نظر</h3><button class="ibtn" data-act="closeModal">'+icon('x')+'</button></div>'+
-'<form data-form="revNew"><div class="mbody"><div class="fgrid">'+
-'<div class="field"><label>خدمت</label><input class="inp" name="service" list="svcList" placeholder="نام خدمت"><datalist id="svcList">'+done.map(function(c){return '<option>'+esc(c.service||'')+'</option>';}).join('')+'</datalist></div>'+
+'<form data-form="revNew" data-card="'+esc(card?card.cardId:'')+'" data-worker="'+esc(card?card.workerId:'')+'"><div class="mbody"><div class="fgrid">'+
+'<div class="field"><label>خدمت</label><input class="inp" name="service" '+(card?'readonly':'list="svcList" placeholder="نام خدمت"')+' value="'+esc(card?(card.service||''):'')+'"><datalist id="svcList">'+done.map(function(c){return '<option>'+esc(c.service||'')+'</option>';}).join('')+'</datalist></div>'+
 '<div class="field"><label>امتیاز <span class="req">*</span></label><div class="selw">'+icon('chevD',15)+'<select class="inp" name="rating">'+[5,4,3,2,1].map(function(n){return '<option value="'+n+'">'+fa(n)+' ستاره</option>';}).join('')+'</select></div></div>'+
 '<div class="field full"><label>عنوان</label><input class="inp" name="title"></div>'+
 '<div class="field full"><label>متن نظر <span class="req">*</span></label><textarea class="inp" name="body" required style="min-height:110px" placeholder="حداقل ۱۰ کاراکتر"></textarea></div>'+
@@ -1313,9 +1342,8 @@ if(f.elements.firstName.value.trim().length<2||f.elements.lastName.value.trim().
 var b=$('#regSend');b.disabled=true;b.textContent='در حال ارسال…';
 api('customerRegister',{firstName:f.elements.firstName.value.trim(),lastName:f.elements.lastName.value.trim(),
 phone:ph,username:f.elements.username.value.trim(),password:f.elements.password.value,
-province:f.elements.province.value.trim(),city:f.elements.city.value.trim(),address:f.elements.address.value.trim()})
-.then(function(r){toast('ok',esc((r&&r.message)||'کد ارسال شد.'));b.textContent='ارسال مجدد';
-setTimeout(function(){b.disabled=false;},60000);})
+province:f.elements.province.value.trim(),city:f.elements.city.value.trim(),address:f.elements.address.value})
+.then(function(r){regOtpStart();toast('ok',esc((r&&r.message)||'کد تأیید ارسال شد.'));var otp=f.elements.otp;if(otp)otp.focus();})
 .catch(function(e){b.disabled=false;b.textContent='ارسال کد';toast('err',esc(e.message));});},
 ltab:function(d){$$('.ltabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===d.t);});
 $('#paneCode').style.display=d.t==='code'?'':'none';$('#paneOtp').style.display=d.t==='otp'?'':'none';
@@ -1342,6 +1370,8 @@ wReset:function(){W={cat:'',svc:'',sides:{},ans:{},qty:1,date:'',time:'',action:
 wSubmit:wSubmit,
 oView:function(d){oView(d.id);},
 cView:function(d){closeModal();cView(d.id);},
+workerProfile:function(d){workerProfile(d.worker);},
+reviewCard:function(d){reviewCard(d.id);},
 bidsOf:function(){U.bf='pending';go('bids');},
 bf:function(d){U.bf=d.f;render();},
 bidOk:function(d){bidOk(d.id);},
@@ -1402,7 +1432,7 @@ var run=function(){
 if(k==='reg'){var ph=en(v('phone')).replace(/\D/g,''),otp=en(v('otp')).trim();
 if(!/^\d{6}$/.test(otp)){toast('warn','کد تأیید ۶ رقمی را وارد کنید.');return;}
 if(sub)sub.disabled=true;
-return api('customerVerifyRegister',ph,otp).then(function(r){closeModal();afterAuth(r);})
+return api('customerVerifyRegister',ph,otp).then(function(r){if(REG_OTP_TICK)clearInterval(REG_OTP_TICK);closeModal();afterAuth(r);setTimeout(function(){toast('ok','ثبت‌نام شما با موفقیت انجام شد؛ به پنل مشتری خوش آمدید.');},350);})
 .catch(function(x){if(sub)sub.disabled=false;throw x;});}
 if(k==='bidNo'){var rs=v('reason');if(!rs){toast('warn','دلیل رد الزامی است.');return;}
 if(sub)sub.disabled=true;
@@ -1413,8 +1443,9 @@ return Promise.all([loadBids(),loadNotifs()]).then(render);})
 if(k==='apv'){var ok=f.dataset.ok==='1',rs2=v('reason');
 if(!ok&&!rs2){toast('warn','برای رد درخواست، دلیل الزامی است.');return;}
 if(sub)sub.disabled=true;
+var approval=S.apr.filter(function(a){return a.id===f.dataset.id;})[0];
 return api('custDecideWorkApproval',f.dataset.id,ok?'approve':'reject',rs2,S.token).then(function(r){
-closeModal();beep(SND.ok);toast('ok',esc((r&&r.message)||'ثبت شد.'));return Promise.all([loadApr(),loadNotifs()]).then(render);})
+closeModal();beep(SND.ok);toast('ok',esc((r&&r.message)||'ثبت شد.'));return Promise.all([loadApr(),loadNotifs(),api('getCustomerCards',{},S.token).then(function(x){S.cards=x||[];})]).then(function(){render();if(ok&&approval&&approval.kind==='finish'){setTimeout(function(){reviewCard(approval.cardId);},450);}});})
 .catch(function(x){if(sub)sub.disabled=false;throw x;});}
 if(k==='wTop'){var a=num(v('amount'));if(a<100000){toast('warn','حداقل شارژ ۱۰۰٬۰۰۰ ریال است.');return;}
 if(sub)sub.disabled=true;
@@ -1449,7 +1480,7 @@ closeModal();beep(SND.send);toast('ok','گفتگو ایجاد شد.');go('suppor
 .catch(function(x){if(sub)sub.disabled=false;throw x;});}
 if(k==='revNew'){var body=v('body');if(body.length<10){toast('warn','متن نظر حداقل ۱۰ کاراکتر باشد.');return;}
 if(sub)sub.disabled=true;
-return api('custSubmitReview',{service:v('service'),rating:num(v('rating')),title:v('title'),body:body},S.token)
+return api('custSubmitReview',{service:v('service'),rating:num(v('rating')),title:v('title'),body:body,cardId:f.dataset.card||'',workerId:f.dataset.worker||''},S.token)
 .then(function(r){closeModal();beep(SND.ok);toast('ok',esc((r&&r.message)||'نظر ثبت شد.'));return render();})
 .catch(function(x){if(sub)sub.disabled=false;throw x;});}
 if(k==='profile'){
