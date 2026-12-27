@@ -1277,56 +1277,78 @@ openModal('<div class="mhead">'+icon('star',20)+'<h3>ثبت نظر</h3><button c
 '</div></div><div class="mfoot"><button class="btn btn-p" type="submit">'+icon('send',15)+' ثبت نظر</button><button type="button" class="btn btn-s" data-act="closeModal">انصراف</button></div></form>');}
 
 /* ═════ PROFILE ═════ */
+var CPRO_PROVINCES={
+'آذربایجان شرقی':['تبریز','مراغه','مرند','میانه','اهر','اسکو','شبستر','سراب','بناب','عجب‌شیر','ملکان','جلفا','کلیبر','هریس','هشترود','ورزقان','بستان‌آباد','آذرشهر','چاراویماق','خسروشاه'],
+'آذربایجان غربی':['ارومیه','خوی','مهاباد','بوکان','میاندوآب','سلماس','نقده','پیرانشهر','سردشت','تکاب','شاهین‌دژ','ماکو','چالدران','اشنویه','شوط','پلدشت','چایپاره'],
+'اردبیل':['اردبیل','پارس‌آباد','مشگین‌شهر','خلخال','گرمی','نمین','نیر','کوثر','بیله‌سوار','اصلاندوز','سرعین'],
+'اصفهان':['اصفهان','کاشان','خمینی‌شهر','نجف‌آباد','شاهین‌شهر','فلاورجان','زرین‌شهر','گلپایگان','خوانسار','نطنز','اردستان','فریدن','سمیرم','مبارکه','آران و بیدگل','داران','باغ‌بهادران'],
+'البرز':['کرج','فردیس','نظرآباد','هشتگرد','محمدشهر','ماهدشت','اشتهارد','طالقان','چهارباغ'],
+'ایلام':['ایلام','دهلران','آبدانان','دره‌شهر','ایوان','مهران','چرداول','بدره','ملکشاهی','سیروان'],
+'بوشهر':['بوشهر','برازجان','گناوه','کنگان','دیر','جم','خورموج','عسلویه','دیلم','دشتی','تنگستان'],
+'تهران':['تهران','اسلامشهر','شهریار','قدس','ملارد','ورامین','پاکدشت','دماوند','پردیس','رباط‌کریم','قرچک','ری','فیروزکوه','پیشوا','شمیرانات'],
+'چهارمحال و بختیاری':['شهرکرد','بروجن','فارسان','لردگان','اردل','فرخ‌شهر','کیار','سامان','بن','کوهرنگ'],
+'خراسان جنوبی':['بیرجند','قائن','فردوس','طبس','نهبندان','سربیشه','درمیان','سرایان','خوسف','زیرکوه'],
+'خراسان رضوی':['مشهد','نیشابور','سبزوار','تربت‌حیدریه','کاشمر','قوچان','تربت‌جام','چناران','خواف','فریمان','گناباد','درگز','سرخس','تایباد','بردسکن','طرقبه','فیروزه','رشتخوار'],
+'خراسان شمالی':['بجنورد','شیروان','اسفراین','جاجرم','فاروج','آشخانه','گرمه','راز','صفی‌آباد'],
+'خوزستان':['اهواز','دزفول','آبادان','خرمشهر','ماهشهر','بهبهان','اندیمشک','ایذه','شوشتر','مسجدسلیمان','رامهرمز','شادگان','باغ‌ملک','هندیجان','حمیدیه','کارون','لالی','هفتکل'],
+'زنجان':['زنجان','ابهر','خرمدره','قیدار','ماهنشان','طارم','سلطانیه','ایجرود'],
+'سمنان':['سمنان','شاهرود','دامغان','گرمسار','مهدی‌شهر','ایوانکی','آرادان','میامی'],
+'سیستان و بلوچستان':['زاهدان','زابل','چابهار','ایرانشهر','خاش','سراوان','کنارک','نیک‌شهر','راسک','میرجاوه','زهک','هیرمند','دلگان','بمپور','فنوج','قصرقند','مهرستان','سیب و سوران','دشتیاری'],
+'فارس':['شیراز','مرودشت','کازرون','جهرم','فسا','لار','داراب','فیروزآباد','اقلید','آباده','نی‌ریز','استهبان','ممسنی','سپیدان','زرین‌دشت','لامرد','گراش','خنج','قیروکارزین'],
+'قزوین':['قزوین','تاکستان','الوند','آبیک','بوئین‌زهرا','محمدیه','اقبالیه'],
+'قم':['قم','جعفریه','دستجرد','سلفچگان','کهک'],
+'کردستان':['سنندج','سقز','مریوان','بانه','قروه','کامیاران','بیجار','دیواندره','دهگلان','سروآباد'],
+'کرمان':['کرمان','سیرجان','رفسنجان','جیرفت','بم','زرند','شهربابک','کهنوج','بردسیر','بافت','عنبرآباد','منوجان','قلعه‌گنج','راور','ریگان','فهرج'],
+'کرمانشاه':['کرمانشاه','اسلام‌آباد غرب','کنگاور','هرسین','سنقر','جوانرود','صحنه','سرپل‌ذهاب','پاوه','گیلانغرب','قصرشیرین','روانسر','ثلاث باباجانی'],
+'کهگیلویه و بویراحمد':['یاسوج','دوگنبدان','دهدشت','لیکک','چرام','لنده','سی‌سخت','باشت'],
+'گلستان':['گرگان','گنبدکاووس','علی‌آباد کتول','آق‌قلا','بندرترکمن','کردکوی','مینودشت','کلاله','آزادشهر','رامیان','گالیکش','گمیشان'],
+'گیلان':['رشت','بندر انزلی','لاهیجان','لنگرود','رودسر','آستارا','تالش','صومعه‌سرا','فومن','شفت','رودبار','املش','ماسال','خمام'],
+'لرستان':['خرم‌آباد','بروجرد','دورود','الیگودرز','ازنا','کوهدشت','نورآباد','الشتر','پلدختر','چگنی'],
+'مازندران':['ساری','بابل','آمل','قائم‌شهر','بهشهر','تنکابن','نوشهر','چالوس','بابلسر','رامسر','نور','محمودآباد','جویبار','فریدون‌کنار','نکا','گلوگاه','سوادکوه'],
+'مرکزی':['اراک','ساوه','خمین','محلات','دلیجان','شازند','تفرش','آشتیان','زرندیه','کمیجان','فراهان'],
+'هرمزگان':['بندرعباس','قشم','کیش','میناب','بندر لنگه','جاسک','حاجی‌آباد','رودان','بستک','پارسیان','خمیر','سیریک','ابوموسی'],
+'همدان':['همدان','ملایر','نهاوند','تویسرکان','اسدآباد','بهار','کبودرآهنگ','رزن','فامنین','درگزین'],
+'یزد':['یزد','میبد','اردکان','بافق','مهریز','ابرکوه','تفت','اشکذر','خضرآباد']
+};
+function cproProvinceOptions(selected){return '<option value="">انتخاب استان</option>'+Object.keys(CPRO_PROVINCES).map(function(x){return '<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(x)+'</option>';}).join('');}
+function cproCityOptions(province,selected){var a=(CPRO_PROVINCES[province]||[]).slice();if(selected&&a.indexOf(selected)<0)a.unshift(selected);return '<option value="">'+(province?'انتخاب شهر':'ابتدا استان را انتخاب کنید')+'</option>'+a.map(function(x){return '<option value="'+esc(x)+'" '+(x===selected?'selected':'')+'>'+esc(x)+'</option>';}).join('');}
+function cproAddressCard(i,a){a=a||{};return '<div class="card pad" data-address-row="'+i+'" style="background:var(--surface2);margin-top:9px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div class="sect">آدرس '+fa(i+1)+'</div><button type="button" class="btn btn-d btn-sm" data-act="removeProfileAddress" data-index="'+i+'">'+icon('trash',13)+' حذف</button></div><div class="fgrid">'+
+'<div class="field"><label>نام آدرس</label><input class="inp" data-addr-name value="'+esc(a.name||'')+'" placeholder="مثلاً خانه مامان"></div>'+
+'<div class="field"><label>استان</label><select class="inp" data-addr-province>'+cproProvinceOptions(a.province||'')+'</select></div>'+
+'<div class="field"><label>شهر</label><select class="inp" data-addr-city>'+cproCityOptions(a.province||'',a.city||'')+'</select></div>'+
+'<div class="field full"><label>آدرس</label><textarea class="inp" data-addr-text placeholder="محله، خیابان، کوچه، پلاک و واحد">'+esc(a.text||'')+'</textarea></div>'+
+'<label class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="defaultAddress" value="A'+i+'" '+(a.isDefault?'checked':'')+'> انتخاب به‌عنوان آدرس پیش‌فرض</label></div></div>';}
 function vProfile(){
 return api('custGetProfileV2',S.token).then(function(p){
 S.user=p;saveUser();paintChrome();
 var photo=p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc(String(p.fullName||'؟').trim().charAt(0));
 var pc=p.profileCompletion||{percent:0,level:'تازه‌وارد',filled:0,total:15};
 function ro(l,v){return '<div class="field"><label>'+esc(l)+'</label><input class="inp" value="'+esc(v==null||v===''?'—':v)+'" readonly></div>';}
-var addresses=p.addresses||[];
-function addrRow(i,a){a=a||{};return '<div class="card pad" style="background:var(--surface2);margin-top:8px"><div class="sect">آدرس '+fa(i+1)+(a.isDefault?' · پیش‌فرض':'')+'</div><div class="fgrid">'+
-'<div class="field"><label>نام آدرس</label><input class="inp" name="addrName'+i+'" value="'+esc(a.name||'')+'" placeholder="مثلاً خانه مامان"></div>'+
-'<div class="field"><label>نشانی کامل</label><textarea class="inp" name="addrText'+i+'" placeholder="استان، شهر، محله، خیابان و پلاک">'+esc(a.text||'')+'</textarea></div>'+
-'<label class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="defaultAddress" value="'+i+'" '+((a.isDefault||(!addresses.length&&i===0))?'checked':'')+'> آدرس پیش‌فرض</label></div></div>';}
-var bank=p.bank||{};
+var addresses=p.addresses||[],bank=p.bank||{};
+function idField(label,name,val,required){return '<div class="field"><label>'+label+(required?' <span class="req">*</span>':'')+'</label><input class="inp" name="'+name+'" value="'+esc(val||'')+'" '+(p.identityLocked?'readonly':'')+' '+(required?'required':'')+'></div>';}
 return head('پروفایل من','تکمیل اطلاعات و مدیریت نشانی‌ها')+
 '<div class="pgrid"><div class="card pad" style="text-align:center">'+
 '<div class="pav"><div class="av lg">'+photo+'</div><button class="camb" data-act="photoPick">'+icon('cam',16)+'</button></div>'+
 '<h3 style="font-size:16px">'+esc(p.fullName||'—')+'</h3><div class="hint">'+esc(p.customerId||'')+'</div>'+
 '<div style="margin-top:12px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap">'+btn('photoPick','تغییر عکس','up','btn-p btn-sm')+(p.avatar?btn('photoDel','حذف عکس','trash','btn-d btn-sm'):'')+'</div>'+
-'<div class="card pad" style="margin-top:15px;text-align:right;background:var(--surface2)">'+
-'<div style="display:flex;justify-content:space-between;align-items:center"><b>تکمیل پروفایل</b><strong style="color:var(--brandDeep);font-size:20px">'+fa(pc.percent)+'٪</strong></div>'+
-'<div class="bar" style="height:10px;margin:9px 0"><i style="width:'+pc.percent+'%"></i></div>'+
-'<div style="display:flex;justify-content:space-between;gap:8px"><span class="pill '+(pc.percent>=100?'p-brand':pc.percent>=75?'p-violet':pc.percent>=50?'p-teal':pc.percent>=25?'p-blue':'p-gray')+'">'+esc(pc.level)+'</span><small class="hint">'+fa(pc.filled)+' از '+fa(pc.total)+' شاخص تکمیل‌شده</small></div></div>'+
+'<div class="card pad" style="margin-top:15px;text-align:right;background:var(--surface2)"><div style="display:flex;justify-content:space-between;align-items:center"><b>تکمیل پروفایل</b><strong style="color:var(--brandDeep);font-size:20px">'+fa(pc.percent)+'٪</strong></div><div class="bar" style="height:10px;margin:9px 0"><i style="width:'+pc.percent+'%"></i></div><div style="display:flex;justify-content:space-between;gap:8px"><span class="pill '+(pc.percent>=100?'p-brand':pc.percent>=75?'p-violet':pc.percent>=50?'p-teal':pc.percent>=25?'p-blue':'p-gray')+'">'+esc(pc.level)+'</span><small class="hint">'+fa(pc.filled)+' از '+fa(pc.total)+' شاخص تکمیل‌شده</small></div></div>'+
 '<div style="margin-top:14px;text-align:right;display:flex;flex-direction:column;gap:7px">'+stamp('آخرین بروزرسانی پروفایل',p.profileUpdatedAt)+stamp('آخرین بروزرسانی عکس',p.photoUpdatedAt)+'</div></div>'+
-'<div class="card pad"><div class="sect">'+icon('lock',14)+' اطلاعات سامانه‌ای</div><div class="fgrid" style="margin-top:10px">'+
-ro('کد مشتری',p.customerId)+ro('نام کاربری',p.username)+ro('سطح اشتراک مشتری',p.subscriptionLevel||p.level||'عادی')+
-ro('تاریخ عضویت',jDisp(p.joinDate))+ro('کل سفارش',fa(num(p.totalOrders)))+ro('مجموع خرید',money(p.totalPayments))+'</div>'+
-'<div class="sect" style="margin-top:15px">'+icon('user',14)+' اطلاعات شخصی و تماس</div>'+
-'<form data-form="profile"><div class="fgrid" style="margin-top:10px">'+
-'<div class="field"><label>نام <span class="req">*</span></label><input class="inp" name="firstName" value="'+esc(p.firstName||'')+'" required></div>'+
-'<div class="field"><label>نام خانوادگی <span class="req">*</span></label><input class="inp" name="lastName" value="'+esc(p.lastName||'')+'" required></div>'+
-'<div class="field"><label>نام پدر</label><input class="inp" name="fatherName" value="'+esc(p.fatherName||'')+'"></div>'+
-'<div class="field"><label>جنسیت</label><select class="inp" name="gender"><option value="">انتخاب کنید</option><option '+(p.gender==='مرد'?'selected':'')+'>مرد</option><option '+(p.gender==='زن'?'selected':'')+'>زن</option><option '+(p.gender==='سایر'?'selected':'')+'>سایر</option></select></div>'+
-'<div class="field"><label>موبایل <span class="req">*</span></label><input class="inp ltr" name="phone" value="'+esc(p.phone||'')+'" inputmode="tel" required></div>'+
-'<div class="field"><label>ایمیل</label><input class="inp ltr" name="email" type="email" value="'+esc(p.email||'')+'"></div>'+
-'<div class="field"><label>کد ملی</label><input class="inp ltr" name="nationalId" value="'+esc(p.nationalId||'')+'" maxlength="10"></div>'+
-'<div class="field"><label>تاریخ تولد</label><input class="inp" name="birthday" value="'+esc(p.birthday||'')+'" placeholder="مثلاً ۱۳۷۵/۰۴/۲۱"></div>'+
-'<div class="field"><label>استان</label><input class="inp" name="province" value="'+esc(p.province||'')+'"></div>'+
-'<div class="field"><label>شهر</label><input class="inp" name="city" value="'+esc(p.city||'')+'"></div>'+
-'<div class="field"><label>کد پستی</label><input class="inp ltr" name="postalCode" value="'+esc(p.postalCode||'')+'"></div>'+
-'<div class="field"><label>رمز عبور جدید</label><input class="inp" name="password" type="password" placeholder="خالی = بدون تغییر"></div>'+
+'<div class="card pad"><div class="sect">'+icon('lock',14)+' اطلاعات سامانه‌ای</div><div class="fgrid" style="margin-top:10px">'+ro('کد مشتری',p.customerId)+ro('نام کاربری',p.username)+ro('سطح اشتراک مشتری',p.subscriptionLevel||'عادی')+ro('تاریخ عضویت',jDisp(p.joinDate))+ro('کل سفارش',fa(num(p.totalOrders)))+ro('مجموع خرید',money(p.totalPayments))+'</div>'+
+'<div class="sect" style="margin-top:15px">'+icon('user',14)+' اطلاعات هویتی و تماس</div><form data-form="profile"><div class="fgrid" style="margin-top:10px">'+
+ idField('نام','firstName',p.firstName,true)+idField('نام خانوادگی','lastName',p.lastName,true)+idField('نام پدر','fatherName',p.fatherName,false)+
+'<div class="field"><label>جنسیت</label><select class="inp" name="gender" '+(p.identityLocked?'disabled':'')+'><option value="">انتخاب کنید</option><option '+(p.gender==='مرد'?'selected':'')+'>مرد</option><option '+(p.gender==='زن'?'selected':'')+'>زن</option><option '+(p.gender==='سایر'?'selected':'')+'>سایر</option></select></div>'+
+'<div class="field"><label>موبایل <span class="req">*</span></label><input class="inp ltr" name="phone" value="'+esc(p.phone||'')+'" inputmode="tel" required></div><div class="field"><label>ایمیل</label><input class="inp ltr" name="email" type="email" value="'+esc(p.email||'')+'"></div>'+
+ idField('کد ملی','nationalId',p.nationalId,false)+idField('تاریخ تولد','birthday',p.birthday,false)+
+'<div class="field"><label>استان</label><select class="inp" name="province">'+cproProvinceOptions(p.province||'')+'</select></div><div class="field"><label>شهر</label><select class="inp" name="city">'+cproCityOptions(p.province||'',p.city||'')+'</select></div>'+
+'<div class="field"><label>کد پستی</label><input class="inp ltr" name="postalCode" value="'+esc(p.postalCode||'')+'"></div><div class="field"><label>رمز عبور جدید</label><input class="inp" name="password" type="password" placeholder="خالی = بدون تغییر"></div>'+
 '<div class="field full"><label>آدرس اصلی</label><textarea class="inp" name="address" placeholder="نشانی اصلی مشتری">'+esc(p.address||'')+'</textarea></div>'+
-'</div><div class="sect" style="margin-top:18px">'+icon('mapPin',14)+' آدرس‌های ذخیره‌شده</div><p class="hint">برای هر نشانی یک نام مشخص کنید؛ مانند «خانه مامان» یا «محل کار». حداکثر ۵ آدرس.</p>'+
-'<div>'+[0,1,2,3,4].map(function(i){return addrRow(i,addresses[i]);}).join('')+'</div>'+
-'<div class="sect" style="margin-top:18px">'+icon('wallet',14)+' اطلاعات بانکی برداشت</div><p class="hint">اطلاعات بانکی فقط برای ثبت درخواست برداشت استفاده می‌شود. در کیف پول، شماره‌ها به‌صورت ماسک‌شده نمایش داده می‌شوند.</p>'+
-'<div class="fgrid" style="margin-top:10px">'+
-'<div class="field"><label>نام بانک</label><input class="inp" name="bankName" value="'+esc(bank.bankName||'')+'"></div>'+
-'<div class="field"><label>نام صاحب حساب</label><input class="inp" name="accountHolder" value="'+esc(bank.accountHolder||'')+'"></div>'+
-'<div class="field"><label>شماره کارت ۱۶ رقمی</label><input class="inp ltr" name="cardNumber" inputmode="numeric" maxlength="19" value="'+esc(bank.cardNumber||'')+'"></div>'+
-'<div class="field"><label>شماره شبا</label><input class="inp ltr" name="iban" placeholder="IR و ۲۴ رقم" value="'+esc(bank.iban||'')+'"></div>'+
-'</div>'+
+'<label class="field full" style="display:flex;align-items:center;gap:8px;padding:8px 0"><input type="radio" name="defaultAddress" value="MAIN" '+((p.mainAddressDefault!==false&&!addresses.some(function(a){return a.isDefault;}))?'checked':'')+'> انتخاب آدرس اصلی به‌عنوان آدرس پیش‌فرض</label>'+
+'</div><div class="sect" style="margin-top:18px">'+icon('mapPin',14)+' آدرس‌های ذخیره‌شده</div><p class="hint">برای افزودن نشانی جدید، دکمه زیر را بزنید. استان و شهر از فهرست انتخاب می‌شوند. حداکثر ۵ آدرس فرعی.</p>'+
+'<div id="profileAddressList">'+addresses.map(function(a,i){return cproAddressCard(i,Object.assign({province:p.province||'',city:p.city||''},a));}).join('')+'</div><div style="margin-top:10px"><button type="button" class="btn btn-s" data-act="addProfileAddress">'+icon('plus',15)+' افزودن آدرس جدید</button></div>'+
+'<div class="sect" style="margin-top:18px">'+icon('wallet',14)+' اطلاعات بانکی برداشت</div><p class="hint">اطلاعات بانکی فقط برای ثبت درخواست برداشت استفاده می‌شود. در کیف پول، شماره‌ها به‌صورت ماسک‌شده نمایش داده می‌شوند.</p><div class="fgrid" style="margin-top:10px">'+
+'<div class="field"><label>نام بانک</label><input class="inp" name="bankName" value="'+esc(bank.bankName||'')+'"></div><div class="field"><label>نام صاحب حساب</label><input class="inp" name="accountHolder" value="'+esc(bank.accountHolder||'')+'"></div><div class="field"><label>شماره کارت ۱۶ رقمی</label><input class="inp ltr" name="cardNumber" inputmode="numeric" maxlength="19" value="'+esc(bank.cardNumber||'')+'"></div><div class="field"><label>شماره شبا</label><input class="inp ltr" name="iban" placeholder="IR و ۲۴ رقم" value="'+esc(bank.iban||'')+'"></div></div>'+
 '<div style="margin-top:15px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" type="submit">'+icon('save',15)+' ذخیره تغییرات</button><button type="button" class="btn btn-s" data-act="profileCancel">'+icon('x',15)+' لغو</button></div></form></div></div>';});}
+
 var PE={x:0,y:0,z:1,w:0,h:0,ready:false,drag:false,sx:0,sy:0};
 function photoEditor(url){PE={x:0,y:0,z:1,w:0,h:0,ready:false,drag:false,sx:0,sy:0};
 openModal('<div class="mhead">'+icon('cam',20)+'<h3>تنظیم تصویر پروفایل</h3><button class="ibtn" data-act="closeModal">'+icon('x')+'</button></div>'+
@@ -1364,6 +1386,8 @@ var rd=new FileReader();rd.onload=function(){photoEditor(rd.result);};rd.readAsD
 /* ═════ ACTIONS ═════ */
 var ACT={
 login:doLogin,logout:doLogout,diag:runDiag,otpSend:otpSend,otpVerify:otpVerify,regOpen:regOpen,profileCancel:function(){render();},
+addProfileAddress:function(){var box=$('#profileAddressList');if(!box)return;var rows=box.querySelectorAll('[data-address-row]');if(rows.length>=5){toast('warn','حداکثر ۵ آدرس فرعی می‌توانید ثبت کنید.');return;}var i=rows.length;box.insertAdjacentHTML('beforeend',cproAddressCard(i,{}));},
+removeProfileAddress:function(d){var row=$('[data-address-row="'+d.index+'"]');if(row)row.remove();var box=$('#profileAddressList');if(box){Array.from(box.querySelectorAll('[data-address-row]')).forEach(function(el,i){el.dataset.addressRow=i;var t=el.querySelector('.sect');if(t)t.textContent='آدرس '+fa(i+1);var rm=el.querySelector('[data-act="removeProfileAddress"]');if(rm)rm.dataset.index=i;var radio=el.querySelector('input[name="defaultAddress"]');if(radio)radio.value='A'+i;});}},
 regSend:function(){var f=$('#mwrap form[data-form="reg"]');if(!f)return;
 var ph=en(f.elements.phone.value).replace(/\D/g,'');
 if(!/^09\d{9}$/.test(ph)){toast('warn','شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');return;}
@@ -1449,6 +1473,8 @@ if(t.matches('[data-wans]')){W.ans[t.getAttribute('data-wans')]=t.value;return;}
 if(t.name==='amount'&&t.closest('form[data-form="wTop"]')){var h=$('#tpHint');if(h)h.textContent=toman(num(t.value));return;}
 if(t.id==='wdAmt'){wdCheck();return;}});
 document.addEventListener('change',function(e){var t=e.target;
+if(t.matches('select[name="province"]')){var f=t.form,city=f&&f.elements.city;if(city)city.innerHTML=cproCityOptions(t.value,'');return;}
+if(t.matches('[data-addr-province]')){var row=t.closest('[data-address-row]'),city=row&&row.querySelector('[data-addr-city]');if(city)city.innerHTML=cproCityOptions(t.value,'');return;}
 if(t.matches('[data-ost]')){U.st=t.value;render();return;}
 if(t.matches('[data-mst]')){U.mst=t.value;render();return;}
 if(t.matches('[data-wf]')){W[t.getAttribute('data-wf')]=t.value;return;}
@@ -1519,11 +1545,10 @@ if(!/^09\d{9}$/.test(ph)){toast('warn','موبایل باید ۱۱ رقم و ب�
 var em=v('email');if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){toast('warn','ایمیل معتبر نیست.');return;}
 var pw=f.elements.password.value;if(pw&&pw.length<4){toast('warn','رمز جدید حداقل ۴ کاراکتر باشد.');return;}
 var addresses=[],def=v('defaultAddress');
-for(var ai=0;ai<5;ai++){var an=v('addrName'+ai),at=v('addrText'+ai);if(an&&at)addresses.push({name:an,text:at,isDefault:String(ai)===def});}
-var p={firstName:v('firstName'),lastName:v('lastName'),phone:ph,email:em,province:v('province'),city:v('city'),postalCode:v('postalCode'),address:v('address'),
-fatherName:v('fatherName'),gender:v('gender'),nationalId:v('nationalId'),birthday:v('birthday'),addresses:addresses,
+Array.from(f.querySelectorAll('[data-address-row]')).forEach(function(row,i){var an=row.querySelector('[data-addr-name]').value.trim(),at=row.querySelector('[data-addr-text]').value.trim(),ap=row.querySelector('[data-addr-province]').value,ac=row.querySelector('[data-addr-city]').value;if(an||at||ap||ac){if(!an||!ap||!ac||!at){throw new Error('برای هر آدرس، نام آدرس، استان، شهر و نشانی کامل الزامی است.');}addresses.push({name:an,province:ap,city:ac,text:at,isDefault:def==='A'+i});}});
+var p={phone:ph,email:em,province:v('province'),city:v('city'),postalCode:v('postalCode'),address:v('address'),mainAddressDefault:def==='MAIN',addresses:addresses,
 bank:{bankName:v('bankName'),accountHolder:v('accountHolder'),cardNumber:v('cardNumber'),iban:v('iban')}};
-if(pw)p.password=pw;
+if(!f.elements.firstName.readOnly)p.firstName=v('firstName');if(!f.elements.lastName.readOnly)p.lastName=v('lastName');if(!f.elements.fatherName.readOnly)p.fatherName=v('fatherName');if(!f.elements.nationalId.readOnly)p.nationalId=v('nationalId');if(!f.elements.birthday.readOnly)p.birthday=v('birthday');if(!f.elements.gender.disabled)p.gender=v('gender');if(pw)p.password=pw;
 if(sub)sub.disabled=true;
 return api('custSaveProfileV2',p,S.token).then(function(r){
 beep(SND.ok);toast('ok',esc((r&&r.message)||'پروفایل ذخیره شد.'));
