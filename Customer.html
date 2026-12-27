@@ -801,8 +801,8 @@ $$('[data-w]').forEach(function(el){var w=el.getAttribute('data-w');el.removeAtt
 
 /* ═════ DASHBOARD ═════ */
 function vDash(){
-return Promise.all([soft('getCustomerDashboard',S.token),loadApr(),loadBids()]).then(function(r){
-var d=r[0]||{},pend=S.apr.filter(function(a){return a.status==='در انتظار';});
+return Promise.all([soft('getCustomerDashboard',S.token),loadApr(),loadBids(),soft('custGetProfileV2',S.token)]).then(function(r){
+var d=r[0]||{},prof=r[3]||{},pc=prof.profileCompletion||{percent:0,level:'تازه‌وارد'},pend=S.apr.filter(function(a){return a.status==='در انتظار';});
 var bids=S.bids.filter(function(b){return b.status==='در انتظار'&&!b.converted;});
 var hr=new Date().getHours(),greet=hr<12?'صبح بخیر':hr<17?'ظهر بخیر':hr<20?'عصر بخیر':'شب بخیر';
 var h='<div class="hero"><span class="dchip">'+icon('cal',14)+' '+faDate()+'</span>'+
@@ -813,6 +813,7 @@ btn('go','پیشنهادات متخصصین','zap','btn-s',' data-page="bids"')+
 btn('go','تأیید کارفرما','checkC','btn-s',' data-page="approvals"')+
 btn('go','کیف پول','wallet','btn-s',' data-page="wallet"')+
 btn('go','پشتیبانی','headset','btn-s',' data-page="support"')+'</div></div>';
+h+='<div class="card pad" style="margin-bottom:15px;cursor:pointer" data-act="go" data-page="profile"><div style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>میزان تکمیل پروفایل</b><div class="hint">با تکمیل اطلاعات، تجربه خدمات و برداشت وجه سریع‌تر می‌شود.</div></div><strong style="font-size:22px;color:var(--brandDeep)">'+fa(pc.percent)+'٪</strong><span class="pill '+(pc.percent>=100?'p-brand':pc.percent>=75?'p-violet':pc.percent>=50?'p-teal':pc.percent>=25?'p-blue':'p-gray')+'">'+esc(pc.level)+'</span></div><div class="bar" style="height:9px;margin-top:10px"><i style="width:'+pc.percent+'%"></i></div></div>';
 h+='<div class="grid kpis stag" style="margin-bottom:16px">'+
 kpi('موجودی کیف پول',moneyC(num(d.walletBalance)||num(S.wal&&S.wal.balance)),'wallet','var(--teal)','ریال','go',' data-page="wallet"')+
 kpi('سفارش فعال',fa(num(d.activeOrders)),'zap','var(--brand)','در جریان','go',' data-page="orders"')+
@@ -1071,8 +1072,8 @@ return h;});}
 
 /* ═════ WALLET ═════ */
 function vWallet(){
-return Promise.all([api('custWalletBalance',S.token),soft('custWalletTransactions',S.token)]).then(function(r){
-if(r[0]&&r[0].wallet)S.wal=r[0].wallet;paintChrome();
+return Promise.all([api('custWalletBalance',S.token),soft('custWalletTransactions',S.token),soft('custGetProfileV2',S.token)]).then(function(r){
+if(r[0]&&r[0].wallet)S.wal=r[0].wallet;if(r[2]&&r[2].bank)S.bank=r[2].bank;paintChrome();
 S.tx=(r[1]&&r[1].items)||[];var w=S.wal||{};
 var pend=S.tx.filter(function(t){return t.status==='در انتظار';});
 var h=head('کیف پول','موجودی، شارژ و برداشت',btn('wTop','افزایش موجودی','plus','btn-p')+btn('wOut','درخواست برداشت','dl','btn-t')+btn('go','گزارش تراکنش‌ها','finance','btn-s',' data-page="finance"')+btn('refresh','بروزرسانی','undo','btn-s'));
@@ -1089,6 +1090,10 @@ kpi('در انتظار تأیید',fa(pend.length),'clock','var(--amber)','تر�
 kpi('تراکنش‌ها',fa(S.tx.length),'list','var(--blue)','در کل')+
 kpi('آخرین واریز',w.lastDepositAt?ago(w.lastDepositAt):'—','up','var(--green)','')+
 kpi('آخرین برداشت',w.lastWithdrawAt?ago(w.lastWithdrawAt):'—','dl','var(--violet)','')+'</div></div>';
+var bk=S.bank||{};
+h+='<div class="card pad" style="margin-bottom:15px"><div class="sect">'+icon('creditCard',15)+' حساب بانکی برداشت</div>'+
+(bk&&(bk.cardMasked||bk.ibanMasked)?'<div class="fgrid" style="margin-top:10px"><div class="field"><label>بانک</label><b>'+esc(bk.bankName||'—')+'</b></div><div class="field"><label>صاحب حساب</label><b>'+esc(bk.accountHolder||'—')+'</b></div><div class="field"><label>شماره کارت</label><b class="ltr">'+esc(bk.cardMasked||'ثبت نشده')+'</b></div><div class="field"><label>شماره شبا</label><b class="ltr">'+esc(bk.ibanMasked||'ثبت نشده')+'</b></div></div>':'<div class="banner info" style="margin-top:10px">اطلاعات بانکی ثبت نشده است. برای تسریع برداشت، اطلاعات بانکی را در <a href="#" data-page="profile">پروفایل من</a> تکمیل کنید.</div>')+
+'<div style="margin-top:10px">'+btn('go','مدیریت اطلاعات بانکی','user','btn-s btn-sm',' data-page="profile"')+'</div></div>';
 h+='<div class="card pad"><div class="sect">'+icon('list',15)+' تراکنش‌های اخیر ('+fa(S.tx.length)+')</div><div style="margin-top:11px">'+
 (S.tx.length?'<div class="tw"><table class="tb"><thead><tr><th>شناسه</th><th>نوع</th><th>مبلغ</th><th>روش</th><th>وضعیت</th><th>زمان</th><th>مانده</th><th></th></tr></thead><tbody>'+
 S.tx.slice(0,30).map(function(t){return '<tr><td class="ltr">'+esc(t.id)+'</td><td>'+esc(t.type)+'</td>'+
@@ -1110,7 +1115,7 @@ openModal('<div class="mhead">'+icon('dl',20)+'<h3>درخواست برداشت</
 '<form data-form="wOut"><div class="mbody">'+kv([['موجودی کل',money(w.balance||0)],['رزرو شده',money(w.reserved||0)],['قابل برداشت','<b style="color:var(--greenL)">'+money(av)+'</b>']])+
 '<div class="fgrid"><div class="field"><label>مبلغ برداشت (ریال) <span class="req">*</span></label><input class="inp num ltr" name="amount" id="wdAmt" type="number" step="1000" min="500000" value="'+Math.max(500000,Math.floor(av/1000)*1000)+'" required><span class="hint" id="wdHint"></span></div>'+
 '<div class="field"><label>روش پرداخت</label><div class="selw">'+icon('chevD',15)+'<select class="inp" name="method"><option>کارت به کارت</option><option>پایا</option><option>ساتنا</option></select></div></div>'+
-'<div class="field full"><label>شماره شبا یا کارت <span class="req">*</span></label><input class="inp ltr" name="iban" required placeholder="IR000000000000000000000000"><span class="hint">حداقل ۱۶ رقم</span></div>'+
+'<div class="field full"><label>شماره شبا یا کارت <span class="req">*</span></label><input class="inp ltr" name="iban" required value="'+esc((S.bank&& (S.bank.iban||S.bank.cardNumber))||'')+'" placeholder="از پروفایل بارگذاری می‌شود"><span class="hint">در صورت خالی بودن، ابتدا اطلاعات بانکی را در پروفایل ثبت کنید.</span></div>'+
 '<div class="field full"><label>توضیح</label><input class="inp" name="note"></div></div>'+
 '<div class="err hidden" id="wdErr">'+icon('alert',14)+'<span></span></div>'+
 '<div class="banner info" style="margin:0">'+icon('info',16)+'<div class="sp">مبلغ هنگام ثبت <b>رزرو</b> می‌شود و پس از تأیید مالی پرداخت می‌گردد.</div></div>'+
@@ -1273,31 +1278,55 @@ openModal('<div class="mhead">'+icon('star',20)+'<h3>ثبت نظر</h3><button c
 
 /* ═════ PROFILE ═════ */
 function vProfile(){
-return api('getCustomerProfile',S.token).then(function(p){
+return api('custGetProfileV2',S.token).then(function(p){
 S.user=p;saveUser();paintChrome();
 var photo=p.avatar?'<img src="'+esc(p.avatar)+'" alt="">':esc(String(p.fullName||'؟').trim().charAt(0));
+var pc=p.profileCompletion||{percent:0,level:'تازه‌وارد',filled:0,total:15};
 function ro(l,v){return '<div class="field"><label>'+esc(l)+'</label><input class="inp" value="'+esc(v==null||v===''?'—':v)+'" readonly></div>';}
-return head('پروفایل من','ویرایش اطلاعات و تصویر')+
+var addresses=p.addresses||[];
+function addrRow(i,a){a=a||{};return '<div class="card pad" style="background:var(--surface2);margin-top:8px"><div class="sect">آدرس '+fa(i+1)+(a.isDefault?' · پیش‌فرض':'')+'</div><div class="fgrid">'+
+'<div class="field"><label>نام آدرس</label><input class="inp" name="addrName'+i+'" value="'+esc(a.name||'')+'" placeholder="مثلاً خانه مامان"></div>'+
+'<div class="field"><label>نشانی کامل</label><textarea class="inp" name="addrText'+i+'" placeholder="استان، شهر، محله، خیابان و پلاک">'+esc(a.text||'')+'</textarea></div>'+
+'<label class="field" style="display:flex;align-items:center;gap:8px"><input type="radio" name="defaultAddress" value="'+i+'" '+((a.isDefault||(!addresses.length&&i===0))?'checked':'')+'> آدرس پیش‌فرض</label></div></div>';}
+var bank=p.bank||{};
+return head('پروفایل من','تکمیل اطلاعات و مدیریت نشانی‌ها')+
 '<div class="pgrid"><div class="card pad" style="text-align:center">'+
 '<div class="pav"><div class="av lg">'+photo+'</div><button class="camb" data-act="photoPick">'+icon('cam',16)+'</button></div>'+
-'<h3 style="font-size:16px">'+esc(p.fullName||'—')+'</h3><div class="hint">'+esc(p.level||'عادی')+' · '+esc(p.customerId||'')+'</div>'+
+'<h3 style="font-size:16px">'+esc(p.fullName||'—')+'</h3><div class="hint">'+esc(p.customerId||'')+'</div>'+
 '<div style="margin-top:12px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap">'+btn('photoPick','تغییر عکس','up','btn-p btn-sm')+(p.avatar?btn('photoDel','حذف عکس','trash','btn-d btn-sm'):'')+'</div>'+
-'<div style="margin-top:14px;text-align:right;display:flex;flex-direction:column;gap:7px">'+stamp('پروفایل',p.profileUpdatedAt)+stamp('عکس',p.photoUpdatedAt)+'</div></div>'+
+'<div class="card pad" style="margin-top:15px;text-align:right;background:var(--surface2)">'+
+'<div style="display:flex;justify-content:space-between;align-items:center"><b>تکمیل پروفایل</b><strong style="color:var(--brandDeep);font-size:20px">'+fa(pc.percent)+'٪</strong></div>'+
+'<div class="bar" style="height:10px;margin:9px 0"><i style="width:'+pc.percent+'%"></i></div>'+
+'<div style="display:flex;justify-content:space-between;gap:8px"><span class="pill '+(pc.percent>=100?'p-brand':pc.percent>=75?'p-violet':pc.percent>=50?'p-teal':pc.percent>=25?'p-blue':'p-gray')+'">'+esc(pc.level)+'</span><small class="hint">'+fa(pc.filled)+' از '+fa(pc.total)+' شاخص تکمیل‌شده</small></div></div>'+
+'<div style="margin-top:14px;text-align:right;display:flex;flex-direction:column;gap:7px">'+stamp('آخرین بروزرسانی پروفایل',p.profileUpdatedAt)+stamp('آخرین بروزرسانی عکس',p.photoUpdatedAt)+'</div></div>'+
 '<div class="card pad"><div class="sect">'+icon('lock',14)+' اطلاعات سامانه‌ای</div><div class="fgrid" style="margin-top:10px">'+
-ro('کد اشتراک',p.customerId)+ro('نام کاربری',p.username)+ro('سطح',(p.level||'عادی')+' · '+fa(num(p.discountRate))+'٪')+
+ro('کد مشتری',p.customerId)+ro('نام کاربری',p.username)+ro('سطح اشتراک مشتری',p.subscriptionLevel||p.level||'عادی')+
 ro('تاریخ عضویت',jDisp(p.joinDate))+ro('کل سفارش',fa(num(p.totalOrders)))+ro('مجموع خرید',money(p.totalPayments))+'</div>'+
-'<div class="sect" style="margin-top:15px">'+icon('user',14)+' اطلاعات قابل ویرایش</div>'+
+'<div class="sect" style="margin-top:15px">'+icon('user',14)+' اطلاعات شخصی و تماس</div>'+
 '<form data-form="profile"><div class="fgrid" style="margin-top:10px">'+
 '<div class="field"><label>نام <span class="req">*</span></label><input class="inp" name="firstName" value="'+esc(p.firstName||'')+'" required></div>'+
 '<div class="field"><label>نام خانوادگی <span class="req">*</span></label><input class="inp" name="lastName" value="'+esc(p.lastName||'')+'" required></div>'+
+'<div class="field"><label>نام پدر</label><input class="inp" name="fatherName" value="'+esc(p.fatherName||'')+'"></div>'+
+'<div class="field"><label>جنسیت</label><select class="inp" name="gender"><option value="">انتخاب کنید</option><option '+(p.gender==='مرد'?'selected':'')+'>مرد</option><option '+(p.gender==='زن'?'selected':'')+'>زن</option><option '+(p.gender==='سایر'?'selected':'')+'>سایر</option></select></div>'+
 '<div class="field"><label>موبایل <span class="req">*</span></label><input class="inp ltr" name="phone" value="'+esc(p.phone||'')+'" inputmode="tel" required></div>'+
 '<div class="field"><label>ایمیل</label><input class="inp ltr" name="email" type="email" value="'+esc(p.email||'')+'"></div>'+
+'<div class="field"><label>کد ملی</label><input class="inp ltr" name="nationalId" value="'+esc(p.nationalId||'')+'" maxlength="10"></div>'+
+'<div class="field"><label>تاریخ تولد</label><input class="inp" name="birthday" value="'+esc(p.birthday||'')+'" placeholder="مثلاً ۱۳۷۵/۰۴/۲۱"></div>'+
 '<div class="field"><label>استان</label><input class="inp" name="province" value="'+esc(p.province||'')+'"></div>'+
 '<div class="field"><label>شهر</label><input class="inp" name="city" value="'+esc(p.city||'')+'"></div>'+
 '<div class="field"><label>کد پستی</label><input class="inp ltr" name="postalCode" value="'+esc(p.postalCode||'')+'"></div>'+
 '<div class="field"><label>رمز عبور جدید</label><input class="inp" name="password" type="password" placeholder="خالی = بدون تغییر"></div>'+
-'<div class="field full"><label>آدرس</label><textarea class="inp" name="address">'+esc(p.address||'')+'</textarea></div>'+
-'</div><div style="margin-top:14px"><button class="btn btn-p" type="submit">'+icon('save',15)+' ذخیره تغییرات</button></div></form></div></div>';});}
+'<div class="field full"><label>آدرس اصلی</label><textarea class="inp" name="address" placeholder="نشانی اصلی مشتری">'+esc(p.address||'')+'</textarea></div>'+
+'</div><div class="sect" style="margin-top:18px">'+icon('mapPin',14)+' آدرس‌های ذخیره‌شده</div><p class="hint">برای هر نشانی یک نام مشخص کنید؛ مانند «خانه مامان» یا «محل کار». حداکثر ۵ آدرس.</p>'+
+'<div>'+[0,1,2,3,4].map(function(i){return addrRow(i,addresses[i]);}).join('')+'</div>'+
+'<div class="sect" style="margin-top:18px">'+icon('wallet',14)+' اطلاعات بانکی برداشت</div><p class="hint">اطلاعات بانکی فقط برای ثبت درخواست برداشت استفاده می‌شود. در کیف پول، شماره‌ها به‌صورت ماسک‌شده نمایش داده می‌شوند.</p>'+
+'<div class="fgrid" style="margin-top:10px">'+
+'<div class="field"><label>نام بانک</label><input class="inp" name="bankName" value="'+esc(bank.bankName||'')+'"></div>'+
+'<div class="field"><label>نام صاحب حساب</label><input class="inp" name="accountHolder" value="'+esc(bank.accountHolder||'')+'"></div>'+
+'<div class="field"><label>شماره کارت ۱۶ رقمی</label><input class="inp ltr" name="cardNumber" inputmode="numeric" maxlength="19" value="'+esc(bank.cardNumber||'')+'"></div>'+
+'<div class="field"><label>شماره شبا</label><input class="inp ltr" name="iban" placeholder="IR و ۲۴ رقم" value="'+esc(bank.iban||'')+'"></div>'+
+'</div>'+
+'<div style="margin-top:15px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" type="submit">'+icon('save',15)+' ذخیره تغییرات</button><button type="button" class="btn btn-s" data-act="profileCancel">'+icon('x',15)+' لغو</button></div></form></div></div>';});}
 var PE={x:0,y:0,z:1,w:0,h:0,ready:false,drag:false,sx:0,sy:0};
 function photoEditor(url){PE={x:0,y:0,z:1,w:0,h:0,ready:false,drag:false,sx:0,sy:0};
 openModal('<div class="mhead">'+icon('cam',20)+'<h3>تنظیم تصویر پروفایل</h3><button class="ibtn" data-act="closeModal">'+icon('x')+'</button></div>'+
@@ -1334,7 +1363,7 @@ var rd=new FileReader();rd.onload=function(){photoEditor(rd.result);};rd.readAsD
 
 /* ═════ ACTIONS ═════ */
 var ACT={
-login:doLogin,logout:doLogout,diag:runDiag,otpSend:otpSend,otpVerify:otpVerify,regOpen:regOpen,
+login:doLogin,logout:doLogout,diag:runDiag,otpSend:otpSend,otpVerify:otpVerify,regOpen:regOpen,profileCancel:function(){render();},
 regSend:function(){var f=$('#mwrap form[data-form="reg"]');if(!f)return;
 var ph=en(f.elements.phone.value).replace(/\D/g,'');
 if(!/^09\d{9}$/.test(ph)){toast('warn','شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');return;}
@@ -1489,10 +1518,14 @@ var ph=en(v('phone')).replace(/\D/g,'');
 if(!/^09\d{9}$/.test(ph)){toast('warn','موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');return;}
 var em=v('email');if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){toast('warn','ایمیل معتبر نیست.');return;}
 var pw=f.elements.password.value;if(pw&&pw.length<4){toast('warn','رمز جدید حداقل ۴ کاراکتر باشد.');return;}
-var p={firstName:v('firstName'),lastName:v('lastName'),phone:ph,email:em,province:v('province'),city:v('city'),postalCode:v('postalCode'),address:v('address')};
+var addresses=[],def=v('defaultAddress');
+for(var ai=0;ai<5;ai++){var an=v('addrName'+ai),at=v('addrText'+ai);if(an&&at)addresses.push({name:an,text:at,isDefault:String(ai)===def});}
+var p={firstName:v('firstName'),lastName:v('lastName'),phone:ph,email:em,province:v('province'),city:v('city'),postalCode:v('postalCode'),address:v('address'),
+fatherName:v('fatherName'),gender:v('gender'),nationalId:v('nationalId'),birthday:v('birthday'),addresses:addresses,
+bank:{bankName:v('bankName'),accountHolder:v('accountHolder'),cardNumber:v('cardNumber'),iban:v('iban')}};
 if(pw)p.password=pw;
 if(sub)sub.disabled=true;
-return api('custSaveProfile',p,S.token).then(function(r){
+return api('custSaveProfileV2',p,S.token).then(function(r){
 beep(SND.ok);toast('ok',esc((r&&r.message)||'پروفایل ذخیره شد.'));
 if(r&&r.user){S.user=r.user;saveUser();paintChrome();}return render();})
 .catch(function(x){if(sub)sub.disabled=false;throw x;});}};
