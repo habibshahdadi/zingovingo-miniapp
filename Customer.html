@@ -1330,7 +1330,11 @@ return head('پروفایل من','تکمیل اطلاعات و مدیریت ن�
 '<div class="pgrid"><div class="card pad" style="text-align:center">'+
 '<div class="pav"><div class="av lg">'+photo+'</div><button class="camb" data-act="photoPick">'+icon('cam',16)+'</button></div>'+
 '<h3 style="font-size:16px">'+esc(p.fullName||'—')+'</h3><div class="hint">'+esc(p.customerId||'')+'</div>'+
-'<div style="margin-top:12px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap">'+btn('photoPick','تغییر عکس','up','btn-p btn-sm')+(p.avatar?btn('photoDel','حذف عکس','trash','btn-d btn-sm'):'')+'</div>'+
+'<div style="margin-top:12px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap">'+
+btn('photoPick','تغییر عکس','up','btn-p btn-sm')+
+(p.avatar?btn('photoDel','حذف عکس','trash','btn-d btn-sm'):'')+
+btn('baleLink','اتصال به ربات بله','send','btn-s btn-sm')+
+'</div>'+
 '<div class="card pad" style="margin-top:15px;text-align:right;background:var(--surface2)"><div style="display:flex;justify-content:space-between;align-items:center"><b>تکمیل پروفایل</b><strong style="color:var(--brandDeep);font-size:20px">'+fa(pc.percent)+'٪</strong></div><div class="bar" style="height:10px;margin:9px 0"><i style="width:'+pc.percent+'%"></i></div><div style="display:flex;justify-content:space-between;gap:8px"><span class="pill '+(pc.percent>=100?'p-brand':pc.percent>=75?'p-violet':pc.percent>=50?'p-teal':pc.percent>=25?'p-blue':'p-gray')+'">'+esc(pc.level)+'</span><small class="hint">'+fa(pc.filled)+' از '+fa(pc.total)+' شاخص تکمیل‌شده</small></div></div>'+
 '<div style="margin-top:14px;text-align:right;display:flex;flex-direction:column;gap:7px">'+stamp('آخرین بروزرسانی پروفایل',p.profileUpdatedAt)+stamp('آخرین بروزرسانی عکس',p.photoUpdatedAt)+'</div></div>'+
 '<div class="card pad"><div class="sect">'+icon('lock',14)+' اطلاعات سامانه‌ای</div><div class="fgrid" style="margin-top:10px">'+ro('کد مشتری',p.customerId)+ro('نام کاربری',p.username)+ro('سطح اشتراک مشتری',p.subscriptionLevel||'عادی')+ro('تاریخ عضویت',jDisp(p.joinDate))+ro('کل سفارش',fa(num(p.totalOrders)))+ro('مجموع خرید',money(p.totalPayments))+'</div>'+
@@ -1448,6 +1452,46 @@ revNew:revNewModal,
 revDel:function(d){confirmBox('حذف نظر','این نظر حذف شود؟',function(){
 api('custDeleteReview',d.id,S.token).then(function(r){toast('ok',esc((r&&r.message)||'حذف شد.'));return render();}).catch(function(e){toast('err',esc(e.message));});},'بله، حذف شود');},
 photoPick:function(){$('#photoFile').click();},
+baleLink:function(d,el){
+  el.disabled=true;
+  el.textContent='در حال دریافت کد...';
+
+  return api('zvnCreateCustomerBaleLinkCode',S.token)
+    .then(function(r){
+      if(!r || !r.success) {
+        throw new Error('دریافت کد اتصال ناموفق بود.');
+      }
+
+      var bot = String(r.botUsername || '').replace(/^@/, '');
+
+      openModal(
+        '<div class="mhead">'+
+          '<h3>اتصال به ربات بله</h3>'+
+          '<button class="ibtn" data-act="closeModal">×</button>'+
+        '</div>'+
+        '<div class="mbody">'+
+          '<p>برای اتصال حساب، کد زیر را برای ربات بله ارسال کنید.</p>'+
+          '<div class="card pad" style="text-align:center;margin:12px 0">'+
+            '<div style="font-size:25px;font-weight:800;letter-spacing:4px;direction:ltr">'+
+              esc(r.code)+
+            '</div>'+
+          '</div>'+
+          '<p>اعتبار کد: ۱۰ دقیقه</p>'+
+          (bot ?
+            '<p>ربات: <b dir="ltr">@'+esc(bot)+'</b></p>' :
+            '<p>نام کاربری ربات در تنظیمات ثبت نشده است.</p>')+
+          '<p class="hint">کد را به ربات ارسال کنید تا حساب شما متصل شود.</p>'+
+        '</div>'+
+        '<div class="mfoot">'+
+          '<button class="btn btn-s" data-act="closeModal">بستن</button>'+
+        '</div>'
+      );
+    })
+    .finally(function(){
+      el.disabled=false;
+      el.innerHTML='اتصال به ربات بله';
+    });
+},
 photoSave:photoSave,
 photoDel:function(){confirmBox('حذف عکس','تصویر پروفایل حذف شود؟',function(){
 api('custRemovePhoto',S.token).then(function(r){beep(SND.pop);toast('ok',esc((r&&r.message)||'حذف شد.'));
